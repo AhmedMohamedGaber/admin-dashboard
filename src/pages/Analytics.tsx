@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
+import { EASE } from '../components/motion';
 import { Card, Segmented, useToast } from '../components/ui';
 import { Bars, LineChart } from '../components/charts';
 import { cohorts, daily, funnel, traffic } from '../data/mock';
@@ -73,7 +75,7 @@ export default function Analytics() {
             new Date(best.date).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })
           }`}
         >
-          <div style={{ height: 250 }}>
+          <div style={{ height: 250 }} key={`${range}-${metric}`}>
             <LineChart
               series={[
                 {
@@ -89,7 +91,7 @@ export default function Analytics() {
         </Card>
 
         <Card title="By period" subtitle={`${metric} per quarter of the range`}>
-          <Bars data={bars} height={250} />
+          <Bars key={`${range}-${metric}`} data={bars} height={250} />
         </Card>
       </div>
 
@@ -116,12 +118,12 @@ export default function Analytics() {
                     <strong>{f.value.toLocaleString('en-US')}</strong>
                   </div>
                   <div className="funnel-track">
-                    <div
+                    <motion.div
                       className="funnel-bar"
-                      style={{
-                        width: `${pct}%`,
-                        background: ['#7d9a7a', '#9db097', '#e8c07a', '#e8734a', '#c2593a'][i],
-                      }}
+                      style={{ background: ['#7d9a7a', '#9db097', '#e8c07a', '#e8734a', '#c2593a'][i] }}
+                      initial={{ width: 0 }}
+                      animate={{ width: `${pct}%` }}
+                      transition={{ duration: 0.75, delay: 0.12 + i * 0.07, ease: EASE }}
                     />
                   </div>
                   <span className="funnel-pct">{pct.toFixed(1)}%</span>
@@ -133,14 +135,20 @@ export default function Analytics() {
 
         <Card title="Channel mix" subtitle="Share of sessions in range">
           <div className="legend" style={{ marginTop: 0, flexDirection: 'column', gap: 14 }}>
-            {traffic.map((t) => (
+            {traffic.map((t, i) => (
               <div key={t.label} style={{ width: '100%' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 6 }}>
                   <span>{t.label}</span>
                   <strong>{t.value}%</strong>
                 </div>
                 <div className="funnel-track" style={{ height: 8 }}>
-                  <div className="funnel-bar" style={{ width: `${t.value}%`, background: t.color }} />
+                  <motion.div
+                    className="funnel-bar"
+                    style={{ background: t.color }}
+                    initial={{ width: 0 }}
+                    animate={{ width: `${t.value}%` }}
+                    transition={{ duration: 0.7, delay: 0.1 + i * 0.06, ease: EASE }}
+                  />
                 </div>
               </div>
             ))}
@@ -161,8 +169,14 @@ export default function Analytics() {
               </tr>
             </thead>
             <tbody>
-              {cohorts.map((c) => (
-                <tr key={c.cohort} style={{ cursor: 'default' }}>
+              {cohorts.map((c, ri) => (
+                <motion.tr
+                  key={c.cohort}
+                  style={{ cursor: 'default' }}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, delay: 0.06 + ri * 0.04, ease: EASE }}
+                >
                   <td>
                     <strong>{c.cohort}</strong>
                   </td>
@@ -183,7 +197,7 @@ export default function Analytics() {
                       )}
                     </td>
                   ))}
-                </tr>
+                </motion.tr>
               ))}
             </tbody>
           </table>

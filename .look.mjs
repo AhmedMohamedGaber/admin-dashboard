@@ -1,0 +1,41 @@
+import puppeteer from 'puppeteer-core';
+import { setTimeout as sleep } from 'node:timers/promises';
+const BASE = 'http://127.0.0.1:8125/admin-dashboard/';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox'] });
+const page = await b.newPage();
+await page.setViewport({ width: 1440, height: 1000 });
+await page.goto(BASE, { waitUntil: 'networkidle2' });
+await sleep(1000);
+await page.screenshot({ path: '/downloads/ad3-signin.png' });
+await page.evaluate(() => { const p=document.querySelector('input[type=password]'); p.focus(); });
+await page.keyboard.type('lufo1234');
+await page.evaluate(() => { [...document.querySelectorAll('button')].find(x=>/sign in/i.test(x.innerText))?.click(); });
+await sleep(1600);
+await page.goto(BASE + '#/orders', { waitUntil: 'networkidle2' });
+await sleep(1400);
+await page.screenshot({ path: '/downloads/ad3-orders.png' });
+// create order properly
+await page.evaluate(() => { [...document.querySelectorAll('button')].find(x=>/new order/i.test(x.innerText))?.click(); });
+await sleep(700);
+const inputs = await page.$$('.modal input');
+await inputs[0].click(); await page.keyboard.type('Test Person');
+await inputs[1].click(); await page.keyboard.type('test.person@example.com');
+await page.screenshot({ path: '/downloads/ad3-modal.png' });
+await page.evaluate(() => { [...document.querySelectorAll('.modal button')].find(x=>/create order/i.test(x.innerText))?.click(); });
+await sleep(1000);
+const created = await page.evaluate(() => document.body.innerText.includes('Test Person'));
+await page.screenshot({ path: '/downloads/ad3-orders-after.png' });
+await page.reload({ waitUntil: 'networkidle2' });
+await sleep(1400);
+const persisted = await page.evaluate(() => document.body.innerText.includes('Test Person'));
+// phone overflow with offenders
+await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+await page.goto(BASE + '#/overview', { waitUntil: 'networkidle2' });
+await sleep(1300);
+const m = await page.evaluate(() => {
+  const cw = document.documentElement.clientWidth; const bad = [];
+  document.querySelectorAll('*').forEach(el => { const r = el.getBoundingClientRect(); if (r.width>0 && r.right>cw+1) bad.push({t:el.tagName.toLowerCase(), c:(el.className||'').toString().slice(0,44), right:Math.round(r.right)}); });
+  return { cw, scrollW: document.documentElement.scrollWidth, bad: bad.slice(0,10) };
+});
+console.log(JSON.stringify({ created, persisted, m }));
+await b.close();

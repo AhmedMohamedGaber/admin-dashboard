@@ -1,0 +1,199 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+
+/* ------------------------------------------------------------------ types */
+
+export type OrderStatus = 'paid' | 'pending' | 'refunded';
+
+export type Order = {
+  id: string;
+  customer: string;
+  email: string;
+  plan: 'Starter' | 'Studio' | 'Label';
+  amount: number;
+  status: OrderStatus;
+  date: string;
+};
+
+export type Notif = {
+  id: string;
+  title: string;
+  body: string;
+  when: string;
+  read: boolean;
+};
+
+export type Session = { name: string; email: string };
+
+export type Store = {
+  status: 'loading' | 'ready' | 'error';
+  retry: () => void;
+
+  orders: Order[];
+  addOrder: (o: Omit<Order, 'id'>) => void;
+  updateOrder: (id: string, patch: Partial<Omit<Order, 'id'>>) => void;
+  deleteOrder: (id: string) => void;
+
+  notifs: Notif[];
+  unread: number;
+  markRead: (id: string) => void;
+  markAllRead: () => void;
+
+  session: Session | null;
+  signIn: (email: string, password: string) => string | null;
+  signOut: () => void;
+};
+
+/* ------------------------------------------------------------------ seed */
+
+const seedOrders: Order[] = [
+  { id: 'ORD-2041', customer: 'Clara Moreau', email: 'clara.moreau@gmail.com', plan: 'Studio', amount: 24, status: 'paid', date: '2026-12-11' },
+  { id: 'ORD-2040', customer: 'Yusuf Karim', email: 'yusuf.karim@outlook.com', plan: 'Starter', amount: 9, status: 'paid', date: '2026-12-11' },
+  { id: 'ORD-2039', customer: 'Marta Silva', email: 'marta.silva@proton.me', plan: 'Label', amount: 79, status: 'pending', date: '2026-12-10' },
+  { id: 'ORD-2038', customer: 'Deniz Aydin', email: 'deniz.aydin@gmail.com', plan: 'Studio', amount: 24, status: 'paid', date: '2026-12-10' },
+  { id: 'ORD-2037', customer: 'Owen Blake', email: 'owen.blake@hey.com', plan: 'Starter', amount: 9, status: 'refunded', date: '2026-12-09' },
+  { id: 'ORD-2036', customer: 'Amara Nwosu', email: 'amara.nwosu@gmail.com', plan: 'Studio', amount: 24, status: 'paid', date: '2026-12-09' },
+  { id: 'ORD-2035', customer: 'Lars Berg', email: 'lars.berg@icloud.com', plan: 'Label', amount: 79, status: 'paid', date: '2026-12-08' },
+  { id: 'ORD-2034', customer: 'Sofia Rossi', email: 'sofia.rossi@gmail.com', plan: 'Starter', amount: 9, status: 'pending', date: '2026-12-08' },
+  { id: 'ORD-2033', customer: 'Hana Sato', email: 'hana.sato@outlook.jp', plan: 'Studio', amount: 24, status: 'paid', date: '2026-12-07' },
+  { id: 'ORD-2032', customer: 'Tomas Vega', email: 'tomas.vega@gmail.com', plan: 'Starter', amount: 9, status: 'paid', date: '2026-12-06' },
+  { id: 'ORD-2031', customer: 'Ines Costa', email: 'ines.costa@proton.me', plan: 'Studio', amount: 24, status: 'refunded', date: '2026-12-05' },
+  { id: 'ORD-2030', customer: 'Ravi Menon', email: 'ravi.menon@gmail.com', plan: 'Label', amount: 79, status: 'paid', date: '2026-12-04' },
+];
+
+const seedNotifs: Notif[] = [
+  { id: 'n1', title: 'Payout completed', body: '$4,180 landed in the Lufo account.', when: '12m ago', read: false },
+  { id: 'n2', title: 'New Label signup', body: 'Ravi Menon upgraded to Label.', when: '1h ago', read: false },
+  { id: 'n3', title: 'Card expiring', body: 'Clara Moreau’s card ends in 4 days.', when: '3h ago', read: false },
+  { id: 'n4', title: 'Cohort export ready', body: 'November retention cohort is downloadable.', when: 'Yesterday', read: true },
+  { id: 'n5', title: 'Two failed payments', body: 'Retry queue has 2 accounts waiting.', when: '2d ago', read: true },
+];
+
+const KEY = { orders: 'lufo-orders-v1', notifs: 'lufo-notifs-v1', session: 'lufo-session-v1' };
+
+function read<T>(key: string, fallback: T): T {
+  const raw = localStorage.getItem(key);
+  if (!raw) return fallback;
+  const parsed = JSON.parse(raw) as T; // throws on corrupt payload -> error state
+  if (parsed === null || parsed === undefined) return fallback;
+  return parsed;
+}
+
+function nameFromEmail(email: string): string {
+  if (email.toLowerCase() === 'noor@lufo.app') return 'Noor Haddad';
+  const local = email.split('@')[0].replace(/[._-]+/g, ' ').trim();
+  return local
+    .split(' ')
+    .filter(Boolean)
+    .map((w) => w[0].toUpperCase() + w.slice(1))
+    .join(' ') || 'Lufo admin';
+}
+
+/* ------------------------------------------------------------------ context */
+
+const Ctx = createContext<Store | null>(null);
+
+export function useStore(): Store {
+  const ctx = useContext(Ctx);
+  if (!ctx) throw new Error('useStore must be used inside AppProvider');
+  return ctx;
+}
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [orders, setOrders] = useState<Order[]>(seedOrders);
+  const [notifs, setNotifs] = useState<Notif[]>(seedNotifs);
+  const [session, setSession] = useState<Session | null>(null);
+  const [attempt, setAttempt] = useState(0);
+
+  // Simulated first load so skeletons and the error path are real, not decorative.
+  useEffect(() => {
+    setStatus('loading');
+    const t = setTimeout(() => {
+      try {
+        setOrders(read(KEY.orders, seedOrders));
+        setNotifs(read(KEY.notifs, seedNotifs));
+        setSession(read<Session | null>(KEY.session, null));
+        setStatus('ready');
+      } catch {
+        setStatus('error');
+      }
+    }, 420);
+    return () => clearTimeout(t);
+  }, [attempt]);
+
+  useEffect(() => {
+    if (status === 'ready') localStorage.setItem(KEY.orders, JSON.stringify(orders));
+  }, [orders, status]);
+
+  useEffect(() => {
+    if (status === 'ready') localStorage.setItem(KEY.notifs, JSON.stringify(notifs));
+  }, [notifs, status]);
+
+  useEffect(() => {
+    if (status !== 'ready') return;
+    if (session) localStorage.setItem(KEY.session, JSON.stringify(session));
+    else localStorage.removeItem(KEY.session);
+  }, [session, status]);
+
+  const retry = useCallback(() => {
+    localStorage.removeItem(KEY.orders);
+    localStorage.removeItem(KEY.notifs);
+    setAttempt((a) => a + 1);
+  }, []);
+
+  const addOrder = useCallback((o: Omit<Order, 'id'>) => {
+    setOrders((list) => {
+      const nextNum = 2042 + list.filter((x) => x.id.startsWith('ORD-2')).length;
+      return [{ ...o, id: `ORD-${nextNum}` }, ...list];
+    });
+  }, []);
+
+  const updateOrder = useCallback((id: string, patch: Partial<Omit<Order, 'id'>>) => {
+    setOrders((list) => list.map((o) => (o.id === id ? { ...o, ...patch } : o)));
+  }, []);
+
+  const deleteOrder = useCallback((id: string) => {
+    setOrders((list) => list.filter((o) => o.id !== id));
+  }, []);
+
+  const markRead = useCallback((id: string) => {
+    setNotifs((list) => list.map((n) => (n.id === id ? { ...n, read: true } : n)));
+  }, []);
+
+  const markAllRead = useCallback(() => {
+    setNotifs((list) => list.map((n) => ({ ...n, read: true })));
+  }, []);
+
+  const signIn = useCallback((email: string, password: string) => {
+    const trimmed = email.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(trimmed)) return 'Enter a valid email address.';
+    if (password.length < 4) return 'Password needs at least 4 characters.';
+    setSession({ name: nameFromEmail(trimmed), email: trimmed });
+    return null;
+  }, []);
+
+  const signOut = useCallback(() => setSession(null), []);
+
+  const unread = notifs.filter((n) => !n.read).length;
+
+  const value = useMemo<Store>(
+    () => ({
+      status,
+      retry,
+      orders,
+      addOrder,
+      updateOrder,
+      deleteOrder,
+      notifs,
+      unread,
+      markRead,
+      markAllRead,
+      session,
+      signIn,
+      signOut,
+    }),
+    [status, retry, orders, addOrder, updateOrder, deleteOrder, notifs, unread, markRead, markAllRead, session, signIn, signOut],
+  );
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}

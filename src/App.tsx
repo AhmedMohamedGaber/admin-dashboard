@@ -1,56 +1,60 @@
+import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useState } from 'react';
+import { AppProvider, useStore } from './store';
 import { ToastHost } from './components/ui';
+import SignIn from './components/SignIn';
+import { NotificationsPanel, ProfileMenu } from './components/panels';
+import { EASE } from './components/motion';
 import Overview from './pages/Overview';
 import Analytics from './pages/Analytics';
 import Customers from './pages/Customers';
+import Orders from './pages/Orders';
 import Settings from './pages/Settings';
 import { customers } from './data/mock';
 
-export type Route = 'overview' | 'analytics' | 'customers' | 'settings';
+export type Route = 'overview' | 'analytics' | 'customers' | 'orders' | 'settings';
 
-const NAV: { id: Route; label: string; icon: JSX.Element }[] = [
-  {
-    id: 'overview',
-    label: 'Overview',
-    icon: (
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="3" width="7.5" height="7.5" rx="2" />
-        <rect x="13.5" y="3" width="7.5" height="7.5" rx="2" />
-        <rect x="3" y="13.5" width="7.5" height="7.5" rx="2" />
-        <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" />
-      </svg>
-    ),
-  },
-  {
-    id: 'analytics',
-    label: 'Analytics',
-    icon: (
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M3 20V9M9.5 20V4M16 20v-7M22 20H2" />
-      </svg>
-    ),
-  },
-  {
-    id: 'customers',
-    label: 'Customers',
-    icon: (
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="9" cy="8" r="3.4" />
-        <path d="M3 20a6 6 0 0 1 12 0" />
-        <path d="M16.5 5.5a3 3 0 0 1 0 5.6M18 20a5.5 5.5 0 0 0-2-4.3" />
-      </svg>
-    ),
-  },
-  {
-    id: 'settings',
-    label: 'Settings',
-    icon: (
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="12" r="3" />
-        <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4a1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 2.6 14H2.5a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 7a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 2.6V2.5a2 2 0 1 1 4 0v.1A1.7 1.7 0 0 0 17 4.6a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21.4 10h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.9 1z" />
-      </svg>
-    ),
-  },
+const ICONS: Record<Route, JSX.Element> = {
+  overview: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="3" width="7.5" height="7.5" rx="2" />
+      <rect x="13.5" y="3" width="7.5" height="7.5" rx="2" />
+      <rect x="3" y="13.5" width="7.5" height="7.5" rx="2" />
+      <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" />
+    </svg>
+  ),
+  analytics: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 20V9M9.5 20V4M16 20v-7M22 20H2" />
+    </svg>
+  ),
+  customers: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="9" cy="8" r="3.4" />
+      <path d="M3 20a6 6 0 0 1 12 0" />
+      <path d="M16.5 5.5a3 3 0 0 1 0 5.6M18 20a5.5 5.5 0 0 0-2-4.3" />
+    </svg>
+  ),
+  orders: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />
+      <path d="M9 8h6M9 12h6" />
+    </svg>
+  ),
+  settings: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4a1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 2.6 14H2.5a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 7a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 2.6V2.5a2 2 0 1 1 4 0v.1A1.7 1.7 0 0 0 17 4.6a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21.4 10h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.9 1z" />
+    </svg>
+  ),
+};
+
+const NAV: { id: Route; label: string }[] = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'analytics', label: 'Analytics' },
+  { id: 'customers', label: 'Customers' },
+  { id: 'orders', label: 'Orders' },
+  { id: 'settings', label: 'Settings' },
 ];
 
 function readRoute(): Route {
@@ -58,13 +62,45 @@ function readRoute(): Route {
   return NAV.some((n) => n.id === h) ? h : 'overview';
 }
 
-export default function App() {
-  const [route, setRoute] = useState<Route>(readRoute);
-  const [theme, setTheme] = useState<'light' | 'dark'>(() =>
-    (localStorage.getItem('lufo-theme') as 'light' | 'dark') ?? 'light',
+function Boot() {
+  return (
+    <div className="boot">
+      <motion.div
+        className="brand-mark"
+        initial={{ scale: 0.9, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ duration: 0.5, ease: EASE }}
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
+          <path d="M8 16V8l9 2.5V16" />
+          <circle cx="6" cy="16" r="2" />
+          <circle cx="15" cy="16" r="2" />
+        </svg>
+      </motion.div>
+      <div className="boot-dots">
+        {[0, 1, 2].map((i) => (
+          <motion.span
+            key={i}
+            animate={{ opacity: [0.25, 1, 0.25] }}
+            transition={{ duration: 1, repeat: Infinity, delay: i * 0.15 }}
+          />
+        ))}
+      </div>
+    </div>
   );
+}
+
+function Shell() {
+  const { status, session, unread } = useStore();
+  const [route, setRoute] = useState<Route>(readRoute);
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => (localStorage.getItem('lufo-theme') as 'light' | 'dark') ?? 'light');
   const [navOpen, setNavOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [wipe, setWipe] = useState<'out' | 'in' | null>(null);
+  const [pendingTheme, setPendingTheme] = useState<'light' | 'dark' | null>(null);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -77,10 +113,23 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
+  useEffect(() => {
+    setNavOpen(false);
+    setSearchOpen(false);
+    setNotifOpen(false);
+    setProfileOpen(false);
+    window.scrollTo({ top: 0 });
+  }, [route]);
+
+  const toggleTheme = () => {
+    if (wipe) return;
+    setPendingTheme(theme === 'light' ? 'dark' : 'light');
+    setWipe('out');
+  };
+
   const go = (r: Route) => {
     setRoute(r);
     window.location.hash = `#/${r}`;
-    setNavOpen(false);
   };
 
   const matches = useMemo(() => {
@@ -91,116 +140,258 @@ export default function App() {
       .slice(0, 5);
   }, [query]);
 
+  if (status === 'loading') return <Boot />;
+  if (!session) return <SignIn />;
+
+  const initials = session.name
+    .split(' ')
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
   return (
-    <ToastHost>
-      <div className="shell">
-        <div className={`nav-scrim ${navOpen ? 'open' : ''}`} onClick={() => setNavOpen(false)} />
-        <aside className={`sidebar ${navOpen ? 'open' : ''}`}>
-          <div className="brand">
-            <div className="brand-mark">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
-                <path d="M8 16V8l9 2.5V16" />
-                <circle cx="6" cy="16" r="2" />
-                <circle cx="15" cy="16" r="2" />
-              </svg>
-            </div>
-            <div>
-              <div className="brand-name">Lufo</div>
-              <div className="brand-sub">Admin console</div>
-            </div>
+    <motion.div
+      className="shell"
+      initial={{ opacity: 0, scale: 0.975 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.85, ease: EASE }}
+    >
+      <div className={`nav-scrim ${navOpen ? 'open' : ''}`} onClick={() => setNavOpen(false)} />
+      <aside className={`sidebar ${navOpen ? 'open' : ''}`}>
+        <div className="brand">
+          <div className="brand-mark">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
+              <path d="M8 16V8l9 2.5V16" />
+              <circle cx="6" cy="16" r="2" />
+              <circle cx="15" cy="16" r="2" />
+            </svg>
           </div>
-
-          <div className="nav-label">WORKSPACE</div>
-          <nav className="nav">
-            {NAV.map((n) => (
-              <button
-                key={n.id}
-                className={`nav-item ${route === n.id ? 'active' : ''}`}
-                onClick={() => go(n.id)}
-                aria-current={route === n.id ? 'page' : undefined}
-              >
-                {n.icon}
-                {n.label}
-                {n.id === 'customers' && <span className="nav-badge">96</span>}
-              </button>
-            ))}
-          </nav>
-
-          <div className="sidebar-foot">
-            <h4>Trial ends in 6 days</h4>
-            <p>Unlock cohort exports and unlimited seats on Studio.</p>
-            <button className="btn primary" style={{ width: '100%' }} onClick={() => go('settings')}>
-              Manage plan
-            </button>
+          <div>
+            <div className="brand-name">Lufo</div>
+            <div className="brand-sub">Admin console</div>
           </div>
-        </aside>
+        </div>
 
-        <div className="main">
-          <header className="topbar">
-            <button className="icon-btn menu-btn" onClick={() => setNavOpen(true)} aria-label="Open navigation">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-                <path d="M4 7h16M4 12h16M4 17h16" />
-              </svg>
-            </button>
-
-            <div className="search" style={{ position: 'relative' }}>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-                <circle cx="11" cy="11" r="6.5" />
-                <path d="m16 16 4 4" />
-              </svg>
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search customers, orders, emails…"
-                aria-label="Search customers"
-              />
-              {matches.length > 0 && (
-                <div className="search-pop">
-                  {matches.map((m) => (
-                    <button key={m.id} onClick={() => { setQuery(''); go('customers'); }}>
-                      <strong>{m.name}</strong>
-                      <span>{m.email}</span>
-                    </button>
-                  ))}
-                </div>
+        <div className="nav-label">WORKSPACE</div>
+        <nav className="nav">
+          {NAV.map((n) => (
+            <button
+              key={n.id}
+              className={`nav-item ${route === n.id ? 'active' : ''}`}
+              onClick={() => go(n.id)}
+              aria-current={route === n.id ? 'page' : undefined}
+            >
+              {route === n.id && (
+                <motion.span className="nav-pill" layoutId="nav-pill" transition={{ type: 'spring', stiffness: 420, damping: 38 }} />
               )}
-            </div>
+              <span className="nav-icon">{ICONS[n.id]}</span>
+              <span className="nav-text">{n.label}</span>
+              {n.id === 'customers' && <span className="nav-badge">96</span>}
+            </button>
+          ))}
+        </nav>
 
-            <div className="topbar-actions">
+        <div className="sidebar-foot">
+          <h4>Trial ends in 6 days</h4>
+          <p>Unlock cohort exports and unlimited seats on Studio.</p>
+          <button className="btn primary" style={{ width: '100%' }} onClick={() => go('settings')}>
+            Manage plan
+          </button>
+        </div>
+      </aside>
+
+      <div className="main">
+        <header className="topbar">
+          <button className="icon-btn menu-btn" onClick={() => setNavOpen(true)} aria-label="Open navigation">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+
+          <button className="icon-btn search-toggle" onClick={() => setSearchOpen((v) => !v)} aria-label="Search">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="m16 16 4 4" />
+            </svg>
+          </button>
+
+          <div className={`search ${searchOpen ? 'mobile-open' : ''}`}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="m16 16 4 4" />
+            </svg>
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search customers, orders, emails…"
+              aria-label="Search customers"
+            />
+            {matches.length > 0 && (
+              <div className="search-pop">
+                {matches.map((m) => (
+                  <button
+                    key={m.id}
+                    onClick={() => {
+                      setQuery('');
+                      go('customers');
+                    }}
+                  >
+                    <strong>{m.name}</strong>
+                    <span>{m.email}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="topbar-actions">
+            <motion.button
+              className="icon-btn"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+              whileTap={{ scale: 0.9, rotate: -18 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 20 }}
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={theme}
+                  initial={{ opacity: 0, rotate: -40, scale: 0.7 }}
+                  animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                  exit={{ opacity: 0, rotate: 40, scale: 0.7 }}
+                  transition={{ duration: 0.22 }}
+                  style={{ display: 'inline-flex' }}
+                >
+                  {theme === 'light' ? (
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+                      <path d="M20 14.5A8 8 0 0 1 9.5 4 8.2 8.2 0 1 0 20 14.5z" />
+                    </svg>
+                  ) : (
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+                      <circle cx="12" cy="12" r="4" />
+                      <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" />
+                    </svg>
+                  )}
+                </motion.span>
+              </AnimatePresence>
+            </motion.button>
+
+            <div className="pop-anchor">
               <button
                 className="icon-btn"
-                onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-                aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+                aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}
+                onClick={() => {
+                  setNotifOpen((v) => !v);
+                  setProfileOpen(false);
+                }}
               >
-                {theme === 'light' ? (
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
-                    <path d="M20 14.5A8 8 0 0 1 9.5 4 8.2 8.2 0 1 0 20 14.5z" />
-                  </svg>
-                ) : (
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
-                    <circle cx="12" cy="12" r="4" />
-                    <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" />
-                  </svg>
-                )}
-              </button>
-              <button className="icon-btn" aria-label="Notifications">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
                   <path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7" />
                   <path d="M10.5 19a1.8 1.8 0 0 0 3 0" />
                 </svg>
+                <AnimatePresence>
+                  {unread > 0 && (
+                    <motion.span
+                      className="badge"
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      exit={{ scale: 0 }}
+                      transition={{ type: 'spring', stiffness: 520, damping: 18 }}
+                    >
+                      {unread}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
               </button>
-              <div className="avatar" title="Noor Haddad">NH</div>
+              <NotificationsPanel open={notifOpen} onClose={() => setNotifOpen(false)} />
             </div>
-          </header>
 
-          <main>
-            {route === 'overview' && <Overview onNavigate={go} />}
-            {route === 'analytics' && <Analytics />}
-            {route === 'customers' && <Customers />}
-            {route === 'settings' && <Settings />}
-          </main>
-        </div>
+            <div className="pop-anchor">
+              <button
+                className="avatar"
+                onClick={() => {
+                  setProfileOpen((v) => !v);
+                  setNotifOpen(false);
+                }}
+                aria-label="Open profile menu"
+              >
+                {initials}
+              </button>
+              <ProfileMenu
+                open={profileOpen}
+                onClose={() => setProfileOpen(false)}
+              />
+            </div>
+          </div>
+        </header>
+
+        <main>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={route}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.26, ease: EASE }}
+            >
+              {route === 'overview' && <Overview onNavigate={go} />}
+              {route === 'analytics' && <Analytics />}
+              {route === 'customers' && <Customers />}
+              {route === 'orders' && <Orders />}
+              {route === 'settings' && <Settings />}
+            </motion.div>
+          </AnimatePresence>
+        </main>
       </div>
-    </ToastHost>
+
+      <nav className="bottom-nav" aria-label="Primary">
+        {NAV.map((n) => (
+          <button
+            key={n.id}
+            className={`bottom-item ${route === n.id ? 'active' : ''}`}
+            onClick={() => go(n.id)}
+            aria-current={route === n.id ? 'page' : undefined}
+          >
+            <span className="bottom-icon">{ICONS[n.id]}</span>
+            <span className="bottom-label">{n.label}</span>
+          </button>
+        ))}
+      </nav>
+
+      <AnimatePresence>
+        {wipe && (
+          <motion.div
+            className="theme-wipe"
+            style={{ background: pendingTheme === 'dark' ? '#17120f' : '#f7e8d7' }}
+            initial={{ clipPath: 'circle(0% at 92% 4%)', opacity: 1 }}
+            animate={
+              wipe === 'out'
+                ? { clipPath: 'circle(150% at 92% 4%)', opacity: 1 }
+                : { clipPath: 'circle(150% at 92% 4%)', opacity: 0 }
+            }
+            transition={wipe === 'out' ? { duration: 0.6, ease: [0.4, 0, 0.2, 1] } : { duration: 0.42, ease: 'easeOut' }}
+            onAnimationComplete={() => {
+              if (wipe === 'out') {
+                setTheme(pendingTheme ?? 'light');
+                setWipe('in');
+              } else {
+                setWipe(null);
+                setPendingTheme(null);
+              }
+            }}
+          />
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+}
+
+export default function App() {
+  return (
+    <AppProvider>
+      <ToastHost>
+        <Shell />
+      </ToastHost>
+    </AppProvider>
   );
 }

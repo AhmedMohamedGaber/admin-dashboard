@@ -1,0 +1,327 @@
+import { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
+import { Card, Chip, EmptyState, ErrorState, Modal, Skeleton, useToast } from '../components/ui';
+import { CountUp, EASE, FadeUp } from '../components/motion';
+import { useStore, type Order, type OrderStatus } from '../store';
+
+const PAGE_SIZE = 8;
+const PLANS: Order['plan'][] = ['Starter', 'Studio', 'Label'];
+const STATUSES: OrderStatus[] = ['paid', 'pending', 'refunded'];
+const PRICE: Record<Order['plan'], number> = { Starter: 9, Studio: 24, Label: 79 };
+
+type Draft = { customer: string; email: string; plan: Order['plan']; amount: number; status: OrderStatus; date: string };
+
+const emptyDraft: Draft = { customer: '', email: '', plan: 'Studio', amount: 24, status: 'paid', date: new Date().toISOString().slice(0, 10) };
+
+export default function Orders() {
+  const { orders, addOrder, updateOrder, deleteOrder, status, retry } = useStore();
+  const toast = useToast();
+
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<'all' | OrderStatus>('all');
+  const [page, setPage] = useState(1);
+  const [editing, setEditing] = useState<Order | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [draft, setDraft] = useState<Draft>(emptyDraft);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<Order | null>(null);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return orders.filter((o) => {
+      const hit =
+        !q ||
+        o.customer.toLowerCase().includes(q) ||
+        o.email.toLowerCase().includes(q) ||
+        o.id.toLowerCase().includes(q);
+      return hit && (filter === 'all' || o.status === filter);
+    });
+  }, [orders, query, filter]);
+
+  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const current = Math.min(page, pages);
+  const rows = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  const revenue = filtered.filter((o) => o.status === 'paid').reduce((a, o) => a + o.amount, 0);
+
+  const openCreate = () => {
+    setDraft(emptyDraft);
+    setFormError(null);
+    setCreating(true);
+  };
+
+  const openEdit = (o: Order) => {
+    setDraft({ customer: o.customer, email: o.email, plan: o.plan, amount: o.amount, status: o.status, date: o.date });
+    setFormError(null);
+    setEditing(o);
+  };
+
+  const validate = (d: Draft) => {
+    if (!d.customer.trim()) return 'Customer name is required.';
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(d.email.trim())) return 'Enter a valid email address.';
+    if (!(d.amount > 0)) return 'Amount must be greater than zero.';
+    return null;
+  };
+
+  const save = (e: React.FormEvent) => {
+    e.preventDefault();
+    const err = validate(draft);
+    setFormError(err);
+    if (err) return;
+    if (editing) {
+      updateOrder(editing.id, { ...draft, customer: draft.customer.trim(), email: draft.email.trim() });
+      toast(`Order ${editing.id} updated.`);
+      setEditing(null);
+    } else {
+      addOrder({ ...draft, customer: draft.customer.trim(), email: draft.email.trim() });
+      toast('Order created.');
+      setCreating(false);
+      setPage(1);
+    }
+  };
+
+  const confirmDelete = () => {
+    if (!pendingDelete) return;
+    deleteOrder(pendingDelete.id);
+    toast(`Order ${pendingDelete.id} deleted.`);
+    setPendingDelete(null);
+  };
+
+  const form = (
+    <form onSubmit={save} noValidate className="order-form">
+      <label className="field">
+        <span>Customer</span>
+        <input value={draft.customer} onChange={(e) => setDraft({ ...draft, customer: e.target.value })} placeholder="Clara Moreau" />
+      </label>
+      <label className="field">
+        <span>Email</span>
+        <input value={draft.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} placeholder="clara@example.com" />
+      </label>
+      <div className="field-row">
+        <label className="field">
+          <span>Plan</span>
+          <select
+            value={draft.plan}
+            onChange={(e) => {
+              const plan = e.target.value as Order['plan'];
+              setDraft({ ...draft, plan, amount: PRICE[plan] });
+            }}
+          >
+            {PLANS.map((p) => (
+              <option key={p} value={p}>
+                {p}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          <span>Amount (USD)</span>
+          <input
+            type="number"
+            min={1}
+            value={draft.amount}
+            onChange={(e) => setDraft({ ...draft, amount: Number(e.target.value) })}
+          />
+        </label>
+      </div>
+      <div className="field-row">
+        <label className="field">
+          <span>Status</span>
+          <select value={draft.status} onChange={(e) => setDraft({ ...draft, status: e.target.value as OrderStatus })}>
+            {STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          <span>Date</span>
+          <input type="date" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} />
+        </label>
+      </div>
+      {formError && <p className="field-error">{formError}</p>}
+      <button type="submit" className="btn primary" style={{ width: '100%', marginTop: 6 }}>
+        {editing ? 'Save changes' : 'Create order'}
+      </button>
+    </form>
+  );
+
+  return (
+    <div className="page">
+      <div className="page-head">
+        <div>
+          <h1 className="page-title">Orders</h1>
+          <p className="page-sub">
+            {filtered.length} orders · <CountUp value={revenue} format={(n) => `$${Math.round(n).toLocaleString('en-US')}`} /> collected
+          </p>
+        </div>
+        <button className="btn primary" onClick={openCreate}>
+          New order
+        </button>
+      </div>
+
+      <Card lift={false}>
+        <div className="table-toolbar">
+          <div className="search" style={{ maxWidth: 320 }}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="m16 16 4 4" />
+            </svg>
+            <input
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search order, customer or email"
+              aria-label="Search orders"
+            />
+          </div>
+          <div className="segmented">
+            {(['all', ...STATUSES] as const).map((s) => (
+              <button
+                key={s}
+                className={filter === s ? 'on' : ''}
+                onClick={() => {
+                  setFilter(s);
+                  setPage(1);
+                }}
+              >
+                {s === 'all' ? 'All' : s}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {status === 'loading' && <Skeleton rows={6} />}
+
+        {status === 'error' && (
+          <ErrorState message="Saved orders could not be read from this browser. You can reset them to the sample set." onRetry={retry} />
+        )}
+
+        {status === 'ready' && filtered.length === 0 && (
+          <EmptyState
+            title={orders.length === 0 ? 'No orders yet' : 'No orders match that filter'}
+            body={
+              orders.length === 0
+                ? 'Create the first order and it will show up here and in the overview numbers.'
+                : 'Try a different search term or switch the status filter back to All.'
+            }
+            action={
+              <button className="btn primary" onClick={openCreate}>
+                New order
+              </button>
+            }
+          />
+        )}
+
+        {status === 'ready' && filtered.length > 0 && (
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Customer</th>
+                  <th>Plan</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th aria-label="Actions" />
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((o, i) => (
+                  <motion.tr
+                    key={o.id}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.28, delay: i * 0.03, ease: EASE }}
+                  >
+                    <td>
+                      <strong>{o.id}</strong>
+                    </td>
+                    <td>
+                      <div className="cell-stack">
+                        <strong>{o.customer}</strong>
+                        <span className="muted">{o.email}</span>
+                      </div>
+                    </td>
+                    <td>{o.plan}</td>
+                    <td>${o.amount}</td>
+                    <td>
+                      <Chip tone={o.status}>{o.status}</Chip>
+                    </td>
+                    <td className="muted">{o.date}</td>
+                    <td>
+                      <div className="row-actions">
+                        <button className="link-btn" onClick={() => openEdit(o)}>
+                          Edit
+                        </button>
+                        <button className="link-btn danger" onClick={() => setPendingDelete(o)}>
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  </motion.tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {status === 'ready' && filtered.length > PAGE_SIZE && (
+          <div className="pager">
+            <button className="btn" onClick={() => setPage(Math.max(1, current - 1))} disabled={current === 1}>
+              Previous
+            </button>
+            <div className="pager-nums">
+              {Array.from({ length: pages }).map((_, i) => (
+                <button key={i} className={`pager-num ${current === i + 1 ? 'on' : ''}`} onClick={() => setPage(i + 1)}>
+                  {i + 1}
+                </button>
+              ))}
+            </div>
+            <button className="btn" onClick={() => setPage(Math.min(pages, current + 1))} disabled={current === pages}>
+              Next
+            </button>
+          </div>
+        )}
+      </Card>
+
+      <Modal
+        open={creating || !!editing}
+        title={editing ? `Edit ${editing.id}` : 'New order'}
+        onClose={() => {
+          setCreating(false);
+          setEditing(null);
+        }}
+      >
+        {form}
+      </Modal>
+
+      <Modal
+        open={!!pendingDelete}
+        title="Delete this order?"
+        onClose={() => setPendingDelete(null)}
+        footer={
+          <div className="confirm-actions">
+            <button className="btn" onClick={() => setPendingDelete(null)}>
+              Cancel
+            </button>
+            <button className="btn danger" onClick={confirmDelete}>
+              Delete order
+            </button>
+          </div>
+        }
+      >
+        <p className="muted" style={{ margin: 0 }}>
+          {pendingDelete ? `${pendingDelete.id} for ${pendingDelete.customer} will be removed. This cannot be undone.` : ''}
+        </p>
+      </Modal>
+
+      <FadeUp delay={0.1}>
+        <p className="muted small-note">Orders are stored in this browser, so your edits survive a reload.</p>
+      </FadeUp>
+    </div>
+  );
+}

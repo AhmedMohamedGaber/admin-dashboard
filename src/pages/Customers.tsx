@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
-import { Card, Chip, Drawer, useToast } from '../components/ui';
+import { motion } from 'framer-motion';
+import { Card, Chip, Drawer, EmptyState, useToast } from '../components/ui';
+import { EASE } from '../components/motion';
 import { customers, orders, type Customer } from '../data/mock';
 
 type SortKey = 'name' | 'plan' | 'mrr' | 'joined' | 'listens';
@@ -101,7 +103,14 @@ export default function Customers() {
           </div>
         </div>
 
-        <div className="table-wrap">
+        {filtered.length === 0 && (
+          <EmptyState
+            title="No customers match that search"
+            body="Try a different name, email or ID, or switch the status filter back to All."
+          />
+        )}
+
+        <div className="table-wrap" style={{ display: filtered.length === 0 ? 'none' : undefined }}>
           <table>
             <thead>
               <tr>
@@ -124,8 +133,14 @@ export default function Customers() {
               </tr>
             </thead>
             <tbody>
-              {rows.map((c) => (
-                <tr key={c.id} onClick={() => setSelected(c)}>
+              {rows.map((c, i) => (
+                <motion.tr
+                  key={c.id}
+                  onClick={() => setSelected(c)}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.28, delay: i * 0.03, ease: EASE }}
+                >
                   <td>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                       <span className="mini-avatar">{c.name.split(' ').map((p) => p[0]).join('')}</span>
@@ -144,15 +159,9 @@ export default function Customers() {
                   <td className="muted">
                     {new Date(c.joined).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </td>
-                </tr>
+                </motion.tr>
               ))}
-              {rows.length === 0 && (
-                <tr style={{ cursor: 'default' }}>
-                  <td colSpan={6} className="muted" style={{ padding: 28, textAlign: 'center' }}>
-                    No customers match that search.
-                  </td>
-                </tr>
-              )}
+
             </tbody>
           </table>
         </div>

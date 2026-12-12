@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import { Card, Stat, Segmented, useToast } from '../components/ui';
+import { CountUp, EASE } from '../components/motion';
 import { Donut, LineChart, Sparkline } from '../components/charts';
 import { activity, daily, plansBreakdown, traffic } from '../data/mock';
 import type { Route } from '../App';
@@ -37,28 +39,28 @@ export default function Overview({ onNavigate }: { onNavigate: (r: Route) => voi
     {
       label: 'Revenue',
       tone: 'tone-sage',
-      value: money(revenue),
+      value: <CountUp value={revenue} format={money} />,
       delta: { value: '12.4% vs prev', up: true },
       spark: <Sparkline values={window.map((d) => d.revenue)} color="#5f7f63" />,
     },
     {
       label: 'Sessions',
       tone: 'tone-peach',
-      value: sessions.toLocaleString('en-US'),
+      value: <CountUp value={sessions} format={(n) => Math.round(n).toLocaleString('en-US')} />,
       delta: { value: '8.1% vs prev', up: true },
       spark: <Sparkline values={window.map((d) => d.sessions)} color="#c2593a" />,
     },
     {
       label: 'Conversion',
       tone: 'tone-butter',
-      value: `${conversion}%`,
+      value: <CountUp value={conversion} format={(n) => `${n.toFixed(1)}%`} />,
       delta: { value: '0.6% vs prev', up: false },
       spark: <Sparkline values={window.map((d, i) => 3.2 + (d.sessions % 90) / 40 + i * 0.004)} color="#b98a2c" />,
     },
     {
       label: 'Active listeners',
       tone: 'tone-sky',
-      value: '2,240',
+      value: <CountUp value={2240} />,
       delta: { value: '4.9% vs prev', up: true },
       spark: <Sparkline values={window.map((d, i) => 1900 + (d.revenue % 300) + i * 2)} color="#5a7396" />,
     },
@@ -85,10 +87,17 @@ export default function Overview({ onNavigate }: { onNavigate: (r: Route) => voi
       </div>
 
       <div className="stat-grid">
-        {kpis.map((k) => (
-          <div className={`stat ${k.tone}`} key={k.label}>
+        {kpis.map((k, i) => (
+          <motion.div
+            className={`stat ${k.tone}`}
+            key={k.label}
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.14 + i * 0.07, ease: EASE }}
+            whileHover={{ y: -4 }}
+          >
             <Stat label={k.label} value={k.value} delta={k.delta} spark={k.spark} />
-          </div>
+          </motion.div>
         ))}
       </div>
 
@@ -102,7 +111,7 @@ export default function Overview({ onNavigate }: { onNavigate: (r: Route) => voi
             </button>
           }
         >
-          <div style={{ height: 240 }}>
+          <div style={{ height: 240 }} key={range}>
             <LineChart
               series={[{ name: 'Revenue', color: '#e8734a', values: window.map((d) => d.revenue) }]}
               labels={labels}

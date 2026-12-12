@@ -1,0 +1,21 @@
+import puppeteer from 'puppeteer-core';
+import { setTimeout as sleep } from 'node:timers/promises';
+const BASE='http://127.0.0.1:8125/admin-dashboard/';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});
+const p=await b.newPage();
+await p.setViewport({width:1440,height:1000});
+await p.goto(BASE,{waitUntil:'networkidle2'});
+await sleep(900);
+await p.evaluate(()=>{const i=document.querySelector('input[type=password]');i.focus();});
+await p.keyboard.type('lufo1234');
+await p.evaluate(()=>{[...document.querySelectorAll('button')].find(x=>/sign in/i.test(x.innerText))?.click();});
+await sleep(1500);
+const out=await p.evaluate(()=>{
+  const svg=document.querySelector('.stat-spark svg');
+  const r=svg.getBoundingClientRect();
+  const path=svg.querySelectorAll('path')[1];
+  const pr=path.getBoundingClientRect();
+  return {svg:[Math.round(r.width),Math.round(r.height)], path:[Math.round(pr.width),Math.round(pr.height)], vb:svg.getAttribute('viewBox'), par:svg.getAttribute('preserveAspectRatio'), cs:getComputedStyle(svg).width};
+});
+console.log(JSON.stringify(out));
+await b.close();
