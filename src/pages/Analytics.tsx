@@ -1,0 +1,194 @@
+import { useMemo, useState } from 'react';
+import { Card, Segmented, useToast } from '../components/ui';
+import { Bars, LineChart } from '../components/charts';
+import { cohorts, daily, funnel, traffic } from '../data/mock';
+
+const RANGES = [
+  { value: '7', label: 'Last 7 days' },
+  { value: '30', label: 'Last 30 days' },
+  { value: '90', label: 'Last 90 days' },
+] as const;
+
+export default function Analytics() {
+  const [range, setRange] = useState<'7' | '30' | '90'>('30');
+  const [metric, setMetric] = useState<'revenue' | 'sessions'>('revenue');
+  const toast = useToast();
+
+  const window = useMemo(() => daily.slice(-Number(range)), [range]);
+
+  const labels = useMemo(
+    () =>
+      window.map((d, i) =>
+        i % Math.max(1, Math.floor(window.length / 6)) === 0
+          ? new Date(d.date).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })
+          : '',
+      ),
+    [window],
+  );
+
+  const bars = useMemo(() => {
+    // Split the range into four buckets so the bar chart responds to the filter.
+    const size = Math.ceil(window.length / 4);
+    return [0, 1, 2, 3].map((b) => {
+      const slice = window.slice(b * size, (b + 1) * size);
+      const total = slice.reduce((a, d) => a + (metric === 'revenue' ? d.revenue : d.sessions), 0);
+      const start = slice[0]?.date;
+      return {
+        label: start
+          ? new Date(start).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })
+          : `W${b + 1}`,
+        value: total,
+        color: b % 2 === 0 ? 'var(--accent)' : '#7d9a7a',
+      };
+    });
+  }, [window, metric]);
+
+  const total = window.reduce((a, d) => a + (metric === 'revenue' ? d.revenue : d.sessions), 0);
+  const best = window.reduce((a, d) => ((metric === 'revenue' ? d.revenue : d.sessions) > (metric === 'revenue' ? a.revenue : a.sessions) ? d : a), window[0]);
+
+  return (
+    <div className="page">
+      <div className="page-head">
+        <div>
+          <h1 className="page-title">Analytics</h1>
+          <p className="page-sub">Traffic, conversion and retention for the selected range</p>
+        </div>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <Segmented options={RANGES.map((r) => ({ value: r.value, label: r.label }))} value={range} onChange={setRange} />
+          <Segmented
+            options={[
+              { value: 'revenue', label: 'Revenue' },
+              { value: 'sessions', label: 'Sessions' },
+            ]}
+            value={metric}
+            onChange={setMetric}
+          />
+        </div>
+      </div>
+
+      <div className="grid-2">
+        <Card
+          title={metric === 'revenue' ? 'Revenue over time' : 'Sessions over time'}
+          subtitle={`${total.toLocaleString('en-US')} total · best day ${
+            new Date(best.date).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })
+          }`}
+        >
+          <div style={{ height: 250 }}>
+            <LineChart
+              series={[
+                {
+                  name: metric,
+                  color: metric === 'revenue' ? '#e8734a' : '#7d9a7a',
+                  values: window.map((d) => (metric === 'revenue' ? d.revenue : d.sessions)),
+                },
+              ]}
+              labels={labels}
+              height={250}
+            />
+          </div>
+        </Card>
+
+        <Card title="By period" subtitle={`${metric} per quarter of the range`}>
+          <Bars data={bars} height={250} />
+        </Card>
+      </div>
+
+      <div className="grid-2">
+        <Card
+          title="Funnel"
+          subtitle={`${range}-day window · pricing page to paid`}
+          action={
+            <button
+              className="btn"
+              onClick={() => toast('Funnel exported as CSV.')}
+            >
+              Export CSV
+            </button>
+          }
+        >
+          <div className="funnel">
+            {funnel.map((f, i) => {
+              const pct = (f.value / funnel[0].value) * 100;
+              return (
+                <div className="funnel-row" key={f.label}>
+                  <div className="funnel-label">
+                    <span>{f.label}</span>
+                    <strong>{f.value.toLocaleString('en-US')}</strong>
+                  </div>
+                  <div className="funnel-track">
+                    <div
+                      className="funnel-bar"
+                      style={{
+                        width: `${pct}%`,
+                        background: ['#7d9a7a', '#9db097', '#e8c07a', '#e8734a', '#c2593a'][i],
+                      }}
+                    />
+                  </div>
+                  <span className="funnel-pct">{pct.toFixed(1)}%</span>
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+
+        <Card title="Channel mix" subtitle="Share of sessions in range">
+          <div className="legend" style={{ marginTop: 0, flexDirection: 'column', gap: 14 }}>
+            {traffic.map((t) => (
+              <div key={t.label} style={{ width: '100%' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 6 }}>
+                  <span>{t.label}</span>
+                  <strong>{t.value}%</strong>
+                </div>
+                <div className="funnel-track" style={{ height: 8 }}>
+                  <div className="funnel-bar" style={{ width: `${t.value}%`, background: t.color }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+      </div>
+
+      <Card title="Retention cohorts" subtitle="Percent of each cohort still active, by month since signup">
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cohort</th>
+                <th>Size</th>
+                {['M0', 'M1', 'M2', 'M3', 'M4', 'M5'].map((m) => (
+                  <th key={m}>{m}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {cohorts.map((c) => (
+                <tr key={c.cohort} style={{ cursor: 'default' }}>
+                  <td>
+                    <strong>{c.cohort}</strong>
+                  </td>
+                  <td className="muted">{c.size.toLocaleString('en-US')}</td>
+                  {c.retention.map((v, i) => (
+                    <td key={i}>
+                      {v ? (
+                        <span
+                          className="cohort-cell"
+                          style={{
+                            background: `color-mix(in srgb, var(--accent) ${Math.max(6, v * 0.5)}%, transparent)`,
+                          }}
+                        >
+                          {v}%
+                        </span>
+                      ) : (
+                        <span className="muted">—</span>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+    </div>
+  );
+}
