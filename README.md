@@ -33,7 +33,7 @@ A UI project, not a product. There is no server, no API client and no authentica
 
 ## Features
 
-**Overview** has four KPI cards that count up on load with sparklines and a 7 / 30 / 90 day range, a revenue chart that draws itself in and shows a tooltip with an active point on hover, two donuts for traffic sources and plan mix, and a recent activity feed.
+**Overview** opens with one story card: the headline figure for the selected range, a delta against the previous range, four numbers that explain it, a full-bleed gradient chart that draws itself in once on load with a hover crosshair and tooltip, and a sentence computed from the data. Under it sit four KPI cards that count up on load with sparklines and a 7 / 30 / 90 day range, a revenue chart, two donuts for traffic sources and plan mix, and a recent activity feed. Cards stagger in on a single easing curve and hold still under `prefers-reduced-motion`.
 
 **Analytics** recomputes every chart from the same daily series for the selected range: revenue or sessions, bars per quarter of the range, a conversion funnel, a channel mix breakdown and a monthly retention cohort table.
 
