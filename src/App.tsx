@@ -285,6 +285,7 @@ function parseHash(): { route: Route; param: string | null } {
   const param = rest.join('/') || null;
   if (head === 'customer' && param) return { route: 'customer', param };
   if (head === 'order' && param) return { route: 'order', param };
+  if (head === 'settings') return { route: 'settings', param: param ?? 'account' };
   const known = [...NAV.map((n) => n.id), ...SECONDARY.map((n) => n.id), ...SYSTEM_ROUTES].some((id) => id === head);
   return { route: known ? (head as Route) : head ? 'notfound' : 'overview', param: null };
 }
@@ -623,6 +624,12 @@ function Shell() {
                       { label: 'Orders', route: 'orders' as Route },
                       { label: param ?? '' },
                     ]
+                  : route === 'settings'
+                    ? [
+                        { label: t('breadcrumb.home'), route: 'overview' as Route },
+                        { label: 'Settings', route: 'settings' as Route },
+                        { label: (param ?? 'account').replace(/^./, (c) => c.toUpperCase()) },
+                      ]
                   : [
                       { label: t('breadcrumb.home'), route: 'overview' as Route },
                       { label: route === 'notfound' ? '404' : [...NAV, ...SECONDARY].find((n) => n.id === route)?.label ?? SYSTEM_LABELS[route] ?? route },
@@ -660,7 +667,7 @@ function Shell() {
               {route === 'reports' && <Reports />}
               {route === 'roles' && <Roles />}
               {route === 'pricing' && <Pricing />}
-              {route === 'settings' && <Settings />}
+              {route === 'settings' && <Settings section={param ?? 'account'} />}
               {route === 'notifications' && <Notifications />}
               {route === 'activity' && <Activity />}
               {route === 'profile' && <Profile />}
