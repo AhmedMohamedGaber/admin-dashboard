@@ -16,8 +16,8 @@ type Errors = Partial<Record<keyof Form, string>>;
 
 const initial: Form = {
   name: 'Noor Haddad',
-  email: 'noor@lufo.app',
-  workspace: 'Lufo',
+  email: 'noor@gaberx.app',
+  workspace: 'GaberX',
   timezone: 'Asia/Riyadh',
   currency: 'USD',
   digest: true,
@@ -161,4 +161,4 @@ export default function Settings() {
       </form>
     </div>
   );
-}
+    }
