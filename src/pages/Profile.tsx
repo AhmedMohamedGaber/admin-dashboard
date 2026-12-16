@@ -31,6 +31,14 @@ export default function Profile() {
   const name = session?.name ?? 'GaberX admin';
   const email = session?.email ?? 'admin@gaberx.app';
   const initials = name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const profileLink = `https://gaberx.app/u/${name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}`;
+
+  const copyToClipboard = (text: string, done: string) => {
+    const fail = `Clipboard is blocked here. Copy this link yourself: ${text}`;
+    if (!navigator.clipboard?.writeText) { toast(fail); return; }
+    navigator.clipboard.writeText(text).then(() => toast(done)).catch(() => toast(fail));
+  };
+
 
   return (
     <div className="page">
@@ -39,7 +47,7 @@ export default function Profile() {
           <h1 className="page-title">Profile</h1>
           <p className="page-sub">Your account, teams, projects and connected apps</p>
         </div>
-        <button className="btn" onClick={() => toast('Profile link copied.')}>Copy profile link</button>
+        <button className="btn" onClick={() => copyToClipboard(profileLink, 'Profile link copied.')}>Copy profile link</button>
       </div>
 
       <Card>
