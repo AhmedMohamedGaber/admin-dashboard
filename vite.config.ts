@@ -4,5 +4,5 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   base: '/admin-dashboard/',
-  build: { outDir: 'docs', emptyOutDir: true },
+  build: { outDir: 'dist', emptyOutDir: true },
 });
