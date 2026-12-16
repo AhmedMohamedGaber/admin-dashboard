@@ -1,7 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useState } from 'react';
 import { AppProvider, useStore } from './store';
-import { ToastHost } from './components/ui';
+import { PageSkeleton, ToastHost } from './components/ui';
+import CommandPalette from './components/CommandPalette';
 import SignIn from './components/SignIn';
 import { NotificationsPanel, ProfileMenu } from './components/panels';
 import { EASE } from './components/motion';
@@ -62,38 +63,12 @@ function readRoute(): Route {
   return NAV.some((n) => n.id === h) ? h : 'overview';
 }
 
-function Boot() {
-  return (
-    <div className="boot">
-      <motion.div
-        className="brand-mark"
-        initial={{ scale: 0.9, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 0.5, ease: EASE }}
-      >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
-          <path d="M8 16V8l9 2.5V16" />
-          <circle cx="6" cy="16" r="2" />
-          <circle cx="15" cy="16" r="2" />
-        </svg>
-      </motion.div>
-      <div className="boot-dots">
-        {[0, 1, 2].map((i) => (
-          <motion.span
-            key={i}
-            animate={{ opacity: [0.25, 1, 0.25] }}
-            transition={{ duration: 1, repeat: Infinity, delay: i * 0.15 }}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function Shell() {
   const { status, session, unread } = useStore();
   const [route, setRoute] = useState<Route>(readRoute);
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => (localStorage.getItem('lufo-theme') as 'light' | 'dark') ?? 'light');
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => (localStorage.getItem('gaberx-theme') as 'light' | 'dark') ?? 'light');
+  const [collapsed, setCollapsed] = useState<boolean>(() => localStorage.getItem('gaberx-sidebar') === 'collapsed');
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
@@ -104,8 +79,23 @@ function Shell() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    localStorage.setItem('lufo-theme', theme);
+    localStorage.setItem('gaberx-theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    localStorage.setItem('gaberx-sidebar', collapsed ? 'collapsed' : 'expanded');
+  }, [collapsed]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   useEffect(() => {
     const onHash = () => setRoute(readRoute());
@@ -140,7 +130,7 @@ function Shell() {
       .slice(0, 5);
   }, [query]);
 
-  if (status === 'loading') return <Boot />;
+  if (status === 'loading') return <PageSkeleton />;
   if (!session) return <SignIn />;
 
   const initials = session.name
@@ -152,7 +142,7 @@ function Shell() {
 
   return (
     <motion.div
-      className="shell"
+      className={`shell ${collapsed ? 'collapsed' : ''}`}
       initial={{ opacity: 0, scale: 0.975 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.85, ease: EASE }}
@@ -167,10 +157,20 @@ function Shell() {
               <circle cx="15" cy="16" r="2" />
             </svg>
           </div>
-          <div>
-            <div className="brand-name">Lufo</div>
+          <div className="brand-text">
+            <div className="brand-name">GaberX</div>
             <div className="brand-sub">Admin console</div>
           </div>
+          <button
+            className="collapse-btn"
+            onClick={() => setCollapsed((v) => !v)}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+              {collapsed ? <path d="M9 6l6 6-6 6" /> : <path d="M15 6l-6 6 6 6" />}
+            </svg>
+          </button>
         </div>
 
         <div className="nav-label">WORKSPACE</div>
@@ -180,6 +180,7 @@ function Shell() {
               key={n.id}
               className={`nav-item ${route === n.id ? 'active' : ''}`}
               onClick={() => go(n.id)}
+              title={collapsed ? n.label : undefined}
               aria-current={route === n.id ? 'page' : undefined}
             >
               {route === n.id && (
@@ -227,6 +228,10 @@ function Shell() {
               placeholder="Search customers, orders, emails…"
               aria-label="Search customers"
             />
+            <button className="search-kbd" onClick={() => setPaletteOpen(true)} aria-label="Open the command palette">
+              <kbd>⌘</kbd>
+              <kbd>K</kbd>
+            </button>
             {matches.length > 0 && (
               <div className="search-pop">
                 {matches.map((m) => (
@@ -357,6 +362,13 @@ function Shell() {
           </button>
         ))}
       </nav>
+
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        onNavigate={go}
+        onToggleTheme={toggleTheme}
+      />
 
       <AnimatePresence>
         {wipe && (
