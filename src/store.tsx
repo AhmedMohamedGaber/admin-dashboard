@@ -176,6 +176,10 @@ export type Store = {
   sendChat: (threadId: string, text: string) => void;
   markChatRead: (threadId: string) => void;
 
+  files: FileItem[];
+  addFolder: (name: string, parent: string | null) => void;
+  deleteFile: (id: string) => void;
+
   board: BoardColumn[];
   moveCard: (cardId: string, toColumn: string, index: number) => void;
   addCard: (column: string, title: string) => void;
@@ -257,7 +261,35 @@ const seedChat: ChatThread[] = [
   },
 ];
 
-const KEY = { orders: 'gaberx-orders-v1', notifs: 'gaberx-notifs-v1', session: 'gaberx-session-v1', board: 'gaberx-board-v1', mail: 'gaberx-mail-v1', chat: 'gaberx-chat-v1' };
+export type FileKind = 'folder' | 'doc' | 'image' | 'sheet' | 'pdf' | 'zip';
+
+export type FileItem = {
+  id: string;
+  name: string;
+  kind: FileKind;
+  size: number;
+  modified: string;
+  parent: string | null;
+};
+
+const seedFiles: FileItem[] = [
+  { id: 'F-01', name: 'Design', kind: 'folder', size: 0, modified: '2026-12-14', parent: null },
+  { id: 'F-02', name: 'Invoices', kind: 'folder', size: 0, modified: '2026-12-16', parent: null },
+  { id: 'F-03', name: 'Exports', kind: 'folder', size: 0, modified: '2026-12-15', parent: null },
+  { id: 'F-04', name: 'brand-brief.md', kind: 'doc', size: 18400, modified: '2026-12-12', parent: null },
+  { id: 'F-05', name: 'dashboard-cover.png', kind: 'image', size: 1840000, modified: '2026-12-13', parent: null },
+  { id: 'F-06', name: 'q4-revenue.xlsx', kind: 'sheet', size: 96200, modified: '2026-12-11', parent: null },
+  { id: 'F-07', name: 'logo-mark.svg', kind: 'image', size: 8100, modified: '2026-12-09', parent: 'F-01' },
+  { id: 'F-08', name: 'type-scale.pdf', kind: 'pdf', size: 412000, modified: '2026-12-10', parent: 'F-01' },
+  { id: 'F-09', name: 'palette.png', kind: 'image', size: 664000, modified: '2026-12-14', parent: 'F-01' },
+  { id: 'F-10', name: 'INV-2041.pdf', kind: 'pdf', size: 128000, modified: '2026-12-16', parent: 'F-02' },
+  { id: 'F-11', name: 'INV-2040.pdf', kind: 'pdf', size: 126400, modified: '2026-12-11', parent: 'F-02' },
+  { id: 'F-12', name: 'customers-96.csv', kind: 'sheet', size: 52400, modified: '2026-12-15', parent: 'F-03' },
+  { id: 'F-13', name: 'orders-140.csv', kind: 'sheet', size: 71800, modified: '2026-12-15', parent: 'F-03' },
+  { id: 'F-14', name: 'archive-november.zip', kind: 'zip', size: 5240000, modified: '2026-12-01', parent: 'F-03' },
+];
+
+const KEY = { orders: 'gaberx-orders-v1', notifs: 'gaberx-notifs-v1', session: 'gaberx-session-v1', board: 'gaberx-board-v1', mail: 'gaberx-mail-v1', chat: 'gaberx-chat-v1', files: 'gaberx-files-v1' };
 
 function read<T>(key: string, fallback: T): T {
   const raw = localStorage.getItem(key);
@@ -295,6 +327,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [board, setBoard] = useState<BoardColumn[]>(seedBoard);
   const [mail, setMail] = useState<Mail[]>(seedMail);
   const [chat, setChat] = useState<ChatThread[]>(seedChat);
+  const [files, setFiles] = useState<FileItem[]>(seedFiles);
   const [attempt, setAttempt] = useState(0);
 
   // Simulated first load so skeletons and the error path are real, not decorative.
@@ -306,6 +339,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setBoard(read(KEY.board, seedBoard));
         setMail(read(KEY.mail, seedMail));
         setChat(read(KEY.chat, seedChat));
+        setFiles(read(KEY.files, seedFiles));
         setNotifs(read(KEY.notifs, seedNotifs));
         setSession(read<Session | null>(KEY.session, null));
         setStatus('ready');
@@ -335,6 +369,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (status === 'ready') localStorage.setItem(KEY.chat, JSON.stringify(chat));
   }, [chat, status]);
+
+  useEffect(() => {
+    if (status === 'ready') localStorage.setItem(KEY.files, JSON.stringify(files));
+  }, [files, status]);
 
   useEffect(() => {
     if (status !== 'ready') return;
@@ -401,6 +439,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
+  const addFolder = useCallback((name: string, parent: string | null) => {
+    const clean = name.trim();
+    if (!clean) return;
+    setFiles((prev) => [
+      ...prev,
+      {
+        id: `F-${Date.now()}`,
+        name: clean,
+        kind: 'folder' as const,
+        size: 0,
+        modified: new Date().toISOString().slice(0, 10),
+        parent,
+      },
+    ]);
+  }, []);
+
+  const deleteFile = useCallback((id: string) => {
+    setFiles((prev) => prev.filter((f) => f.id !== id && f.parent !== id));
+  }, []);
+
   const markChatRead = useCallback((threadId: string) => {
     setChat((prev) => prev.map((th) => (th.id === threadId && th.unread ? { ...th, unread: 0 } : th)));
   }, []);
@@ -459,6 +517,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       chatUnread: chat.reduce((n, th) => n + th.unread, 0),
       sendChat,
       markChatRead,
+      files,
+      addFolder,
+      deleteFile,
       board,
       moveCard,
       addCard,
@@ -466,7 +527,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       signIn,
       signOut,
     }),
-    [status, retry, orders, addOrder, updateOrder, deleteOrder, notifs, unread, markRead, markAllRead, mail, markMailRead, toggleStar, chat, sendChat, markChatRead, board, moveCard, addCard, session, signIn, signOut],
+    [status, retry, orders, addOrder, updateOrder, deleteOrder, notifs, unread, markRead, markAllRead, mail, markMailRead, toggleStar, chat, sendChat, markChatRead, files, addFolder, deleteFile, board, moveCard, addCard, session, signIn, signOut],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
