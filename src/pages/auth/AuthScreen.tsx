@@ -24,7 +24,7 @@ function modeFromHash(): AuthMode {
 
 export default function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
   const [mode, setMode] = useState<AuthMode>(initialMode);
-  const { signIn, settings, saveSettings } = useStore();
+  const { signIn, signUp, completeSignUp, settings, saveSettings } = useStore();
 
   useEffect(() => {
     const sync = () => setMode(modeFromHash());
@@ -45,6 +45,19 @@ export default function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [showPw, setShowPw] = useState(false);
+  const [remember, setRemember] = useState(true);
+  const [pendingName, setPendingName] = useState('');
+
+  /* A demo-strength meter: length plus variety, not a fake score out of ten. */
+  const strength = (() => {
+    let score = 0;
+    if (password.length >= 8) score += 1;
+    if (password.length >= 12) score += 1;
+    if (/[^A-Za-z0-9]/.test(password) || (/[A-Z]/.test(password) && /[0-9]/.test(password))) score += 1;
+    return Math.min(score, 3);
+  })();
+  const strengthLabel = ['Too short', 'Weak', 'Fair', 'Strong'][strength];
 
   const copy = COPY[mode];
 
@@ -60,7 +73,7 @@ export default function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
       if (password.length < 4) return setError('Password needs at least 4 characters.');
       setBusy(true);
       setTimeout(() => {
-        const err = signIn(email, password);
+        const err = signIn(email, password, remember);
         setBusy(false);
         if (err) setError(err);
       }, 420);
@@ -68,10 +81,13 @@ export default function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
     }
 
     if (mode === 'signup') {
-      if (name.trim().length < 2) return setError('Tell us your name.');
-      if (!emailOk) return setError('Enter a valid email address.');
-      if (password.length < 8) return setError('Password needs at least 8 characters.');
-      setDone('Account created in demo mode. Sign in to continue.');
+      const err = signUp(name, email, password);
+      if (err) return setError(err);
+      setPendingName(name.trim());
+      setPassword('');
+      setConfirm('');
+      setDone(null);
+      goMode('verify');
       return;
     }
 
@@ -93,7 +109,9 @@ export default function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
     }
 
     if (code.replace(/\D/g, '').length !== 6) return setError('Enter the six-digit code.');
-    setDone('Verified in demo mode. Nothing was sent anywhere.');
+    const who = pendingName || settings.name || email.split('@')[0] || 'Noor Haddad';
+    completeSignUp(who, email || settings.email);
+    return;
   };
 
   return (
@@ -135,8 +153,46 @@ export default function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
           {(mode === 'signin' || mode === 'signup' || mode === 'reset') && (
             <label className="field">
               <span>{mode === 'reset' ? 'New password' : 'Password'}</span>
-              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} placeholder="••••••••" />
+              <span style={{ position: 'relative', display: 'block', width: '100%' }}>
+                <input
+                  type={showPw ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+                  placeholder="••••••••"
+                  style={{ width: '100%', boxSizing: 'border-box', paddingInlineEnd: 62 }}
+                />
+                <button
+                  type="button"
+                  className="link-btn"
+                  onClick={() => setShowPw((v) => !v)}
+                  aria-label={showPw ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPw}
+                  style={{ position: 'absolute', insetInlineEnd: 12, top: '50%', transform: 'translateY(-50%)' }}
+                >
+                  {showPw ? 'Hide' : 'Show'}
+                </button>
+              </span>
             </label>
+          )}
+
+          {(mode === 'signup' || mode === 'reset') && password.length > 0 && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: -4, marginBottom: 4 }}>
+              <span style={{ display: 'flex', gap: 4 }} aria-hidden="true">
+                {[0, 1, 2].map((i) => (
+                  <span
+                    key={i}
+                    style={{
+                      width: 34,
+                      height: 4,
+                      borderRadius: 2,
+                      background: i < strength ? (strength >= 3 ? '#3f9d6b' : strength === 2 ? '#c98a1f' : '#c0392b') : 'var(--line)',
+                    }}
+                  />
+                ))}
+              </span>
+              <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>{strengthLabel}</span>
+            </div>
           )}
 
           {mode === 'reset' && (
@@ -150,6 +206,13 @@ export default function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
             <label className="field">
               <span>Verification code</span>
               <input inputMode="numeric" value={code} onChange={(e) => setCode(e.target.value)} placeholder="123456" maxLength={6} />
+            </label>
+          )}
+
+          {mode === 'signin' && (
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: 'var(--ink-soft)', margin: '2px 0 4px' }}>
+              <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+              Keep me signed in on this browser
             </label>
           )}
 
@@ -173,6 +236,7 @@ export default function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
           )}
         </div>
 
+        {mode === 'signin' && (
         <p className="signin-hint">
           {settings.passwordChangedAt ? (
             <>
@@ -194,6 +258,7 @@ export default function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
             'Demo workspace: any email and a 4+ character password.'
           )}
         </p>
+        )}
       </motion.div>
     </div>
   );
