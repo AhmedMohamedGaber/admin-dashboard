@@ -30,11 +30,12 @@ This is the section most templates leave out. Here it is in full, so you know wh
 | Notifications | **Real, in this browser.** Mark one read or unread, mark all read, dismiss one, and set a preference per kind. |
 | Settings | **Real, in this browser.** The profile, workspace and security tabs save to storage and survive a reload; a signed-in device can be revoked. |
 | Board | **Real, in this browser.** Drag a card to another column and add a card. |
-| Inbox | **Real, in this browser.** Folders, search, open a message, mark it read, star it. There is no compose screen. |
+| Inbox | **Real, in this browser.** Folders, search, open a message, mark it read, star it, and compose. Sending files the mail under Sent with the time you sent it, and it survives a reload. Nothing leaves the browser. |
 | Chat | **Real, in this browser.** Send a message into a thread. Nothing is delivered anywhere. |
-| Files | **Real, in this browser.** Create a folder, delete a file, search, switch grid and list. There is no upload; the seeded files are the catalogue. |
-| Roles and permissions | **Real, in this browser.** Add a role and toggle its permissions. |
-| Customers, team, calendar, reports | **Seeded, or derived from the orders.** The lists come from `src/data/mock.ts`. Calendar and report totals are computed from the orders, and Export CSV downloads the rows in view. The actions on these screens (invite, tag, email, change plan) show a toast and change nothing. |
+| Files | **Real, in this browser.** Create a folder, delete a file, search, switch grid and list. Upload is shown disabled, with a line saying why: the demo has no storage behind it, so a file would have nowhere to go. |
+| Users and roles | **Real, in this browser.** Inviting a person adds them to the list as pending, and the seats and invites-pending figures follow. Add a role and toggle its permissions. No invitation email is sent; the invite lives in this browser. |
+| Calendar | **Real, in this browser.** Payments and deliveries are computed from the orders. An event you add is stored under `gaberx-events-v1` and survives a reload. |
+| Customers, reports | **Seeded, or derived from the orders.** The customer list comes from `src/data/mock.ts`; report totals are computed from the orders and Export CSV downloads the rows in view. The actions on the customers screen (tag, email, change plan) show a toast and change nothing. |
 | Payments and cards | **Mocked.** There is no card field and no provider. Billing and Pricing describe plans and compute totals; nothing is ever charged. |
 | Email | **Mocked.** "Email invoice" shows a toast. No mail leaves the browser, and the auth screens state that plainly rather than pretending. |
 | Stripe, Slack, Zapier | **Mocked.** The Connections page stores a connected or disconnected flag. No third-party API is called. |
