@@ -22,6 +22,7 @@ const emptyDraft: Draft = { customer: '', email: '', productId: 'PRD-2103', plan
 export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) => void } = {}) {
   const { orders, products, addOrder, updateOrder, deleteOrder, status, retry, can, role } = useStore();
   const canEdit = can('orders.edit');
+  const canDelete = can('orders.delete');
   const toast = useToast();
 
   const [query, setQuery] = useState('');
@@ -315,10 +316,20 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
                         <button className="link-btn" onClick={() => onOpenOrder?.(`order/${o.id}`)}>
                           View
                         </button>
-                        <button className="link-btn" onClick={() => openEdit(o)}>
+                        <button
+                          className="link-btn"
+                          onClick={() => openEdit(o)}
+                          disabled={!canEdit}
+                          title={canEdit ? undefined : deniedReason(role, 'orders.edit', 'edit orders')}
+                        >
                           Edit
                         </button>
-                        <button className="link-btn danger" onClick={() => setPendingDelete(o)}>
+                        <button
+                          className="link-btn danger"
+                          onClick={() => setPendingDelete(o)}
+                          disabled={!canDelete}
+                          title={canDelete ? undefined : deniedReason(role, 'orders.delete', 'delete orders')}
+                        >
                           Delete
                         </button>
                       </div>
