@@ -67,18 +67,27 @@ type Ctx = {
 const I18nCtx = createContext<Ctx | null>(null);
 
 export function I18nProvider({ children }: { children: ReactNode }) {
+  /* The dictionary, the dir/lang plumbing and the stored preference all stay in place.
+   * The Arabic pass re-enables the switch; until it lands, the app renders English so a
+   * stored "ar" from an earlier build cannot put an English page in a mirrored frame. */
   const [lang, setLangState] = useState<Lang>(() => {
     const stored = localStorage.getItem(KEY);
-    return stored === 'ar' || stored === 'en' ? stored : 'en';
+    const wanted: Lang = stored === 'ar' || stored === 'en' ? stored : 'en';
+    return wanted;
   });
 
   const dir: 'ltr' | 'rtl' = lang === 'ar' ? 'rtl' : 'ltr';
 
+  /* Until the Arabic pass lands the rendered language is pinned to English, while the
+   * stored preference is left untouched so the switch can come back reading it. */
+  const applied: Lang = 'en';
+  const appliedDir: 'ltr' | 'rtl' = (applied as Lang) === 'ar' ? 'rtl' : 'ltr';
+
   useEffect(() => {
-    document.documentElement.lang = lang;
-    document.documentElement.dir = dir;
-    localStorage.setItem(KEY, lang);
-  }, [lang, dir]);
+    document.documentElement.lang = applied;
+    document.documentElement.dir = appliedDir;
+    localStorage.setItem(KEY, applied);
+  }, [applied, appliedDir]);
 
   const setLang = useCallback((l: Lang) => setLangState(l), []);
 
