@@ -136,17 +136,17 @@ export default function Customers() {
                 <th className="sortable" aria-sort={sort.key === 'name' ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
                   <button type="button" onClick={() => toggleSort('name')}>Customer {arrow('name')}</button>
                 </th>
-                <th className="sortable" aria-sort={sort.key === 'plan' ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                <th className="sortable hide-sm" aria-sort={sort.key === 'plan' ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
                   <button type="button" onClick={() => toggleSort('plan')}>Plan {arrow('plan')}</button>
                 </th>
                 <th>Status</th>
                 <th className="sortable num" aria-sort={sort.key === 'mrr' ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
                   <button type="button" onClick={() => toggleSort('mrr')}>MRR {arrow('mrr')}</button>
                 </th>
-                <th className="sortable num" aria-sort={sort.key === 'listens' ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                <th className="sortable num hide-sm" aria-sort={sort.key === 'listens' ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
                   <button type="button" onClick={() => toggleSort('listens')}>Listens {arrow('listens')}</button>
                 </th>
-                <th className="sortable" aria-sort={sort.key === 'joined' ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                <th className="sortable hide-sm" aria-sort={sort.key === 'joined' ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
                   <button type="button" onClick={() => toggleSort('joined')}>Joined {arrow('joined')}</button>
                 </th>
               </tr>
@@ -176,13 +176,13 @@ export default function Customers() {
                       </span>
                     </div>
                   </td>
-                  <td>{c.plan}</td>
+                  <td className="hide-sm">{c.plan}</td>
                   <td>
                     <Chip tone={c.status}>{c.status.replace('_', ' ')}</Chip>
                   </td>
                   <td className="num">${c.mrr}</td>
-                  <td className="num">{c.listens.toLocaleString('en-US')}</td>
-                  <td className="muted">
+                  <td className="num hide-sm">{c.listens.toLocaleString('en-US')}</td>
+                  <td className="muted hide-sm">
                     {new Date(c.joined).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </td>
                 </motion.tr>
