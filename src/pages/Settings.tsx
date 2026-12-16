@@ -104,7 +104,8 @@ function Card({ title, subtitle, children }: { title: string; subtitle?: string;
 }
 
 function AccountSection() {
-  const { settings, saveSettings } = useStore();
+  const { settings, saveSettings, setRole, roles } = useStore();
+  const roleChoices = roles.map((r) => r.name);
   const [draft, setDraft] = useState(settings);
   const [errors, setErrors] = useState<Partial<Record<'name' | 'email' | 'workspace', string>>>({});
   const [saved, setSaved] = useState(false);
@@ -173,6 +174,23 @@ function AccountSection() {
           />
         </label>
         {errors.workspace && <span className="text-[11.5px] font-semibold text-[#c0392b]">{errors.workspace}</span>}
+        <label className="grid gap-1 text-[12px] font-semibold text-ink">
+          Signed in as
+          <select
+            className={field}
+            value={settings.role}
+            onChange={(e) => setRole(e.target.value)}
+            aria-describedby="role-note"
+          >
+            {roleChoices.map((r) => (
+              <option key={r} value={r}>{r}</option>
+            ))}
+          </select>
+        </label>
+        <p id="role-note" className="m-0 text-[11.5px] text-muted">
+          This demo signs you in as one role at a time so the permission model can be tried. A role only reaches
+          the pages and actions its permissions allow on the Permissions page.
+        </p>
       </Card>
 
       <Card title="Regional" subtitle="Used for reports, invoices and every date in the app">
