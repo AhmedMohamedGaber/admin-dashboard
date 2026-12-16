@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="360" viewBox="0 0 1400 360" role="img" aria-label="GaberX Admin — open-source admin dashboard built with React, TypeScript and Vite">
+  <defs>
+    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4d7a5f"/>
+      <stop offset="1" stop-color="#2f5442"/>
+    </linearGradient>
+    <clipPath id="frame"><rect x="0" y="0" width="1400" height="360"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="1400" height="360" fill="#fbf1e4"/>
+
+    <!-- soft palette panels on the right, dashboard tones -->
+    <path d="M 980 0 L 1400 0 L 1400 360 L 1200 360 Z" fill="#f6ecdd"/>
+    <path d="M 1400 0 L 1246 0 L 1400 172 Z" fill="#d8e0cd" opacity="0.85"/>
+    <path d="M 1400 214 L 1186 360 L 1400 360 Z" fill="#f7c9b4" opacity="0.75"/>
+    <circle cx="1150" cy="90" r="150" fill="#cfe0d2" opacity="0.55"/>
+    <rect x="72" y="0" width="0" height="0" fill="none"/>
+  </g>
+
+  <!-- mark -->
+  <mask id="crescent">
+    <rect x="60" y="40" width="80" height="80" fill="black"/>
+    <circle cx="100" cy="79" r="13.5" fill="white"/>
+    <circle cx="107" cy="79" r="12.5" fill="black"/>
+  </mask>
+  <rect x="72" y="50" width="58" height="58" rx="18" fill="url(#mark)"/>
+  <rect x="60" y="40" width="80" height="80" fill="#eef4ea" mask="url(#crescent)"/>
+
+  <text x="148" y="83" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="4.2" fill="#2f5442" opacity="0.8">GABERX</text>
+
+  <text x="70" y="198" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="86" font-weight="700" letter-spacing="-2.4" fill="#241d14">GaberX Admin</text>
+
+  <text x="72" y="242" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" fill="#4d4133">Open-source admin dashboard for a music subscription product</text>
+
+  <text x="72" y="276" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" letter-spacing="0.4" fill="#8d8172">React   &#183;   TypeScript   &#183;   Vite   &#183;   Hand-written CSS</text>
+
+  <!-- repo pill -->
+  <rect x="72" y="292" width="474" height="46" rx="23" fill="#fdf7ee" stroke="#241d14" stroke-opacity="0.14"/>
+  <g transform="translate(94,306) scale(0.75)">
+    <path fill="#241d14" d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.3 2.8.1 3.2.8.8 1.3 1.9 1.3 3.1 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/>
+  </g>
+  <text x="120" y="321" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" fill="#241d14">github.com/AhmedMohamedGaber/admin-dashboard</text>
+</svg>
