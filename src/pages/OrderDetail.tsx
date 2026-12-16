@@ -1,5 +1,6 @@
 import { Card, Chip, useToast } from '../components/ui';
 import { useStore } from '../store';
+import { money } from '../lib/money';
 
 /* One order book: the store. Orders and Invoices both link here with store ids. */
 type Detail = {
@@ -14,14 +15,13 @@ type Detail = {
   date: string;
 };
 
-const fmtMoney = (n: number) => `$${n.toFixed(2)}`;
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
 const STEPS = ['Placed', 'Paid', 'Delivered'] as const;
 
 export default function OrderDetail({ id }: { id: string }) {
-  const { orders } = useStore();
+  const { orders, products } = useStore();
   const toast = useToast();
 
   const storeOrder = orders.find((o) => o.id === id);
@@ -31,7 +31,7 @@ export default function OrderDetail({ id }: { id: string }) {
         customer: storeOrder.customer,
         email: storeOrder.email,
         plan: storeOrder.plan,
-        item: storeOrder.product,
+        item: products.find((p) => p.id === storeOrder.productId)?.name ?? 'Removed product',
         channel: 'Web checkout',
         amount: storeOrder.amount,
         status: storeOrder.status,
@@ -133,16 +133,16 @@ export default function OrderDetail({ id }: { id: string }) {
                 <tr>
                   <td>{order.item}</td>
                   <td className="num">1</td>
-                  <td className="num">{fmtMoney(subtotal)}</td>
-                  <td className="num">{fmtMoney(subtotal)}</td>
+                  <td className="num">{money(subtotal)}</td>
+                  <td className="num">{money(subtotal)}</td>
                 </tr>
               </tbody>
             </table>
 
             <dl className="invoice-totals">
-              <div><dt>Subtotal</dt><dd>{fmtMoney(subtotal)}</dd></div>
-              <div><dt>Tax (5%)</dt><dd>{fmtMoney(tax)}</dd></div>
-              <div className="grand"><dt>Total</dt><dd>{fmtMoney(total)}</dd></div>
+              <div><dt>Subtotal</dt><dd>{money(subtotal)}</dd></div>
+              <div><dt>Tax (5%)</dt><dd>{money(tax)}</dd></div>
+              <div className="grand"><dt>Total</dt><dd>{money(total)}</dd></div>
             </dl>
 
             <p className="invoice-foot">
