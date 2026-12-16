@@ -328,7 +328,7 @@ function Shell() {
 
         <div className="sidebar-foot">
           <h4>Trial ends in 6 days</h4>
-          <p>Unlock cohort exports and unlimited seats on Studio.</p>
+          <p>Unlock cohort exports and unlimited seats on Pro.</p>
           <button className="btn primary" style={{ width: '100%' }} onClick={() => go('settings')}>
             Manage plan
           </button>
