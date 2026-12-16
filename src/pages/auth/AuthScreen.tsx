@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useStore, DEMO_PASSWORD, hashPassword } from '../../store';
-import { useI18n } from '../../i18n';
 import { EASE } from '../../components/motion';
 import mark from '../../assets/gaberx-mark.svg';
 
@@ -36,7 +35,6 @@ export default function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
     setMode(m);
     window.location.hash = `#/${m}`;
   };
-  const { lang, setLang } = useI18n();
   const [name, setName] = useState('');
   const [email, setEmail] = useState(mode === 'signin' ? 'noor@gaberx.app' : '');
   const [password, setPassword] = useState('');
@@ -125,10 +123,6 @@ export default function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
               <div className="brand-name">GaberX</div>
               <div className="brand-sub">Admin console</div>
             </div>
-          </div>
-          <div className="segmented lang-switch" role="group" aria-label="Language">
-            <button type="button" className={lang === 'en' ? 'on' : ''} onClick={() => setLang('en')}>EN</button>
-            <button type="button" className={lang === 'ar' ? 'on' : ''} onClick={() => setLang('ar')}>AR</button>
           </div>
         </div>
 
