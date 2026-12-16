@@ -8,7 +8,7 @@ export type Order = {
   id: string;
   customer: string;
   email: string;
-  plan: 'Basic' | 'Plus' | 'Pro';
+  plan: 'Starter' | 'Growth' | 'Business';
   amount: number;
   status: OrderStatus;
   date: string;
@@ -47,25 +47,25 @@ export type Store = {
 /* ------------------------------------------------------------------ seed */
 
 const seedOrders: Order[] = [
-  { id: 'ORD-2041', customer: 'Clara Moreau', email: 'clara.moreau@gmail.com', plan: 'Plus', amount: 24, status: 'paid', date: '2026-12-11' },
-  { id: 'ORD-2040', customer: 'Yusuf Karim', email: 'yusuf.karim@outlook.com', plan: 'Basic', amount: 9, status: 'paid', date: '2026-12-11' },
-  { id: 'ORD-2039', customer: 'Marta Silva', email: 'marta.silva@proton.me', plan: 'Pro', amount: 79, status: 'pending', date: '2026-12-10' },
-  { id: 'ORD-2038', customer: 'Deniz Aydin', email: 'deniz.aydin@gmail.com', plan: 'Plus', amount: 24, status: 'paid', date: '2026-12-10' },
-  { id: 'ORD-2037', customer: 'Owen Blake', email: 'owen.blake@hey.com', plan: 'Basic', amount: 9, status: 'refunded', date: '2026-12-09' },
-  { id: 'ORD-2036', customer: 'Amara Nwosu', email: 'amara.nwosu@gmail.com', plan: 'Plus', amount: 24, status: 'paid', date: '2026-12-09' },
-  { id: 'ORD-2035', customer: 'Lars Berg', email: 'lars.berg@icloud.com', plan: 'Pro', amount: 79, status: 'paid', date: '2026-12-08' },
-  { id: 'ORD-2034', customer: 'Sofia Rossi', email: 'sofia.rossi@gmail.com', plan: 'Basic', amount: 9, status: 'pending', date: '2026-12-08' },
-  { id: 'ORD-2033', customer: 'Hana Sato', email: 'hana.sato@outlook.jp', plan: 'Plus', amount: 24, status: 'paid', date: '2026-12-07' },
-  { id: 'ORD-2032', customer: 'Tomas Vega', email: 'tomas.vega@gmail.com', plan: 'Basic', amount: 9, status: 'paid', date: '2026-12-06' },
-  { id: 'ORD-2031', customer: 'Ines Costa', email: 'ines.costa@proton.me', plan: 'Plus', amount: 24, status: 'refunded', date: '2026-12-05' },
-  { id: 'ORD-2030', customer: 'Ravi Menon', email: 'ravi.menon@gmail.com', plan: 'Pro', amount: 79, status: 'paid', date: '2026-12-04' },
+  { id: 'ORD-2041', customer: 'Clara Moreau', email: 'clara.moreau@gmail.com', plan: 'Growth', amount: 24, status: 'paid', date: '2026-12-11' },
+  { id: 'ORD-2040', customer: 'Yusuf Karim', email: 'yusuf.karim@outlook.com', plan: 'Starter', amount: 9, status: 'paid', date: '2026-12-11' },
+  { id: 'ORD-2039', customer: 'Marta Silva', email: 'marta.silva@proton.me', plan: 'Business', amount: 79, status: 'pending', date: '2026-12-10' },
+  { id: 'ORD-2038', customer: 'Deniz Aydin', email: 'deniz.aydin@gmail.com', plan: 'Growth', amount: 24, status: 'paid', date: '2026-12-10' },
+  { id: 'ORD-2037', customer: 'Owen Blake', email: 'owen.blake@hey.com', plan: 'Starter', amount: 9, status: 'refunded', date: '2026-12-09' },
+  { id: 'ORD-2036', customer: 'Amara Nwosu', email: 'amara.nwosu@gmail.com', plan: 'Growth', amount: 24, status: 'paid', date: '2026-12-09' },
+  { id: 'ORD-2035', customer: 'Lars Berg', email: 'lars.berg@icloud.com', plan: 'Business', amount: 79, status: 'paid', date: '2026-12-08' },
+  { id: 'ORD-2034', customer: 'Sofia Rossi', email: 'sofia.rossi@gmail.com', plan: 'Starter', amount: 9, status: 'pending', date: '2026-12-08' },
+  { id: 'ORD-2033', customer: 'Hana Sato', email: 'hana.sato@outlook.jp', plan: 'Growth', amount: 24, status: 'paid', date: '2026-12-07' },
+  { id: 'ORD-2032', customer: 'Tomas Vega', email: 'tomas.vega@gmail.com', plan: 'Starter', amount: 9, status: 'paid', date: '2026-12-06' },
+  { id: 'ORD-2031', customer: 'Ines Costa', email: 'ines.costa@proton.me', plan: 'Growth', amount: 24, status: 'refunded', date: '2026-12-05' },
+  { id: 'ORD-2030', customer: 'Ravi Menon', email: 'ravi.menon@gmail.com', plan: 'Business', amount: 79, status: 'paid', date: '2026-12-04' },
 ];
 
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
 
 const seedNotifs: Notif[] = [
   { id: 'n1', title: 'Payout completed', body: '$4,180 landed in the GaberX account.', at: ago(12), read: false },
-  { id: 'n2', title: 'New Pro signup', body: 'Ravi Menon upgraded to Pro.', at: ago(64), read: false },
+  { id: 'n2', title: 'New Label signup', body: 'Ravi Menon upgraded to Label.', at: ago(64), read: false },
   { id: 'n3', title: 'Card expiring', body: 'Clara Moreau’s card ends in 4 days.', at: ago(190), read: false },
   { id: 'n4', title: 'Cohort export ready', body: 'November retention cohort is downloadable.', at: ago(1500), read: true },
   { id: 'n5', title: 'Two failed payments', body: 'Retry queue has 2 accounts waiting.', at: ago(2900), read: true },
