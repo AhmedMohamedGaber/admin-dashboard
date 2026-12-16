@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { PLANS } from '../data/plans';
 import { DEMO_PASSWORD, hashPassword, useStore } from '../store';
+import { money } from '../lib/money';
 
 const SECTIONS = [
   { id: 'account', label: 'Account', note: 'Your profile and the regional settings reports use' },
@@ -12,7 +13,6 @@ const SECTIONS = [
 
 type SectionId = (typeof SECTIONS)[number]['id'];
 
-const money = (n: number) => `$${n.toLocaleString('en-US')}`;
 
 const DEVICES = [
   { id: 'D-1', where: 'This device · Riyadh', what: 'Chrome on macOS', last: 'Active now', current: true },
