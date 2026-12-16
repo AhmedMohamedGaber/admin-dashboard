@@ -151,9 +151,18 @@ export default function Chat() {
               <button
                 onClick={send}
                 disabled={!draft.trim()}
-                className="rounded-full border-0 bg-ink px-4 py-2 text-[12px] font-semibold text-[var(--surface)] disabled:opacity-40"
+                aria-label="Send message"
+                style={
+                  draft.trim()
+                    ? { background: 'var(--ink)', color: 'var(--surface)' }
+                    : { background: 'var(--surface-2)', color: 'var(--muted)' }
+                }
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-full border-0 transition"
               >
-                Send
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M22 2 11 13" />
+                  <path d="M22 2 15 22l-4-9-9-4 20-7z" />
+                </svg>
               </button>
             </div>
           </div>
