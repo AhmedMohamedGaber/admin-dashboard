@@ -9,7 +9,7 @@
 
 **[Open the live demo →](https://ahmedmohamedgaber.github.io/admin-dashboard/)**  ·  sign in with any email and a password of four characters or more.
 
-A front-end admin dashboard for GaberX, a demo online store: Eighteen routes, a seeded dataset, hand-written SVG charts, light and dark themes, and no backend: React 18, TypeScript 5 and Vite 5.
+A front-end admin dashboard for GaberX, a demo online store: Twenty routes, a seeded dataset, hand-written SVG charts, light and dark themes, and no backend: React 18, TypeScript 5 and Vite 5.
 
 ---
 
@@ -55,9 +55,9 @@ Every route, captured from the deployed app at 1100px wide.
 
 ## How it works
 
-Every page is a hash route. \`src/App.tsx\` parses the hash, picks the route and renders it inside one shell, so the sidebar, the top bar and the theme never remount.
+Every page is a hash route. `src/App.tsx` parses the hash, picks the route and renders it inside one shell, so the sidebar, the top bar and the theme never remount.
 
-\`\`\`mermaid
+```mermaid
 flowchart LR
  A[location.hash] --> B{parseHash}
  B -->|known route| C[Shell]
@@ -65,42 +65,44 @@ flowchart LR
  C --> E[Sidebar and top bar]
  C --> F[Page component]
  F --> G[Data table, charts, forms]
-\`\`\`
+```
 
-State that a user can change lives in \`src/store.tsx\`, seeded from \`src/data/mock.ts\`. Pages read from the store and write through it; the store persists to \`localStorage\` and every page re-renders from the same source.
+State that a user can change lives in `src/store.tsx`, seeded from `src/data/mock.ts`. Pages read from the store and write through it; the store persists to `localStorage` and every page re-renders from the same source.
 
-\`\`\`mermaid
+```mermaid
 flowchart TD
  M[src/data/mock.ts seeded dataset] --> S[src/store.tsx React context]
  S --> P[Pages]
  P -->|user action| S
  S -->|write| L[(localStorage gaberx-orders-v1 gaberx-notifs-v1 gaberx-session-v1)]
  L -->|read on boot| S
-\`\`\`
+```
 
 ## Routes
 
-Eighteen routes, all client-side. There is no server and no router package: the hash is the router.
+Twenty routes, all client-side. There is no server and no router package: the hash is the router.
 
 | Route | Page | What it shows |
 | --- | --- | --- |
-| \`#overview\` | Overview | Story card, four numbers, revenue chart, two donuts and a sentence computed from the data |
-| \`#analytics\` | Analytics | Revenue or sessions, bars per quarter, funnel, channel mix and a retention cohort table |
-| \`#customers\` | Customers | 96 seeded accounts: search, filter, sort, column visibility, CSV export and pagination |
-| \`#customers/:id\` | Customer profile | One account with four stat cards, its orders and its activity |
-| \`#orders\` | Orders | Create, edit and delete through a validated modal, with changes that survive a reload |
-| \`#orders/:id\` | Order detail | A three-step progress bar and the order lines |
-| \`#invoices\` | Invoices | 140 invoices derived from the order data, to the cent |
-| \`#products\` | Products | Catalogue with live, low and out-of-stock states |
-| \`#team\` | Users and roles | The team, a role filter and a card per role |
-| \`#uikit\` | UI kit | Every control in one place, built from the same primitives the app uses |
-| \`#settings\` | Settings | Profile form with per-field validation and the stored preferences |
-| \`#notifications\` | Notifications | The notifications page |
-| \`#activity\` | Activity | The activity feed |
-| \`#profile\` | Profile | Your profile |
-| \`#error\` | 500 error | The error page |
-| \`#maintenance\` | Maintenance | The maintenance page |
-| \`#coming-soon\` | Coming soon | The coming-soon page |
+| `#overview` | Overview | Story card, four numbers, revenue chart, two donuts and a sentence computed from the data |
+| `#analytics` | Analytics | Revenue or sessions, bars per quarter, funnel, channel mix and a retention cohort table |
+| `#calendar` | Calendar | Month and week views over the store's orders plus a seeded agenda |
+| `#kanban` | Board | Five columns, drag a card between them, saved to this browser through the store |
+| `#customers` | Customers | 96 seeded accounts: search, filter, sort, column visibility, CSV export and pagination |
+| `#customers/:id` | Customer profile | One account with four stat cards, its orders and its activity |
+| `#orders` | Orders | Create, edit and delete through a validated modal, with changes that survive a reload |
+| `#orders/:id` | Order detail | A three-step progress bar and the order lines |
+| `#invoices` | Invoices | 140 invoices derived from the order data, to the cent |
+| `#products` | Products | Catalogue with live, low and out-of-stock states |
+| `#team` | Users and roles | The team, a role filter and a card per role |
+| `#uikit` | UI kit | Every control in one place, built from the same primitives the app uses |
+| `#settings` | Settings | Profile form with per-field validation and the stored preferences |
+| `#notifications` | Notifications | The notifications page |
+| `#activity` | Activity | The activity feed |
+| `#profile` | Profile | Your profile |
+| `#error` | 500 error | The error page |
+| `#maintenance` | Maintenance | The maintenance page |
+| `#coming-soon` | Coming soon | The coming-soon page |
 | anything else | 404 | The not found page |
 
 ## Features
@@ -114,15 +116,15 @@ Eighteen routes, all client-side. There is no server and no router package: the 
 | Invoices | Derived from the order data, so totals agree with order detail to the cent |
 | Catalogue and team | Products, Users and roles, Settings and a UI kit page built from the same primitives the app uses |
 | Detail pages | Customer and order detail as real routes, including an invoice that prints on its own without the app chrome |
-| Shell | A command palette on \`Cmd\`/\`Ctrl\` + \`K\`, a collapsible sidebar that remembers its state, a notifications panel, light and dark themes, sticky table headers, visible focus rings and skeletons shaped like the content |
-| Accessibility and motion | Every animation respects \`prefers-reduced-motion\`, and the sign-in screen gates the workspace |
+| Shell | A command palette on `Cmd`/`Ctrl` + `K`, a collapsible sidebar that remembers its state, a notifications panel, light and dark themes, sticky table headers, visible focus rings and skeletons shaped like the content |
+| Accessibility and motion | Every animation respects `prefers-reduced-motion`, and the sign-in screen gates the workspace |
 
 ## Stack
 
 - React 18 with TypeScript 5 in strict mode
 - Vite 5 for the dev server and the build
 - framer-motion for layout, page transitions and entrance animation
-- DM Sans, self-hosted through \\\`@fontsource-variable/dm-sans\\\`
+- DM Sans, self-hosted through \\`@fontsource-variable/dm-sans\\`
 - Charts drawn as plain SVG, and CSS built on design tokens
 - No chart library, no icon package, no CSS framework, no runtime network requests
 
@@ -130,25 +132,25 @@ Eighteen routes, all client-side. There is no server and no router package: the 
 
 Requires Node.js 18 or newer.
 
-\\\`\\\`\\\`bash
+\\`\\`\\`bash
 git clone https://github.com/AhmedMohamedGaber/admin-dashboard.git
 cd admin-dashboard
 npm install
 npm run dev
-\\\`\\\`\\\`
+\\`\\`\\`
 
-Vite prints a local URL, usually \\\`http://localhost:5173/admin-dashboard/\\\`. Sign in with any valid email and a password of at least four characters; \\\`noor@gaberx.app\\\` is pre-filled.
+Vite prints a local URL, usually \\`http://localhost:5173/admin-dashboard/\\`. Sign in with any valid email and a password of at least four characters; \\`noor@gaberx.app\\` is pre-filled.
 
-\\\`\\\`\\\`bash
+\\`\\`\\`bash
 npm run build # type-check with tsc, then build to dist/
 npm run preview # serve the built output locally
-\\\`\\\`\\\`
+\\`\\`\\`
 
-There are no environment variables to set. The app reads no \\\`.env\\\` file and makes no outbound requests.
+There are no environment variables to set. The app reads no \\`.env\\` file and makes no outbound requests.
 
 ## Project structure
 
-\\\`\\\`\\\`
+\\`\\`\\`
 src/
  main.tsx React entry point, bundled font and global styles
  App.tsx shell: sidebar, top bar, search, hash routing, theme wipe
@@ -160,13 +162,13 @@ src/
  Team, Settings, Profile, Activity, UiKit, auth, system pages
 docs/ architecture, setup, pages, screenshots
 .github/workflows/ the GitHub Pages deploy workflow
-\\\`\\\`\\\`
+\\`\\`\\`
 
-\\\`src/data/mock.ts\\\` builds its data from a seeded generator, so the numbers are identical on every reload and every build. \\\`src/store.tsx\\\` owns everything a user can change and writes it to \\\`localStorage\\\`.
+\\`src/data/mock.ts\\` builds its data from a seeded generator, so the numbers are identical on every reload and every build. \\`src/store.tsx\\` owns everything a user can change and writes it to \\`localStorage\\`.
 
 ## Data and persistence
 
-State that survives a reload lives in \\\`localStorage\\\`: \\\`gaberx-orders-v1\\\`, \\\`gaberx-notifs-v1\\\`, \\\`gaberx-session-v1\\\`, \\\`gaberx-theme\\\` and \\\`gaberx-sidebar\\\`. A corrupt orders or notifications value puts the store into its error state, which the Orders page surfaces with a retry that resets the stored data.
+State that survives a reload lives in \\`localStorage\\`: \\`gaberx-orders-v1\\`, \\`gaberx-notifs-v1\\`, \\`gaberx-session-v1\\`, \\`gaberx-theme\\` and \\`gaberx-sidebar\\`. A corrupt orders or notifications value puts the store into its error state, which the Orders page surfaces with a retry that resets the stored data.
 
 ## Documentation
 
@@ -178,7 +180,7 @@ State that survives a reload lives in \\\`localStorage\\\`: \\\`gaberx-orders-v1
 
 Not built yet. Nothing below is claimed as a feature.
 
-- [ ] Server-side data: the app ships a seeded dataset today, so a real API would replace \`src/data/mock.ts\` without touching the pages.
+- [ ] Server-side data: the app ships a seeded dataset today, so a real API would replace `src/data/mock.ts` without touching the pages.
 - [ ] A test suite: the build type-checks, but there are no unit or end-to-end tests yet.
 - [ ] Saved views on the data tables, so a filter and a column set can be stored and shared.
 - [ ] Localisation: the interface is English only.
@@ -199,4 +201,4 @@ If this repository saved you time, a coffee is welcome.
 
 The code is released under the [MIT licence](LICENSE), copyright 2026 Ahmed Mohamed Gaber.
 
-The DM Sans font files bundled by \\\`@fontsource-variable/dm-sans\\\` are not MIT: they are licensed under the [SIL Open Font License 1.1](https://openfontlicense.org/).
+The DM Sans font files bundled by \\`@fontsource-variable/dm-sans\\` are not MIT: they are licensed under the [SIL Open Font License 1.1](https://openfontlicense.org/).
