@@ -1,5 +1,7 @@
 /** Hand-rolled SVG charts. No chart library, no images. */
 
+import { useState } from 'react';
+
 type Pt = { x: number; y: number };
 
 function smooth(points: Pt[]): string {
@@ -54,66 +56,120 @@ export function Sparkline({
   );
 }
 
+function niceScale(min: number, max: number, count = 4) {
+  const span = max - min || Math.abs(max) || 1;
+  const rough = span / count;
+  const mag = Math.pow(10, Math.floor(Math.log10(rough)));
+  const norm = rough / mag;
+  const step = (norm >= 7.5 ? 10 : norm >= 3.5 ? 5 : norm >= 1.5 ? 2 : 1) * mag;
+  const lo = Math.floor(min / step) * step;
+  const hi = Math.ceil(max / step) * step;
+  const ticks: number[] = [];
+  for (let v = lo; v <= hi + step / 2; v += step) ticks.push(Math.round(v * 1000) / 1000);
+  return { ticks, lo, hi };
+}
+
+const axisLabel = (v: number) => {
+  if (Math.abs(v) >= 1000) {
+    const k = v / 1000;
+    return `${Number.isInteger(k) ? k : k.toFixed(1)}k`;
+  }
+  return `${v}`;
+};
+
 export function LineChart({
   series,
   labels,
   height = 240,
+  format = (v: number) => Math.round(v).toLocaleString('en-US'),
 }: {
   series: { name: string; color: string; values: number[] }[];
   labels: string[];
   height?: number;
+  format?: (v: number) => string;
 }) {
   const W = 720;
   const H = height;
-  const pad = { l: 44, r: 12, t: 14, b: 26 };
+  const pad = { l: 46, r: 14, t: 16, b: 26 };
   const all = series.flatMap((s) => s.values);
-  const max = Math.max(...all) * 1.08;
-  const min = Math.min(...all) * 0.85;
+  const { ticks, lo, hi } = niceScale(Math.min(...all), Math.max(...all), 4);
+  const [hover, setHover] = useState<number | null>(null);
 
-  const x = (i: number, n: number) => pad.l + (i / (n - 1)) * (W - pad.l - pad.r);
-  const y = (v: number) => pad.t + (1 - (v - min) / (max - min)) * (H - pad.t - pad.b);
+  const count = Math.max(...series.map((s) => s.values.length));
+  const x = (i: number) => pad.l + (i / Math.max(1, count - 1)) * (W - pad.l - pad.r);
+  const y = (v: number) => pad.t + (1 - (v - lo) / (hi - lo || 1)) * (H - pad.t - pad.b);
 
-  const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => min + f * (max - min));
+  const track = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = (e.clientX - rect.left) / rect.width;
+    const px = ratio * W;
+    const i = Math.round(((px - pad.l) / (W - pad.l - pad.r)) * (count - 1));
+    setHover(Math.min(count - 1, Math.max(0, i)));
+  };
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="line-chart" preserveAspectRatio="none">
-      <defs>
-        {series.map((s, i) => (
-          <linearGradient key={s.name} id={`lc${i}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={s.color} stopOpacity="0.24" />
-            <stop offset="100%" stopColor={s.color} stopOpacity="0" />
-          </linearGradient>
-        ))}
-      </defs>
+    <div className="lc-wrap" style={{ height }} onMouseMove={track} onMouseLeave={() => setHover(null)}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="line-chart" preserveAspectRatio="none" role="img" aria-label={`${series.map((s) => s.name).join(', ')} over time`}>
+        <defs>
+          {series.map((s, i) => (
+            <linearGradient key={s.name} id={`lc${i}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={s.color} stopOpacity="0.22" />
+              <stop offset="100%" stopColor={s.color} stopOpacity="0" />
+            </linearGradient>
+          ))}
+        </defs>
 
-      {ticks.map((t) => (
-        <g key={t}>
-          <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="var(--grid)" strokeWidth="1" strokeDasharray="2 6" />
-          <text x={pad.l - 10} y={y(t) + 3} textAnchor="end" className="axis">
-            {t >= 10000 ? `${Math.round(t / 1000)}k` : `${(t / 1000).toFixed(1)}k`}
-          </text>
-        </g>
-      ))}
-
-      {series.map((s, i) => {
-        const pts = s.values.map((v, j) => ({ x: x(j, s.values.length), y: y(v) }));
-        const d = smooth(pts);
-        return (
-          <g key={s.name}>
-            <path d={`${d} L ${pts[pts.length - 1].x} ${H - pad.b} L ${pad.l} ${H - pad.b} Z`} fill={`url(#lc${i})`} />
-            <path d={d} fill="none" stroke={s.color} strokeWidth="2.2" strokeLinecap="round" />
+        {ticks.map((t) => (
+          <g key={t}>
+            <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="var(--grid)" strokeWidth="1" strokeDasharray="2 6" />
+            <text x={pad.l - 10} y={y(t) + 3} textAnchor="end" className="axis">
+              {axisLabel(t)}
+            </text>
           </g>
-        );
-      })}
+        ))}
 
-      {labels.map((l, i) =>
-        l ? (
-          <text key={l + i} x={x(i, labels.length)} y={H - 6} textAnchor="middle" className="axis">
-            {l}
-          </text>
-        ) : null,
+        {series.map((s, i) => {
+          const pts = s.values.map((v, j) => ({ x: x(j), y: y(v) }));
+          const d = smooth(pts);
+          return (
+            <g key={s.name}>
+              <path d={`${d} L ${pts[pts.length - 1].x} ${H - pad.b} L ${pad.l} ${H - pad.b} Z`} fill={`url(#lc${i})`} className="lc-fill" />
+              <path d={d} className="lc-line" fill="none" stroke={s.color} strokeWidth="2.2" strokeLinecap="round" pathLength={1} />
+            </g>
+          );
+        })}
+
+        {labels.map((l, i) =>
+          l ? (
+            <text key={l + i} x={x(i)} y={H - 6} textAnchor="middle" className="axis">
+              {l}
+            </text>
+          ) : null,
+        )}
+
+        {hover !== null && (
+          <g pointerEvents="none">
+            <line x1={x(hover)} x2={x(hover)} y1={pad.t} y2={H - pad.b} stroke="var(--ink)" strokeOpacity="0.18" strokeWidth="1" />
+            {series.map((s) => (
+              <circle key={s.name} cx={x(hover)} cy={y(s.values[hover])} r="4" fill={s.color} stroke="var(--surface)" strokeWidth="2" />
+            ))}
+          </g>
+        )}
+      </svg>
+
+      {hover !== null && (
+        <div className="lc-tip" style={{ left: `${(x(hover) / W) * 100}%` }}>
+          <span className="lc-tip-date">{labels[hover] || ''}</span>
+          {series.map((s) => (
+            <span key={s.name} className="lc-tip-row">
+              <i style={{ background: s.color }} />
+              {s.name}
+              <strong>{format(s.values[hover])}</strong>
+            </span>
+          ))}
+        </div>
       )}
-    </svg>
+    </div>
   );
 }
 
