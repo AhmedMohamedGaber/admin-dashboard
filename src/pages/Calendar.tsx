@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useStore } from '../store';
 import { calendarSeed } from '../data/mock';
 import type { Route } from '../App';
+import { money } from '../lib/money';
 
 type Kind = 'payment' | 'delivery' | 'refund' | 'team' | 'review' | 'launch' | 'call';
 
@@ -34,7 +35,6 @@ const KIND: Record<Kind, { label: string; dot: string; chip: string }> = {
   call: { label: 'Call', dot: 'bg-sidebar', chip: 'bg-sidebar/50 text-ink' },
 };
 
-const money = (n: number) => `$${n.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
 
 export default function Calendar({ onNavigate }: { onNavigate?: (r: Route) => void } = {}) {
   const { orders } = useStore();
