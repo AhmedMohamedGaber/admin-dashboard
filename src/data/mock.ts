@@ -19,7 +19,7 @@ export type Customer = {
   country: string;
   joined: string; // ISO date
   mrr: number;
-  orders: number;
+  purchases: number;
 };
 
 export type Order = {
@@ -41,7 +41,7 @@ export type ActivityItem = {
   who: string;
   what: string;
   when: string;
-  kind: 'signup' | 'upgrade' | 'refund' | 'order' | 'payout';
+  kind: 'signup' | 'upgrade' | 'refund' | 'segment' | 'payout';
 };
 
 const first = [
@@ -85,7 +85,7 @@ export const customers: Customer[] = Array.from({ length: 96 }, (_, i) => {
     country: countries[i % countries.length],
     joined: `2026-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
     mrr: plan === 'Free' ? 0 : plan === 'Plus' ? 9 : 29,
-    orders: 1 + Math.floor(rnd() * 38),
+    purchases: 120 + Math.floor(rnd() * 4200),
   };
 });
 
@@ -190,7 +190,7 @@ export const funnel = [
 
 export const activity: ActivityItem[] = [
   { id: 'a1', who: 'Noor Haddad', what: 'upgraded to Pro', when: '2m ago', kind: 'upgrade' },
-  { id: 'a2', who: 'Kofi Mensah', what: 'placed order ORD-7302', when: '18m ago', kind: 'order' },
+  { id: 'a2', who: 'Kofi Mensah', what: 'created the segment "Late Shift"', when: '18m ago', kind: 'segment' },
   { id: 'a3', who: 'Lena Bauer', what: 'started a Plus trial', when: '41m ago', kind: 'signup' },
   { id: 'a4', who: 'Milo Rossi', what: 'requested a refund on ORD-7355', when: '1h ago', kind: 'refund' },
   { id: 'a5', who: 'Yara Ali', what: 'signed up from a referral', when: '2h ago', kind: 'signup' },
