@@ -82,7 +82,7 @@ export default function Files() {
         <div>
           <h1 className="page-title">File manager</h1>
           <p className="page-sub">
-            {files.filter((f) => f.kind !== 'folder').length} files · {size(totalSize)} · folders and files you add are saved in this browser
+            {files.filter((f) => f.kind !== 'folder').length} files in {files.filter((f) => f.kind === 'folder').length} folders · {size(totalSize)} used · what you add is saved in this browser
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -147,7 +147,7 @@ export default function Files() {
             </button>
           </span>
         ))}
-        <span className="ml-2 text-[11.5px]">{visible.length} items</span>
+        <span className="ml-2 text-[11.5px]">{visible.length} in this folder</span>
       </div>
 
       <div className="grid gap-3 lg:grid-cols-[1fr_280px]">
