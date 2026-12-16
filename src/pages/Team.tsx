@@ -1,3 +1,4 @@
+import { deniedReason } from '../lib/access';
 import { useState } from 'react';
 import { Card, Chip, Stat, useToast } from '../components/ui';
 import DataTable, { type Column } from '../components/DataTable';
@@ -21,7 +22,8 @@ const fmtDate = (iso: string) =>
 export default function Team() {
   const [role, setRole] = useState<RoleFilter>('all');
   const toast = useToast();
-  const { settings, team, inviteMember } = useStore();
+  const { settings, team, inviteMember, can, role: myRole } = useStore();
+  const canInvite = can('team.edit');
   const [inviting, setInviting] = useState(false);
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState<TeamRole>('Viewer');
@@ -79,7 +81,12 @@ export default function Team() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button className="btn" onClick={() => copyToClipboard(inviteLink, 'Invite link copied to your clipboard.')}>Copy invite link</button>
-          <button className="btn primary" onClick={() => { setInviting((v) => !v); setInviteError(''); }}>
+          <button
+            className="btn primary"
+            onClick={() => { setInviting((v) => !v); setInviteError(''); }}
+            disabled={!canInvite}
+            title={canInvite ? undefined : deniedReason(myRole, 'team.edit', 'invite people')}
+          >
             {inviting ? 'Close' : 'Invite person'}
           </button>
         </div>
