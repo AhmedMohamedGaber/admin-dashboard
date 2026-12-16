@@ -100,7 +100,7 @@ export default function Settings() {
       {tab === 'Billing' && (
         <Card title="Billing" subtitle="Plan, payment method and invoices">
           <div className="kv-list">
-            <div className="kv"><span>Plan</span><strong>Studio · 10 seats</strong></div>
+            <div className="kv"><span>Plan</span><strong>Pro · 10 seats</strong></div>
             <div className="kv"><span>Renews</span><strong>12 Jan 2027</strong></div>
             <div className="kv"><span>Payment method</span><strong>Visa ending 4242</strong></div>
             <div className="kv"><span>Last invoice</span><strong>$240.00 · paid</strong></div>

@@ -75,7 +75,7 @@ export default function UiKit() {
               <select defaultValue="Plus">
                 <option>Free</option>
                 <option>Plus</option>
-                <option>Studio</option>
+                <option>Pro</option>
               </select>
             </label>
             <label className="field">

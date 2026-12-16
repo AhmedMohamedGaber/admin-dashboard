@@ -49,7 +49,7 @@ export default function Profile() {
             <strong>{name}</strong>
             <span>{email}</span>
           </div>
-          <Chip tone="active">Studio</Chip>
+          <Chip tone="active">Pro</Chip>
         </div>
 
         <div className="segmented tabs" role="tablist">
