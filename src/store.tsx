@@ -180,6 +180,9 @@ export type Store = {
   addFolder: (name: string, parent: string | null) => void;
   deleteFile: (id: string) => void;
 
+  billing: Billing;
+  setBilling: (patch: Partial<Billing>) => void;
+
   board: BoardColumn[];
   moveCard: (cardId: string, toColumn: string, index: number) => void;
   addCard: (column: string, title: string) => void;
@@ -289,7 +292,18 @@ const seedFiles: FileItem[] = [
   { id: 'F-14', name: 'archive-november.zip', kind: 'zip', size: 5240000, modified: '2026-12-01', parent: 'F-03' },
 ];
 
-const KEY = { orders: 'gaberx-orders-v1', notifs: 'gaberx-notifs-v1', session: 'gaberx-session-v1', board: 'gaberx-board-v1', mail: 'gaberx-mail-v1', chat: 'gaberx-chat-v1', files: 'gaberx-files-v1' };
+export type PlanId = 'starter' | 'growth' | 'business';
+
+export type Billing = {
+  plan: PlanId;
+  cycle: 'monthly' | 'annual';
+  seats: number;
+  autopay: boolean;
+};
+
+const seedBilling: Billing = { plan: 'growth', cycle: 'monthly', seats: 18, autopay: true };
+
+const KEY = { orders: 'gaberx-orders-v1', notifs: 'gaberx-notifs-v1', session: 'gaberx-session-v1', board: 'gaberx-board-v1', mail: 'gaberx-mail-v1', chat: 'gaberx-chat-v1', files: 'gaberx-files-v1', billing: 'gaberx-billing-v1' };
 
 function read<T>(key: string, fallback: T): T {
   const raw = localStorage.getItem(key);
@@ -328,6 +342,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [mail, setMail] = useState<Mail[]>(seedMail);
   const [chat, setChat] = useState<ChatThread[]>(seedChat);
   const [files, setFiles] = useState<FileItem[]>(seedFiles);
+  const [billing, setBillingState] = useState<Billing>(seedBilling);
   const [attempt, setAttempt] = useState(0);
 
   // Simulated first load so skeletons and the error path are real, not decorative.
@@ -340,6 +355,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setMail(read(KEY.mail, seedMail));
         setChat(read(KEY.chat, seedChat));
         setFiles(read(KEY.files, seedFiles));
+        setBillingState(read(KEY.billing, seedBilling));
         setNotifs(read(KEY.notifs, seedNotifs));
         setSession(read<Session | null>(KEY.session, null));
         setStatus('ready');
@@ -373,6 +389,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (status === 'ready') localStorage.setItem(KEY.files, JSON.stringify(files));
   }, [files, status]);
+
+  useEffect(() => {
+    if (status === 'ready') localStorage.setItem(KEY.billing, JSON.stringify(billing));
+  }, [billing, status]);
 
   useEffect(() => {
     if (status !== 'ready') return;
@@ -437,6 +457,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
           : th,
       ),
     );
+  }, []);
+
+  const setBilling = useCallback((patch: Partial<Billing>) => {
+    setBillingState((prev) => ({ ...prev, ...patch }));
   }, []);
 
   const addFolder = useCallback((name: string, parent: string | null) => {
@@ -520,6 +544,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       files,
       addFolder,
       deleteFile,
+      billing,
+      setBilling,
       board,
       moveCard,
       addCard,
@@ -527,7 +553,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       signIn,
       signOut,
     }),
-    [status, retry, orders, addOrder, updateOrder, deleteOrder, notifs, unread, markRead, markAllRead, mail, markMailRead, toggleStar, chat, sendChat, markChatRead, files, addFolder, deleteFile, board, moveCard, addCard, session, signIn, signOut],
+    [status, retry, orders, addOrder, updateOrder, deleteOrder, notifs, unread, markRead, markAllRead, mail, markMailRead, toggleStar, chat, sendChat, markChatRead, files, addFolder, deleteFile, billing, setBilling, board, moveCard, addCard, session, signIn, signOut],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
