@@ -52,6 +52,13 @@ export default function Customers() {
 
   const arrow = (key: SortKey) => (sort.key === key ? (sort.dir === 'desc' ? '↓' : '↑') : '');
 
+  const copy = (text: string, label: string) => {
+    navigator.clipboard
+      ?.writeText(text)
+      .then(() => toast(`${label} copied.`))
+      .catch(() => toast('Copy did not work in this browser.'));
+  };
+
   const customerOrders = useMemo(
     () => (selected ? orders.filter((o) => o.customerId === selected.id) : []),
     [selected],
@@ -107,6 +114,18 @@ export default function Customers() {
           <EmptyState
             title="No customers match that search"
             body="Try a different name, email or ID, or switch the status filter back to All."
+            action={
+              <button
+                className="btn"
+                onClick={() => {
+                  setQuery('');
+                  setStatus('all');
+                  setPage(1);
+                }}
+              >
+                Clear search and filters
+              </button>
+            }
           />
         )}
 
@@ -114,21 +133,21 @@ export default function Customers() {
           <table>
             <thead>
               <tr>
-                <th className="sortable" onClick={() => toggleSort('name')}>
-                  Customer {arrow('name')}
+                <th className="sortable" aria-sort={sort.key === 'name' ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                  <button type="button" onClick={() => toggleSort('name')}>Customer {arrow('name')}</button>
                 </th>
-                <th className="sortable" onClick={() => toggleSort('plan')}>
-                  Plan {arrow('plan')}
+                <th className="sortable" aria-sort={sort.key === 'plan' ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                  <button type="button" onClick={() => toggleSort('plan')}>Plan {arrow('plan')}</button>
                 </th>
                 <th>Status</th>
-                <th className="sortable" onClick={() => toggleSort('mrr')}>
-                  MRR {arrow('mrr')}
+                <th className="sortable num" aria-sort={sort.key === 'mrr' ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                  <button type="button" onClick={() => toggleSort('mrr')}>MRR {arrow('mrr')}</button>
                 </th>
-                <th className="sortable" onClick={() => toggleSort('listens')}>
-                  Listens {arrow('listens')}
+                <th className="sortable num" aria-sort={sort.key === 'listens' ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                  <button type="button" onClick={() => toggleSort('listens')}>Listens {arrow('listens')}</button>
                 </th>
-                <th className="sortable" onClick={() => toggleSort('joined')}>
-                  Joined {arrow('joined')}
+                <th className="sortable" aria-sort={sort.key === 'joined' ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                  <button type="button" onClick={() => toggleSort('joined')}>Joined {arrow('joined')}</button>
                 </th>
               </tr>
             </thead>
@@ -136,7 +155,14 @@ export default function Customers() {
               {rows.map((c, i) => (
                 <motion.tr
                   key={c.id}
+                  tabIndex={0}
                   onClick={() => setSelected(c)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelected(c);
+                    }
+                  }}
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.28, delay: i * 0.03, ease: EASE }}
@@ -146,7 +172,7 @@ export default function Customers() {
                       <span className="mini-avatar">{c.name.split(' ').map((p) => p[0]).join('')}</span>
                       <span>
                         <strong style={{ display: 'block' }}>{c.name}</strong>
-                        <span className="muted" style={{ fontSize: 11.5 }}>{c.email}</span>
+                        <span className="muted trunc" style={{ fontSize: 11.5 }} title={c.email}>{c.email}</span>
                       </span>
                     </div>
                   </td>
@@ -154,8 +180,8 @@ export default function Customers() {
                   <td>
                     <Chip tone={c.status}>{c.status.replace('_', ' ')}</Chip>
                   </td>
-                  <td>${c.mrr}</td>
-                  <td>{c.listens.toLocaleString('en-US')}</td>
+                  <td className="num">${c.mrr}</td>
+                  <td className="num">{c.listens.toLocaleString('en-US')}</td>
                   <td className="muted">
                     {new Date(c.joined).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </td>
@@ -191,7 +217,9 @@ export default function Customers() {
           <>
             <div className="kv">
               <span>ID</span>
-              <strong>{selected.id}</strong>
+              <button className="copy-id" onClick={() => copy(selected.id, 'Customer ID')} title="Click to copy the customer ID">
+                <strong>{selected.id}</strong>
+              </button>
             </div>
             <div className="kv">
               <span>Email</span>
