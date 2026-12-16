@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { useStore } from '../../store';
 import { useI18n } from '../../i18n';
 import { EASE } from '../../components/motion';
+import mark from '../../assets/gaberx-mark.svg';
 
 export type AuthMode = 'signin' | 'signup' | 'forgot' | 'reset' | 'verify';
 
@@ -97,13 +98,7 @@ export default function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
       <motion.div className="signin-card" initial={{ opacity: 0, y: 22, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.7, ease: EASE }}>
         <div className="auth-top">
           <div className="brand" style={{ marginBottom: 0 }}>
-            <div className="brand-mark">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
-                <path d="M8 16V8l9 2.5V16" />
-                <circle cx="6" cy="16" r="2" />
-                <circle cx="15" cy="16" r="2" />
-              </svg>
-            </div>
+            <img className="brand-mark brand-mark-img" src={mark} alt="" width={38} height={38} />
             <div>
               <div className="brand-name">GaberX</div>
               <div className="brand-sub">Admin console</div>
