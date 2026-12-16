@@ -92,6 +92,13 @@ const ICONS: Record<string, JSX.Element> = {
       <rect x="17" y="4" width="4" height="7" rx="1.6" />
     </svg>
   ),
+  more: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="5" cy="12" r="1.4" />
+      <circle cx="12" cy="12" r="1.4" />
+      <circle cx="19" cy="12" r="1.4" />
+    </svg>
+  ),
   reports: (
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
       <path d="M3 3v18h18" />
@@ -214,6 +221,42 @@ const NAV: { id: Route; label: string; short?: string }[] = [
   { id: 'products', label: 'Products' },
   { id: 'team', label: 'Users and roles', short: 'Users' },
   { id: 'settings', label: 'Settings' },
+];
+
+/* Five phone slots. Everything else lives in the sidebar drawer, which is the
+ * same navigation the desktop uses, so a new page appears there by itself.
+ * A detail route keeps its parent tab lit rather than lighting More. */
+const PHONE_SLOTS: { id: string; label: string; route: Route; matches: Route[] }[] = [
+  { id: 'overview', label: 'Overview', route: 'overview', matches: ['overview'] },
+  { id: 'orders', label: 'Orders', route: 'orders', matches: ['orders', 'order'] },
+  { id: 'customers', label: 'Customers', route: 'customers', matches: ['customers', 'customer'] },
+  { id: 'reports', label: 'Reports', route: 'reports', matches: ['reports'] },
+  {
+    id: 'more',
+    label: 'More',
+    route: 'overview',
+    matches: [
+      'analytics',
+      'calendar',
+      'kanban',
+      'inbox',
+      'chat',
+      'files',
+      'billing',
+      'invoices',
+      'products',
+      'team',
+      'settings',
+      'notifications',
+      'activity',
+      'profile',
+      'uikit',
+      'error',
+      'maintenance',
+      'coming-soon',
+      'notfound',
+    ],
+  },
 ];
 
 function parseHash(): { route: Route; param: string | null } {
@@ -345,6 +388,12 @@ function Shell() {
             </svg>
           </button>
         </div>
+
+        <button className="sidebar-close" onClick={() => setNavOpen(false)} aria-label="Close navigation">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
 
         <div className="nav-label">{t('nav.workspace')}</div>
         <nav className="nav">
@@ -599,18 +648,23 @@ function Shell() {
         </main>
       </div>
 
-      <nav className="bottom-nav" aria-label="Primary">
-        {NAV.map((n) => (
-          <button
-            key={n.id}
-            className={`bottom-item ${route === n.id ? 'active' : ''}`}
-            onClick={() => go(n.id)}
-            aria-current={route === n.id ? 'page' : undefined}
-          >
-            <span className="bottom-icon">{ICONS[n.id]}</span>
-            <span className="bottom-label">{n.short ?? n.label}</span>
-          </button>
-        ))}
+      <nav className={`bottom-nav ${navOpen ? 'is-open' : ''}`} aria-label="Primary">
+        {PHONE_SLOTS.map((slot) => {
+          const active = slot.matches.includes(route);
+          return (
+            <button
+              key={slot.id}
+              className={`bottom-item ${active ? 'active' : ''}`}
+              onClick={() => (slot.id === 'more' ? setNavOpen(true) : go(slot.route))}
+              aria-current={active ? 'page' : undefined}
+              aria-expanded={slot.id === 'more' ? navOpen : undefined}
+              aria-label={slot.id === 'more' ? 'More pages' : undefined}
+            >
+              <span className="bottom-icon">{ICONS[slot.id]}</span>
+              <span className="bottom-label">{slot.label}</span>
+            </button>
+          );
+        })}
       </nav>
 
       <CommandPalette
