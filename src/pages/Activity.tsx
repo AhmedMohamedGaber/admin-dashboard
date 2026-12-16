@@ -6,7 +6,7 @@ const KIND_TONE: Record<string, string> = {
   signup: 'trialing',
   refund: 'past_due',
   payout: 'churned',
-  order: 'active',
+  segment: 'active',
 };
 
 export default function Activity() {
@@ -40,7 +40,7 @@ export default function Activity() {
 
         <Card title="By type" subtitle="Last 24 hours">
           <div className="kv-list">
-            {['signup', 'upgrade', 'order', 'refund', 'payout'].map((kind) => (
+            {['signup', 'upgrade', 'segment', 'refund', 'payout'].map((kind) => (
               <div className="kv" key={kind}>
                 <span style={{ textTransform: 'capitalize' }}>{kind}</span>
                 <strong>{activity.filter((a) => a.kind === kind).length}</strong>
