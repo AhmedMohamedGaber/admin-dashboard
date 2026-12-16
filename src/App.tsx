@@ -21,6 +21,7 @@ import Chat from './pages/Chat';
 import Files from './pages/Files';
 import Billing from './pages/Billing';
 import Reports from './pages/Reports';
+import Roles from './pages/Roles';
 import Customers from './pages/Customers';
 import CustomerDetail from './pages/CustomerDetail';
 import OrderDetail from './pages/OrderDetail';
@@ -43,6 +44,7 @@ export type Route =
   | 'files'
   | 'billing'
   | 'reports'
+  | 'roles'
   | 'customers'
   | 'customer'
   | 'orders'
@@ -97,6 +99,12 @@ const ICONS: Record<string, JSX.Element> = {
       <circle cx="5" cy="12" r="1.4" />
       <circle cx="12" cy="12" r="1.4" />
       <circle cx="19" cy="12" r="1.4" />
+    </svg>
+  ),
+  roles: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z" />
+      <path d="M9.5 12l1.8 1.8 3.4-3.6" />
     </svg>
   ),
   reports: (
@@ -215,6 +223,7 @@ const NAV: { id: Route; label: string; short?: string }[] = [
   { id: 'files', label: 'Files' },
   { id: 'billing', label: 'Billing' },
   { id: 'reports', label: 'Reports' },
+  { id: 'roles', label: 'Permissions', short: 'Permissions' },
   { id: 'customers', label: 'Customers' },
   { id: 'orders', label: 'Orders' },
   { id: 'invoices', label: 'Invoices' },
@@ -243,6 +252,7 @@ const PHONE_SLOTS: { id: string; label: string; route: Route; matches: Route[] }
       'chat',
       'files',
       'billing',
+      'roles',
       'invoices',
       'products',
       'team',
@@ -638,6 +648,7 @@ function Shell() {
               {route === 'files' && <Files />}
               {route === 'billing' && <Billing />}
               {route === 'reports' && <Reports />}
+              {route === 'roles' && <Roles />}
               {route === 'settings' && <Settings />}
               {route === 'notifications' && <Notifications />}
               {route === 'activity' && <Activity />}
