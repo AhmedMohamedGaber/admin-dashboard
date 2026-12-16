@@ -72,7 +72,11 @@ export default function CustomerDetail({ id, onOpenOrder }: { id: string; onOpen
   return (
     <div className="page">
       <div className="detail-head">
-        <div className="avatar xl" aria-hidden="true">{initials}</div>
+        {customer.image ? (
+          <img className="avatar xl avatar-img" src={customer.image} alt="" width={56} height={56} />
+        ) : (
+          <div className="avatar xl" aria-hidden="true">{initials}</div>
+        )}
         <div className="detail-id">
           <div className="detail-title-row">
             <h1 className="page-title">{customer.name}</h1>
