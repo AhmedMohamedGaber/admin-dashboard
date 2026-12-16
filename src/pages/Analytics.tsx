@@ -5,6 +5,7 @@ import { BarsCard, GaugeCard, HeroIcons, SegmentedCard, SparkCard } from '../com
 import { Card, Segmented, useToast } from '../components/ui';
 import { Bars, LineChart } from '../components/charts';
 import { cohorts, customers, daily, funnel, traffic } from '../data/mock';
+import { money } from '../lib/money';
 
 const RANGES = [
   { value: '7', label: 'Last 7 days' },
@@ -90,7 +91,7 @@ export default function Analytics() {
           title={metric === 'revenue' ? 'Revenue today' : 'Sessions today'}
           info="The latest day in the selected range, compared with the day before."
           icon={HeroIcons.bolt}
-          value={metric === 'revenue' ? `$${Math.round(lastDay.revenue).toLocaleString('en-US')}` : lastDay.sessions.toLocaleString('en-US')}
+          value={metric === 'revenue' ? money(lastDay.revenue) : lastDay.sessions.toLocaleString('en-US')}
           delta={{
             value: `${(((metric === 'revenue' ? lastDay.revenue : lastDay.sessions) / (metric === 'revenue' ? prevDay.revenue : prevDay.sessions) - 1) * 100).toFixed(1)}%`,
             up: (metric === 'revenue' ? lastDay.revenue : lastDay.sessions) >= (metric === 'revenue' ? prevDay.revenue : prevDay.sessions),
@@ -112,7 +113,7 @@ export default function Analytics() {
           bars={window.slice(-7).map((d) => ({
             label: new Date(d.date).toLocaleDateString('en-US', { weekday: 'short' }),
             value: metric === 'revenue' ? d.revenue : d.sessions,
-            display: metric === 'revenue' ? `$${Math.round(d.revenue).toLocaleString('en-US')}` : d.sessions.toLocaleString('en-US'),
+            display: metric === 'revenue' ? money(d.revenue) : d.sessions.toLocaleString('en-US'),
           }))}
           tone="tone-peach"
         />
@@ -133,7 +134,7 @@ export default function Analytics() {
       <div className="grid-2">
         <Card
           title={metric === 'revenue' ? 'Revenue over time' : 'Sessions over time'}
-          subtitle={`${metric === 'revenue' ? `$${Math.round(total / 1000).toFixed(1)}k` : total.toLocaleString('en-US')} total · best day ${
+          subtitle={`${metric === 'revenue' ? money(total) : total.toLocaleString('en-US')} total · best day ${
             new Date(best.date).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })
           }`}
         >
