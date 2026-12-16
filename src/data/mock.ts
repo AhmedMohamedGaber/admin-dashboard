@@ -246,3 +246,54 @@ export const team: TeamUser[] = teamRoles.map((u, i) => ({
   status: u.status,
   lastActive: u.lastActive,
 }));
+
+/* Calendar: the seeded agenda that sits behind the calendar page. Built from
+ * the current month so the page always looks current, and deterministic for a
+ * given month. The page merges these with the orders in the store. */
+export type CalendarSeedEvent = {
+  id: string;
+  day: string;
+  time: string;
+  label: string;
+  kind: 'team' | 'review' | 'launch' | 'call';
+};
+
+const CALENDAR_TITLES: { label: string; kind: CalendarSeedEvent['kind']; time: string }[] = [
+  { label: 'Weekly standup', kind: 'team', time: '09:30' },
+  { label: 'Growth review', kind: 'review', time: '10:00' },
+  { label: 'Design critique', kind: 'review', time: '11:30' },
+  { label: 'Support handover', kind: 'call', time: '13:00' },
+  { label: 'Pricing experiment kickoff', kind: 'launch', time: '14:30' },
+  { label: 'Customer call · Northwind', kind: 'call', time: '15:00' },
+  { label: 'Invoice run', kind: 'review', time: '16:00' },
+  { label: 'Retention deep dive', kind: 'review', time: '16:30' },
+  { label: 'Product sync', kind: 'team', time: '09:00' },
+  { label: 'Onboarding session', kind: 'call', time: '11:00' },
+  { label: 'Release 2.4', kind: 'launch', time: '12:00' },
+  { label: 'Board prep', kind: 'review', time: '17:00' },
+];
+
+export const calendarSeed: CalendarSeedEvent[] = (() => {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const out: CalendarSeedEvent[] = [];
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    const date = new Date(year, month, day);
+    const weekday = date.getDay();
+    if (weekday === 0) continue;
+    const count = weekday === 6 ? 1 : day % 3 === 0 ? 3 : 2;
+    for (let i = 0; i < count; i += 1) {
+      const t = CALENDAR_TITLES[(day * 3 + i * 5) % CALENDAR_TITLES.length];
+      out.push({
+        id: `CAL-${month}-${day}-${i}`,
+        day: `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
+        time: t.time,
+        label: t.label,
+        kind: t.kind,
+      });
+    }
+  }
+  return out;
+})();
