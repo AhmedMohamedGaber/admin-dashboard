@@ -10,6 +10,14 @@ type StatusFilter = (typeof STATUSES)[number];
 export default function Customers({ onOpenCustomer }: { onOpenCustomer?: (path: string) => void } = {}) {
   const [status, setStatus] = useState<StatusFilter>('all');
   const toast = useToast();
+  const inviteLink = 'https://gaberx.app/invite/gaberx';
+
+  const copyToClipboard = (text: string, done: string) => {
+    const fail = `Clipboard is blocked here. Copy this link yourself: ${text}`;
+    if (!navigator.clipboard?.writeText) { toast(fail); return; }
+    navigator.clipboard.writeText(text).then(() => toast(done)).catch(() => toast(fail));
+  };
+
 
   const rows = status === 'all' ? customers : customers.filter((c) => c.status === status);
 
@@ -53,7 +61,7 @@ export default function Customers({ onOpenCustomer }: { onOpenCustomer?: (path: 
           <h1 className="page-title">Customers</h1>
           <p className="page-sub">{rows.length} of {customers.length} accounts</p>
         </div>
-        <button className="btn primary" onClick={() => toast('Invite link copied to your clipboard.')}>
+        <button className="btn primary" onClick={() => copyToClipboard(inviteLink, 'Invite link copied to your clipboard.')}>
           Invite customer
         </button>
       </div>
