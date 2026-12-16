@@ -24,11 +24,21 @@ This is the section most templates leave out. Here it is in full, so you know wh
 | Area | What it actually does |
 | --- | --- |
 | Sign in, sign up, verify, reset, change password | **Real, in this browser.** The account, the password hash, the session and the "keep me signed in" choice live in `localStorage` or `sessionStorage`, and the sign-in screen checks the password you set. No auth server is involved, and the screens say so. |
-| Orders, invoices, products, notifications, settings, board, inbox, chat, files, roles | **Real, in this browser.** Create, edit, delete, filter, search and paginate; every change survives a reload. Orders and Invoices read one order book, and a renamed product follows through to the orders and invoices that sold it. |
+| Orders | **Real, in this browser.** Create, edit and delete an order, filter by status, search, paginate. Stored under `gaberx-orders-v2`, so a change survives a reload. |
+| Invoices | **Real data, read-only screen.** Invoices are the same order book, not a second copy: filter by status, search, paginate, and open the order behind any invoice. Renaming a product changes the invoices that sold it. |
+| Products | **Real, in this browser.** Create, edit and delete a product. The stock cards and the best-seller ranking are computed from the orders, so adding a product moves both. |
+| Notifications | **Real, in this browser.** Mark one read or unread, mark all read, dismiss one, and set a preference per kind. |
+| Settings | **Real, in this browser.** The profile, workspace and security tabs save to storage and survive a reload; a signed-in device can be revoked. |
+| Board | **Real, in this browser.** Drag a card to another column and add a card. |
+| Inbox | **Real, in this browser.** Folders, search, open a message, mark it read, star it. There is no compose screen. |
+| Chat | **Real, in this browser.** Send a message into a thread. Nothing is delivered anywhere. |
+| Files | **Real, in this browser.** Create a folder, delete a file, search, switch grid and list. There is no upload; the seeded files are the catalogue. |
+| Roles and permissions | **Real, in this browser.** Add a role and toggle its permissions. |
+| Customers, team, calendar, reports | **Seeded, or derived from the orders.** The lists come from `src/data/mock.ts`. Calendar and report totals are computed from the orders, and Export CSV downloads the rows in view. The actions on these screens (invite, tag, email, change plan) show a toast and change nothing. |
 | Payments and cards | **Mocked.** There is no card field and no provider. Billing and Pricing describe plans and compute totals; nothing is ever charged. |
 | Email | **Mocked.** "Email invoice" shows a toast. No mail leaves the browser, and the auth screens state that plainly rather than pretending. |
 | Stripe, Slack, Zapier | **Mocked.** The Connections page stores a connected or disconnected flag. No third-party API is called. |
-| Analytics, cohorts, customers, team | **Seeded.** Deterministic numbers from `src/data/mock.ts`, generated from a fixed seed, so they are identical on every reload and every build. They are not measured from anything. |
+| Analytics and cohorts | **Seeded.** Deterministic numbers from `src/data/mock.ts`, generated from a fixed seed, so they are identical on every reload and every build. They are not measured from anything. |
 | Backend, database, tests | **Absent.** No server, no database, and no test suite yet. The build type-checks with `tsc`. |
 
 ## Screenshots
