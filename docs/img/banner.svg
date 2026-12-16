@@ -31,7 +31,7 @@
 
   <text x="70" y="198" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="86" font-weight="700" letter-spacing="-2.4" fill="#241d14">GaberX Admin</text>
 
-  <text x="72" y="242" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" fill="#4d4133">Open-source admin dashboard for a music subscription product</text>
+  <text x="72" y="242" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" fill="#4d4133">Open-source admin dashboard, built with React, TypeScript and Vite</text>
 
   <text x="72" y="276" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" letter-spacing="0.4" fill="#8d8172">React   &#183;   TypeScript   &#183;   Vite   &#183;   Hand-written CSS</text>
 
