@@ -3437,3 +3437,14 @@ th.sortable button:hover { color: var(--ink); }
     z-index: 2;
   }
 }
+
+/* A control the signed-in role may not use has to look unusable, not just be
+ * inert: same shape, muted, and a cursor that says so. */
+.btn:disabled,
+.btn-ink:disabled,
+.link-btn:disabled,
+.row-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: saturate(0.4);
+}
