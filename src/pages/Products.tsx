@@ -114,10 +114,22 @@ export default function Products() {
       value: () => '',
       render: (p) => (
         <span className="row-actions">
-          <button className="link-btn" onClick={() => openEdit(p)} aria-label={`Edit ${p.name}`}>
+          <button
+            className="link-btn"
+            onClick={() => openEdit(p)}
+            aria-label={`Edit ${p.name}`}
+            disabled={!canEdit}
+            title={canEdit ? undefined : deniedReason(role, 'products.edit', 'edit products')}
+          >
             Edit
           </button>
-          <button className="link-btn" onClick={() => setPendingDelete(p)} aria-label={`Delete ${p.name}`}>
+          <button
+            className="link-btn"
+            onClick={() => setPendingDelete(p)}
+            aria-label={`Delete ${p.name}`}
+            disabled={!canEdit}
+            title={canEdit ? undefined : deniedReason(role, 'products.edit', 'delete products')}
+          >
             Delete
           </button>
         </span>
