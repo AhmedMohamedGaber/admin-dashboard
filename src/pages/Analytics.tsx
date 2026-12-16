@@ -40,7 +40,7 @@ export default function Analytics() {
           ? new Date(start).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })
           : `W${b + 1}`,
         value: total,
-        color: b % 2 === 0 ? 'var(--accent)' : '#7d9a7a',
+        color: b % 2 === 0 ? 'var(--accent)' : 'var(--chart-1)',
       };
     });
   }, [window, metric]);
@@ -80,7 +80,7 @@ export default function Analytics() {
               series={[
                 {
                   name: metric,
-                  color: metric === 'revenue' ? '#e8734a' : '#7d9a7a',
+                  color: metric === 'revenue' ? 'var(--chart-2)' : 'var(--chart-1)',
                   values: window.map((d) => (metric === 'revenue' ? d.revenue : d.sessions)),
                 },
               ]}
@@ -120,7 +120,7 @@ export default function Analytics() {
                   <div className="funnel-track">
                     <motion.div
                       className="funnel-bar"
-                      style={{ background: ['#7d9a7a', '#9db097', '#e8c07a', '#e8734a', '#c2593a'][i] }}
+                      style={{ background: ['var(--chart-1)', '#9db097', 'var(--chart-3)', 'var(--chart-2)', 'var(--chart-2)'][i] }}
                       initial={{ width: 0 }}
                       animate={{ width: `${pct}%` }}
                       transition={{ duration: 0.75, delay: 0.12 + i * 0.07, ease: EASE }}
