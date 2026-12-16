@@ -8,6 +8,8 @@ export type Order = {
   id: string;
   customer: string;
   email: string;
+  /* What was sold, so the best-seller tiles and the invoice describe the same sale. */
+  product: string;
   plan: 'Starter' | 'Growth' | 'Business';
   amount: number;
   status: OrderStatus;
@@ -255,19 +257,59 @@ export type Store = {
 /* ------------------------------------------------------------------ seed */
 
 const seedOrders: Order[] = [
-  { id: 'ORD-2041', customer: 'Clara Moreau', email: 'clara.moreau@gmail.com', plan: 'Growth', amount: 24, status: 'paid', date: '2026-12-11' },
-  { id: 'ORD-2040', customer: 'Yusuf Karim', email: 'yusuf.karim@outlook.com', plan: 'Starter', amount: 9, status: 'paid', date: '2026-12-11' },
-  { id: 'ORD-2039', customer: 'Marta Silva', email: 'marta.silva@proton.me', plan: 'Business', amount: 79, status: 'pending', date: '2026-12-10' },
-  { id: 'ORD-2038', customer: 'Deniz Aydin', email: 'deniz.aydin@gmail.com', plan: 'Growth', amount: 24, status: 'paid', date: '2026-12-10' },
-  { id: 'ORD-2037', customer: 'Owen Blake', email: 'owen.blake@hey.com', plan: 'Starter', amount: 9, status: 'refunded', date: '2026-12-09' },
-  { id: 'ORD-2036', customer: 'Amara Nwosu', email: 'amara.nwosu@gmail.com', plan: 'Growth', amount: 24, status: 'paid', date: '2026-12-09' },
-  { id: 'ORD-2035', customer: 'Lars Berg', email: 'lars.berg@icloud.com', plan: 'Business', amount: 79, status: 'paid', date: '2026-12-08' },
-  { id: 'ORD-2034', customer: 'Sofia Rossi', email: 'sofia.rossi@gmail.com', plan: 'Starter', amount: 9, status: 'pending', date: '2026-12-08' },
-  { id: 'ORD-2033', customer: 'Hana Sato', email: 'hana.sato@outlook.jp', plan: 'Growth', amount: 24, status: 'paid', date: '2026-12-07' },
-  { id: 'ORD-2032', customer: 'Tomas Vega', email: 'tomas.vega@gmail.com', plan: 'Starter', amount: 9, status: 'paid', date: '2026-12-06' },
-  { id: 'ORD-2031', customer: 'Ines Costa', email: 'ines.costa@proton.me', plan: 'Growth', amount: 24, status: 'refunded', date: '2026-12-05' },
-  { id: 'ORD-2030', customer: 'Ravi Menon', email: 'ravi.menon@gmail.com', plan: 'Business', amount: 79, status: 'paid', date: '2026-12-04' },
+  { id: 'ORD-2041', customer: 'Clara Moreau', email: 'clara.moreau@gmail.com', product: 'Ridge Daypack', plan: 'Growth', amount: 24, status: 'paid', date: '2026-12-11' },
+  { id: 'ORD-2040', customer: 'Yusuf Karim', email: 'yusuf.karim@outlook.com', product: 'Terra Runner Sneakers', plan: 'Starter', amount: 9, status: 'paid', date: '2026-12-11' },
+  { id: 'ORD-2039', customer: 'Marta Silva', email: 'marta.silva@proton.me', product: 'Lumen Compact Camera', plan: 'Business', amount: 79, status: 'pending', date: '2026-12-10' },
+  { id: 'ORD-2038', customer: 'Deniz Aydin', email: 'deniz.aydin@gmail.com', product: 'Meridian Watch', plan: 'Growth', amount: 24, status: 'paid', date: '2026-12-10' },
+  { id: 'ORD-2037', customer: 'Owen Blake', email: 'owen.blake@hey.com', product: 'Aurora Headphones', plan: 'Starter', amount: 9, status: 'refunded', date: '2026-12-09' },
+  { id: 'ORD-2036', customer: 'Amara Nwosu', email: 'amara.nwosu@gmail.com', product: 'Arc Desk Lamp', plan: 'Growth', amount: 24, status: 'paid', date: '2026-12-09' },
+  { id: 'ORD-2035', customer: 'Lars Berg', email: 'lars.berg@icloud.com', product: 'Stoneware Mug', plan: 'Business', amount: 79, status: 'paid', date: '2026-12-08' },
+  { id: 'ORD-2034', customer: 'Sofia Rossi', email: 'sofia.rossi@gmail.com', product: 'Fern Planter', plan: 'Starter', amount: 9, status: 'pending', date: '2026-12-08' },
+  { id: 'ORD-2033', customer: 'Hana Sato', email: 'hana.sato@outlook.jp', product: 'Slate Lounge Chair', plan: 'Growth', amount: 24, status: 'paid', date: '2026-12-07' },
+  { id: 'ORD-2032', customer: 'Tomas Vega', email: 'tomas.vega@gmail.com', product: 'Tactile Keyboard', plan: 'Starter', amount: 9, status: 'paid', date: '2026-12-06' },
+  { id: 'ORD-2031', customer: 'Ines Costa', email: 'ines.costa@proton.me', product: 'Beacon Speaker', plan: 'Growth', amount: 24, status: 'refunded', date: '2026-12-05' },
+  { id: 'ORD-2030', customer: 'Ravi Menon', email: 'ravi.menon@gmail.com', product: 'Field Jacket', plan: 'Business', amount: 79, status: 'paid', date: '2026-12-04' },
 ];
+
+/* One order book for the whole dashboard: the twelve above, then a generated tail so
+ * Orders, Invoices and the reports read the same 140 orders at a volume where the
+ * pagination, the status filters and the totals are visibly doing work.
+ * Generated from a fixed seed, so the set never changes between builds or reloads. */
+const ORDER_FIRST = ['Noor', 'Amara', 'Kofi', 'Lena', 'Milo', 'Yara', 'Theo', 'Ines', 'Ravi', 'Sofia', 'Omar', 'Nia', 'Elio', 'Maya', 'Jonas', 'Aisha', 'Piet', 'Hana', 'Tomas', 'Zara', 'Idris', 'Clara', 'Felix', 'Nadia', 'Samir', 'Iris', 'Bruno', 'Leila', 'Marco', 'Ava'];
+const ORDER_LAST = ['Haddad', 'Mensah', 'Okafor', 'Bauer', 'Rossi', 'Nakamura', 'Silva', 'Novak', 'Fischer', 'Duarte', 'Khan', 'Ali', 'Costa', 'Weber', 'Lindqvist', 'Moreau', 'Petrov', 'Yilmaz'];
+const ORDER_DOMAINS = ['gmail.com', 'outlook.com', 'proton.me', 'hey.com'];
+const ORDER_PRODUCTS = ['Aurora Headphones', 'Terra Runner Sneakers', 'Lumen Compact Camera', 'Meridian Watch', 'Ridge Daypack', 'Arc Desk Lamp', 'Stoneware Mug', 'Fern Planter', 'Slate Lounge Chair', 'Tactile Keyboard', 'Beacon Speaker', 'Field Jacket'];
+
+const orderRand = (() => {
+  let s = 20261216;
+  return () => {
+    s = (s * 1103515245 + 12345) % 2147483648;
+    return s / 2147483648;
+  };
+})();
+
+const generatedOrders: Order[] = Array.from({ length: 128 }, (_, i) => {
+  const planRoll = orderRand();
+  const statusRoll = orderRand();
+  const fn = ORDER_FIRST[i % ORDER_FIRST.length];
+  const ln = ORDER_LAST[(i * 7) % ORDER_LAST.length];
+  const plan: Order['plan'] = planRoll < 0.4 ? 'Starter' : planRoll < 0.78 ? 'Growth' : 'Business';
+  const status: OrderStatus = statusRoll < 0.66 ? 'paid' : statusRoll < 0.86 ? 'pending' : 'refunded';
+  const placed = new Date('2026-12-12T00:00:00Z');
+  placed.setUTCDate(placed.getUTCDate() - (2 + i));
+  return {
+    id: `ORD-${2029 - i}`,
+    customer: `${fn} ${ln}`,
+    email: `${fn.toLowerCase()}.${ln.toLowerCase()}@${ORDER_DOMAINS[i % ORDER_DOMAINS.length]}`,
+    product: ORDER_PRODUCTS[i % ORDER_PRODUCTS.length],
+    plan,
+    amount: plan === 'Starter' ? 9 : plan === 'Growth' ? 24 : 79,
+    status,
+    date: placed.toISOString().slice(0, 10),
+  };
+});
+
+const seedOrderBook: Order[] = [...seedOrders, ...generatedOrders];
 
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
 
@@ -397,7 +439,7 @@ const seedRoles: Role[] = [
   },
 ];
 
-const KEY = { orders: 'gaberx-orders-v1', notifs: 'gaberx-notifs-v1', session: 'gaberx-session-v1', board: 'gaberx-board-v1', mail: 'gaberx-mail-v1', chat: 'gaberx-chat-v1', files: 'gaberx-files-v1', billing: 'gaberx-billing-v1', roles: 'gaberx-roles-v1', notifPrefs: 'gaberx-notif-prefs-v1', settings: 'gaberx-settings-v1' };
+const KEY = { orders: 'gaberx-orders-v2', notifs: 'gaberx-notifs-v1', session: 'gaberx-session-v1', board: 'gaberx-board-v1', mail: 'gaberx-mail-v1', chat: 'gaberx-chat-v1', files: 'gaberx-files-v1', billing: 'gaberx-billing-v1', roles: 'gaberx-roles-v1', notifPrefs: 'gaberx-notif-prefs-v1', settings: 'gaberx-settings-v1' };
 
 function read<T>(key: string, fallback: T): T {
   const raw = localStorage.getItem(key);
@@ -429,7 +471,7 @@ export function useStore(): Store {
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
-  const [orders, setOrders] = useState<Order[]>(seedOrders);
+  const [orders, setOrders] = useState<Order[]>(seedOrderBook);
   const [notifs, setNotifs] = useState<Notif[]>(seedNotifs);
   const [session, setSession] = useState<Session | null>(null);
   const [rememberMe, setRememberMe] = useState(true);
@@ -448,7 +490,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setStatus('loading');
     const t = setTimeout(() => {
       try {
-        setOrders(read(KEY.orders, seedOrders));
+        setOrders(read(KEY.orders, seedOrderBook));
         setBoard(read(KEY.board, seedBoard));
         setMail(read(KEY.mail, seedMail));
         setChat(read(KEY.chat, seedChat));
