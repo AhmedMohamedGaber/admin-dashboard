@@ -118,7 +118,7 @@ export default function Analytics() {
         />
         <SegmentedCard
           title="Retention"
-          info="Customers who came back this month, split by how recently they joined."
+          info="Listeners who came back this month, split by how recently they joined."
           icon={HeroIcons.users}
           value="820"
           qualifier="returning customers · 68% of the base"
