@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Card, Chip, useToast } from '../components/ui';
 import DataTable, { type Column } from '../components/DataTable';
+import Thumb from '../components/Thumb';
 import { customers, type Customer } from '../data/mock';
 
 const STATUSES = ['all', 'active', 'trialing', 'past_due', 'churned'] as const;
@@ -19,7 +20,7 @@ export default function Customers({ onOpenCustomer }: { onOpenCustomer?: (path: 
       value: (c) => c.name,
       render: (c) => (
         <span style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-          <span className="mini-avatar" aria-hidden="true">{c.name.split(' ').map((p) => p[0]).join('')}</span>
+          <Thumb src={c.image} label={c.name} size={34} radius={999} />
           <span className="cell-stack" style={{ minWidth: 0 }}>
             <strong>{c.name}</strong>
             <small className="muted trunc" title={c.email}>{c.email}</small>
