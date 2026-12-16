@@ -229,10 +229,10 @@ export default function Orders() {
                 <tr>
                   <th>Order</th>
                   <th>Customer</th>
-                  <th>Plan</th>
+                  <th className="hide-sm">Plan</th>
                   <th className="num">Amount</th>
                   <th>Status</th>
-                  <th>Date</th>
+                  <th className="hide-sm">Date</th>
                   <th aria-label="Actions" />
                 </tr>
               </thead>
@@ -255,12 +255,12 @@ export default function Orders() {
                         <span className="muted trunc" title={o.email}>{o.email}</span>
                       </div>
                     </td>
-                    <td>{o.plan}</td>
+                    <td className="hide-sm">{o.plan}</td>
                     <td className="num">${o.amount}</td>
                     <td>
                       <Chip tone={o.status}>{o.status}</Chip>
                     </td>
-                    <td className="muted">{o.date}</td>
+                    <td className="muted hide-sm">{o.date}</td>
                     <td>
                       <div className="row-actions">
                         <button className="link-btn" onClick={() => openEdit(o)}>
