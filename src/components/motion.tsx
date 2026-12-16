@@ -4,6 +4,9 @@ import { motion } from 'framer-motion';
 
 export const EASE = [0.22, 0.8, 0.3, 1] as const;
 
+/** One set of durations for the whole app: nothing slower than a breath. */
+export const DUR = { fast: 0.18, base: 0.26, slow: 0.45, draw: 0.9 } as const;
+
 /** Quick, confident entrance: small rise + fade. */
 export function FadeUp({
   children,
