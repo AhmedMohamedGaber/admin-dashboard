@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { EASE } from './motion';
 
 /* ---------- card ---------- */
@@ -101,6 +101,15 @@ export function Drawer({
   onClose: () => void;
   children: ReactNode;
 }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
   return (
     <AnimatePresence>
       {open && (
@@ -153,6 +162,15 @@ export function Modal({
   children: ReactNode;
   footer?: ReactNode;
 }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
   return (
     <AnimatePresence>
       {open && (
@@ -263,6 +281,36 @@ export function Skeleton({ rows = 4, height = 18 }: { rows?: number; height?: nu
           transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.08, ease: 'easeInOut' }}
         />
       ))}
+    </div>
+  );
+}
+
+export function PageSkeleton({ stats = 4, rows = 6 }: { stats?: number; rows?: number }) {
+  return (
+    <div className="page" aria-busy="true" aria-label="Loading">
+      <div className="page-head">
+        <div style={{ width: '100%' }}>
+          <div className="skeleton sk-title" />
+          <div className="skeleton sk-sub" />
+        </div>
+      </div>
+      <div className="stat-grid">
+        {Array.from({ length: stats }).map((_, i) => (
+          <div className="stat" key={i}>
+            <div className="skeleton sk-line" style={{ width: '42%' }} />
+            <div className="skeleton sk-figure" />
+            <div className="skeleton sk-line" style={{ width: '30%' }} />
+          </div>
+        ))}
+      </div>
+      <div className="card">
+        <div className="skeleton sk-line" style={{ width: 140 }} />
+        <div className="sk-rows">
+          {Array.from({ length: rows }).map((_, i) => (
+            <div className="skeleton sk-row" key={i} />
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
