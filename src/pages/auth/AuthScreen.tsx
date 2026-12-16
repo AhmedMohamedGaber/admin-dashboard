@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { useStore } from '../../store';
+import { useStore, DEMO_PASSWORD, hashPassword } from '../../store';
 import { useI18n } from '../../i18n';
 import { EASE } from '../../components/motion';
 import mark from '../../assets/gaberx-mark.svg';
@@ -24,7 +24,7 @@ function modeFromHash(): AuthMode {
 
 export default function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
   const [mode, setMode] = useState<AuthMode>(initialMode);
-  const { signIn } = useStore();
+  const { signIn, settings, saveSettings } = useStore();
 
   useEffect(() => {
     const sync = () => setMode(modeFromHash());
@@ -162,6 +162,20 @@ export default function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
             <>
               <button type="button" className="link-btn" onClick={() => goMode('forgot')}>Forgot password?</button>
               <button type="button" className="link-btn" onClick={() => goMode('signup')}>Create an account</button>
+              {settings.passwordChangedAt && (
+                <button
+                  type="button"
+                  className="link-btn"
+                  onClick={() => {
+                    saveSettings({ credential: hashPassword(DEMO_PASSWORD), passwordChangedAt: null });
+                    setPassword('');
+                    setError(null);
+                    setDone('The demo password is back for this browser. Any email and four characters will get you in.');
+                  }}
+                >
+                  Use the demo password again
+                </button>
+              )}
             </>
           )}
           {mode !== 'signin' && (
@@ -169,7 +183,11 @@ export default function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
           )}
         </div>
 
-        <p className="signin-hint">Demo workspace: any email and a 4+ character password.</p>
+        <p className="signin-hint">
+          {settings.passwordChangedAt
+            ? 'Demo workspace: any email and the password set in this browser.'
+            : 'Demo workspace: any email and a 4+ character password.'}
+        </p>
       </motion.div>
     </div>
   );
