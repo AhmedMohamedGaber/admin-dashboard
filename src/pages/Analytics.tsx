@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { EASE } from '../components/motion';
+import { BarsCard, GaugeCard, HeroIcons, SegmentedCard, SparkCard } from '../components/HeroCards';
 import { Card, Segmented, useToast } from '../components/ui';
 import { Bars, LineChart } from '../components/charts';
-import { cohorts, daily, funnel, traffic } from '../data/mock';
+import { cohorts, customers, daily, funnel, traffic } from '../data/mock';
 
 const RANGES = [
   { value: '7', label: 'Last 7 days' },
@@ -47,6 +48,8 @@ export default function Analytics() {
 
   const total = window.reduce((a, d) => a + (metric === 'revenue' ? d.revenue : d.sessions), 0);
   const best = window.reduce((a, d) => ((metric === 'revenue' ? d.revenue : d.sessions) > (metric === 'revenue' ? a.revenue : a.sessions) ? d : a), window[0]);
+  const lastDay = window[window.length - 1];
+  const prevDay = window[window.length - 2] ?? lastDay;
 
   return (
     <div className="page">
@@ -68,10 +71,69 @@ export default function Analytics() {
         </div>
       </div>
 
+      <div className="hero-grid">
+        <GaugeCard
+          title="Conversion goal"
+          info="Sessions that ended in a paid order, against the 5% goal for the range."
+          sub={
+            metric === 'revenue'
+              ? `$${Math.round(total / 1000).toFixed(1)}k revenue in the last ${range} days`
+              : `${Math.round(total).toLocaleString('en-US')} sessions in the last ${range} days`
+          }
+          percent={(4.6 / 5) * 100}
+          caption="4.6% of 5.0%"
+          pace={{ text: '0.4 points behind goal', good: false }}
+          footer="Two more checkouts a day closes the gap."
+          tone="tone-butter"
+        />
+        <SparkCard
+          title={metric === 'revenue' ? 'Revenue today' : 'Sessions today'}
+          info="The latest day in the selected range, compared with the day before."
+          icon={HeroIcons.bolt}
+          value={metric === 'revenue' ? `$${Math.round(lastDay.revenue).toLocaleString('en-US')}` : lastDay.sessions.toLocaleString('en-US')}
+          delta={{
+            value: `${(((metric === 'revenue' ? lastDay.revenue : lastDay.sessions) / (metric === 'revenue' ? prevDay.revenue : prevDay.sessions) - 1) * 100).toFixed(1)}%`,
+            up: (metric === 'revenue' ? lastDay.revenue : lastDay.sessions) >= (metric === 'revenue' ? prevDay.revenue : prevDay.sessions),
+            note: 'on the day before',
+          }}
+          values={window.map((d) => (metric === 'revenue' ? d.revenue : d.sessions))}
+          tone="tone-sage"
+        />
+        <BarsCard
+          title="Best day"
+          info="The strongest day in the range, with the week around it."
+          icon={HeroIcons.chart}
+          value={new Date(best.date).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })}
+          delta={{
+            value: `${Math.round(((metric === 'revenue' ? best.revenue : best.sessions) / (total / window.length) - 1) * 100)}%`,
+            up: true,
+            note: 'above the daily average',
+          }}
+          bars={window.slice(-7).map((d) => ({
+            label: new Date(d.date).toLocaleDateString('en-US', { weekday: 'short' }),
+            value: metric === 'revenue' ? d.revenue : d.sessions,
+            display: metric === 'revenue' ? `$${Math.round(d.revenue).toLocaleString('en-US')}` : d.sessions.toLocaleString('en-US'),
+          }))}
+          tone="tone-peach"
+        />
+        <SegmentedCard
+          title="Retention"
+          info="Listeners who came back this month, split by how recently they joined."
+          icon={HeroIcons.users}
+          value="820"
+          qualifier="returning listeners · 68% of the base"
+          segments={[5, 3, 2]}
+          people={customers.slice(0, 5).map((c) => ({ label: c.name, image: c.image }))}
+          link="See the cohorts"
+          onOpen={() => document.getElementById('cohorts')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          tone="tone-sky"
+        />
+      </div>
+
       <div className="grid-2">
         <Card
           title={metric === 'revenue' ? 'Revenue over time' : 'Sessions over time'}
-          subtitle={`${total.toLocaleString('en-US')} total · best day ${
+          subtitle={`${metric === 'revenue' ? `$${Math.round(total / 1000).toFixed(1)}k` : total.toLocaleString('en-US')} total · best day ${
             new Date(best.date).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })
           }`}
         >
@@ -156,6 +218,7 @@ export default function Analytics() {
         </Card>
       </div>
 
+      <div id="cohorts" />
       <Card title="Retention cohorts" subtitle="Percent of each cohort still active, by month since signup">
         <div className="table-wrap">
           <table>
