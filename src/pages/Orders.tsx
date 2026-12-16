@@ -1,3 +1,4 @@
+import { deniedReason } from '../lib/access';
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import Thumb from '../components/Thumb';
@@ -19,7 +20,8 @@ type Draft = { customer: string; email: string; productId: string; plan: Order['
 const emptyDraft: Draft = { customer: '', email: '', productId: 'PRD-2103', plan: 'Growth', amount: 24, status: 'paid', date: new Date().toISOString().slice(0, 10) };
 
 export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) => void } = {}) {
-  const { orders, products, addOrder, updateOrder, deleteOrder, status, retry } = useStore();
+  const { orders, products, addOrder, updateOrder, deleteOrder, status, retry, can, role } = useStore();
+  const canEdit = can('orders.edit');
   const toast = useToast();
 
   const [query, setQuery] = useState('');
@@ -192,7 +194,12 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
             {filtered.length} orders · <CountUp value={revenue} format={(n) => money(n)} /> collected
           </p>
         </div>
-        <button className="btn primary" onClick={openCreate}>
+        <button
+          className="btn primary"
+          onClick={openCreate}
+          disabled={!canEdit}
+          title={canEdit ? undefined : deniedReason(role, 'orders.edit', 'create or edit orders')}
+        >
           New order
         </button>
       </div>
