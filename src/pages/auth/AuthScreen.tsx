@@ -10,9 +10,9 @@ export type AuthMode = 'signin' | 'signup' | 'forgot' | 'reset' | 'verify';
 const COPY: Record<AuthMode, { title: string; sub: string; cta: string }> = {
   signin: { title: 'Welcome back', sub: 'Sign in to the GaberX workspace.', cta: 'Sign in' },
   signup: { title: 'Create your account', sub: 'Start with the demo workspace, no card needed.', cta: 'Create account' },
-  forgot: { title: 'Forgot your password?', sub: 'We will send a reset link to your email.', cta: 'Send reset link' },
-  reset: { title: 'Set a new password', sub: 'Choose a password with at least 8 characters.', cta: 'Update password' },
-  verify: { title: 'Verify your email', sub: 'Enter the six-digit code we sent you.', cta: 'Verify email' },
+  forgot: { title: 'Forgot your password?', sub: 'This demo has no mail server. Set a new password for this browser instead.', cta: 'Set a new password' },
+  reset: { title: 'Set a new password', sub: 'At least eight characters. It applies to this browser only and nothing is sent anywhere.', cta: 'Update password' },
+  verify: { title: 'Verify your email', sub: 'This demo sends no email. Enter any six digits to see the verified state.', cta: 'Verify email' },
 };
 
 const MODES: AuthMode[] = ['signin', 'signup', 'forgot', 'reset', 'verify'];
@@ -76,20 +76,24 @@ export default function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
     }
 
     if (mode === 'forgot') {
-      if (!emailOk) return setError('Enter a valid email address.');
-      setDone('If that address exists, a reset link is on its way.');
+      /* No mail leaves the browser in this template, so the honest reset is the local one. */
+      goMode('reset');
       return;
     }
 
     if (mode === 'reset') {
       if (password.length < 8) return setError('Password needs at least 8 characters.');
       if (password !== confirm) return setError('The two passwords do not match.');
-      setDone('Password updated in demo mode.');
+      saveSettings({ credential: hashPassword(password), passwordChangedAt: new Date().toISOString() });
+      setPassword('');
+      setConfirm('');
+      setDone('Password updated for this browser. Sign in with it.');
+      goMode('signin');
       return;
     }
 
     if (code.replace(/\D/g, '').length !== 6) return setError('Enter the six-digit code.');
-    setDone('Email verified in demo mode.');
+    setDone('Verified in demo mode. Nothing was sent anywhere.');
   };
 
   return (
@@ -121,7 +125,7 @@ export default function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
             </label>
           )}
 
-          {mode !== 'verify' && (
+          {mode !== 'verify' && mode !== 'reset' && (
             <label className="field">
               <span>Email</span>
               <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" placeholder="you@gaberx.app" />
