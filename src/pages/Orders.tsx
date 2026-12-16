@@ -8,13 +8,13 @@ import { useStore, type Order, type OrderStatus } from '../store';
 import { orders as seedOrders } from '../data/mock';
 
 const PAGE_SIZE = 8;
-const PLANS: Order['plan'][] = ['Basic', 'Plus', 'Pro'];
+const PLANS: Order['plan'][] = ['Starter', 'Growth', 'Business'];
 const STATUSES: OrderStatus[] = ['paid', 'pending', 'refunded'];
-const PRICE: Record<Order['plan'], number> = { Basic: 9, Plus: 24, Pro: 79 };
+const PRICE: Record<Order['plan'], number> = { Starter: 9, Growth: 24, Business: 79 };
 
 type Draft = { customer: string; email: string; plan: Order['plan']; amount: number; status: OrderStatus; date: string };
 
-const emptyDraft: Draft = { customer: '', email: '', plan: 'Plus', amount: 24, status: 'paid', date: new Date().toISOString().slice(0, 10) };
+const emptyDraft: Draft = { customer: '', email: '', plan: 'Growth', amount: 24, status: 'paid', date: new Date().toISOString().slice(0, 10) };
 
 export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) => void } = {}) {
   const { orders, addOrder, updateOrder, deleteOrder, status, retry } = useStore();
