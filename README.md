@@ -180,7 +180,7 @@ docs/ architecture, setup, pages, screenshots
 
 ## Data and persistence
 
-State that survives a reload lives in `localStorage`: `gaberx-orders-v1`, `gaberx-notifs-v1`, `gaberx-notif-prefs-v1`, `gaberx-settings-v1`, `gaberx-session-v1`, `gaberx-theme` and `gaberx-sidebar`. A corrupt orders or notifications value puts the store into its error state, which the Orders page surfaces with a retry that resets the stored data.
+State that survives a reload lives in `localStorage`: `gaberx-orders-v2`, `gaberx-notifs-v1`, `gaberx-notif-prefs-v1`, `gaberx-settings-v1`, `gaberx-session-v1`, `gaberx-theme` and `gaberx-sidebar`. A corrupt orders or notifications value puts the store into its error state, which the Orders page surfaces with a retry that resets the stored data. The order book is seeded with 140 orders from a fixed seed, so Orders, Invoices and the best-seller tiles all read the same set at a volume where the pagination and the status filters do visible work.
 
 ## Documentation
 
@@ -195,7 +195,7 @@ Not built yet. Nothing below is claimed as a feature.
 - [ ] Server-side data: the app ships a seeded dataset today, so a real API would replace `src/data/mock.ts` without touching the pages.
 - [ ] A test suite: the build type-checks, but there are no unit or end-to-end tests yet.
 - [ ] Saved views on the data tables, so a filter and a column set can be stored and shared.
-- [ ] Localisation: the interface is English only.
+- [ ] Localisation: the interface is English only. The dictionary, the `dir`/`lang` plumbing and the stored preference are already in place, and the language switch stays off until the right-to-left pass lands, so nothing on screen offers a language it cannot deliver.
 - [ ] A dark chart palette tuned per chart rather than derived from the tokens.
 
 ## Contributing
