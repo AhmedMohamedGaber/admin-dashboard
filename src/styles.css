@@ -2726,3 +2726,24 @@ th.sortable button:hover { color: var(--ink); }
 [data-theme='dark'] .chip-admin { color: #b9d8bd; }
 [data-theme='dark'] .chip-editor, [data-theme='dark'] .chip-invited { color: #b9cbe4; }
 [data-theme='dark'] .chip-draft { color: #e8cfa4; }
+
+/* ---------- stage D: system pages ---------- */
+
+.system-page { display: grid; place-items: center; min-height: calc(100vh - 220px); }
+.system-card { max-width: 460px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.system-code { font-size: 13px; font-weight: 700; letter-spacing: 0.14em; color: var(--accent); text-transform: uppercase; }
+.system-card h1 { font-size: 26px; letter-spacing: -0.02em; margin: 0; }
+.system-card p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
+.system-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+.system-form { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+.system-form input { height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; min-width: 220px; }
+@media (max-width: 640px) {
+  .system-form input { min-width: 0; width: 100%; }
+  .system-actions { width: 100%; }
+  .system-actions .btn { flex: 1 1 auto; justify-content: center; }
+}
+
+/* sidebar scrolls when the nav outgrows the viewport */
+.sidebar { overflow-y: auto; scrollbar-width: none; }
+.sidebar::-webkit-scrollbar { display: none; }
+.sidebar .nav { flex: 0 0 auto; }
