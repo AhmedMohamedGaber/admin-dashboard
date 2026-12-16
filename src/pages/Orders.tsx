@@ -5,16 +5,17 @@ import BestSellers from '../components/BestSellers';
 import { Card, Chip, EmptyState, ErrorState, Modal, Skeleton, useToast } from '../components/ui';
 import { CountUp, EASE, FadeUp } from '../components/motion';
 import { useStore, type Order, type OrderStatus } from '../store';
-import { orders as seedOrders } from '../data/mock';
+import { products } from '../data/mock';
 
 const PAGE_SIZE = 8;
 const PLANS: Order['plan'][] = ['Starter', 'Growth', 'Business'];
 const STATUSES: OrderStatus[] = ['paid', 'pending', 'refunded'];
+const CATALOGUE = ['Aurora Headphones', 'Terra Runner Sneakers', 'Lumen Compact Camera', 'Meridian Watch', 'Ridge Daypack', 'Arc Desk Lamp', 'Stoneware Mug', 'Fern Planter', 'Slate Lounge Chair', 'Tactile Keyboard', 'Beacon Speaker', 'Field Jacket'];
 const PRICE: Record<Order['plan'], number> = { Starter: 9, Growth: 24, Business: 79 };
 
-type Draft = { customer: string; email: string; plan: Order['plan']; amount: number; status: OrderStatus; date: string };
+type Draft = { customer: string; email: string; product: string; plan: Order['plan']; amount: number; status: OrderStatus; date: string };
 
-const emptyDraft: Draft = { customer: '', email: '', plan: 'Growth', amount: 24, status: 'paid', date: new Date().toISOString().slice(0, 10) };
+const emptyDraft: Draft = { customer: '', email: '', product: 'Lumen Compact Camera', plan: 'Growth', amount: 24, status: 'paid', date: new Date().toISOString().slice(0, 10) };
 
 export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) => void } = {}) {
   const { orders, addOrder, updateOrder, deleteOrder, status, retry } = useStore();
@@ -45,18 +46,17 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
   const current = Math.min(page, pages);
   const rows = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
 
+  /* Ranked from the same orders the table lists, so the tiles can never disagree with
+   * the totals under the heading. Photos come from the catalogue where a name matches. */
   const bestSellers = useMemo(() => {
     const map = new Map<string, number>();
-    const photo = new Map<string, string | undefined>();
-    seedOrders.forEach((o) => {
-      map.set(o.item, (map.get(o.item) ?? 0) + o.amount);
-      if (o.image) photo.set(o.item, o.image);
-    });
+    orders.forEach((o) => map.set(o.product, (map.get(o.product) ?? 0) + o.amount));
+    const photo = new Map(products.map((p) => [p.name, p.image]));
     return [...map.entries()]
       .map(([name, value], i) => ({ id: `${name}-${i}`, name, value: Math.round(value * 100) / 100, image: photo.get(name) }))
       .sort((a, b) => b.value - a.value)
       .slice(0, 5);
-  }, []);
+  }, [orders]);
   const bestTotal = Math.round(bestSellers.reduce((a, s) => a + s.value, 0) * 100) / 100;
   const revenue = filtered.filter((o) => o.status === 'paid').reduce((a, o) => a + o.amount, 0);
 
@@ -74,7 +74,7 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
   };
 
   const openEdit = (o: Order) => {
-    setDraft({ customer: o.customer, email: o.email, plan: o.plan, amount: o.amount, status: o.status, date: o.date });
+    setDraft({ customer: o.customer, email: o.email, product: o.product, plan: o.plan, amount: o.amount, status: o.status, date: o.date });
     setFormError(null);
     setEditing(o);
   };
@@ -119,6 +119,16 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
       <label className="field">
         <span>Email</span>
         <input value={draft.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} placeholder="clara@example.com" />
+      </label>
+      <label className="field">
+        <span>Product</span>
+        <select value={draft.product} onChange={(e) => setDraft({ ...draft, product: e.target.value })}>
+          {CATALOGUE.map((p) => (
+            <option key={p} value={p}>
+              {p}
+            </option>
+          ))}
+        </select>
       </label>
       <div className="field-row">
         <label className="field">
