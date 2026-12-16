@@ -104,7 +104,7 @@ export default function CustomerDetail({ id, onOpenOrder }: { id: string; onOpen
         <div className="stat tone-sage"><Stat label="Monthly revenue" value={fmtMoney(customer.mrr)} /></div>
         <div className="stat tone-peach"><Stat label="Lifetime paid" value={fmtMoney(lifetime)} /></div>
         <div className="stat tone-butter"><Stat label="Orders" value={theirOrders.length} /></div>
-        <div className="stat tone-sky"><Stat label="Orders" value={customer.orders.toLocaleString()} /></div>
+        <div className="stat tone-sky"><Stat label="Purchases" value={customer.purchases.toLocaleString()} /></div>
       </div>
 
       <div className="segmented tabs" role="tablist" aria-label="Customer sections">
