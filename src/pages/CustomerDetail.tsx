@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Card, Chip, Stat, useToast } from '../components/ui';
 import { customers, orders } from '../data/mock';
+import { money } from '../lib/money';
 
 const TABS = ['Overview', 'Orders', 'Billing', 'Notes'] as const;
 type Tab = (typeof TABS)[number];
 
-const fmtMoney = (n: number) => `$${n.toFixed(2)}`;
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
@@ -101,8 +101,8 @@ export default function CustomerDetail({ id, onOpenOrder }: { id: string; onOpen
       </div>
 
       <div className="stat-grid">
-        <div className="stat tone-sage"><Stat label="Monthly revenue" value={fmtMoney(customer.mrr)} /></div>
-        <div className="stat tone-peach"><Stat label="Lifetime paid" value={fmtMoney(lifetime)} /></div>
+        <div className="stat tone-sage"><Stat label="Monthly revenue" value={money(customer.mrr)} /></div>
+        <div className="stat tone-peach"><Stat label="Lifetime paid" value={money(lifetime)} /></div>
         <div className="stat tone-butter"><Stat label="Orders" value={theirOrders.length} /></div>
         <div className="stat tone-sky"><Stat label="Purchases" value={customer.purchases.toLocaleString()} /></div>
       </div>
@@ -139,7 +139,7 @@ export default function CustomerDetail({ id, onOpenOrder }: { id: string; onOpen
                         <strong>{o.item}</strong>
                         <small>{o.id} · {fmtDate(o.date)}</small>
                       </span>
-                      <span className="mini-amount">{fmtMoney(o.amount)}</span>
+                      <span className="mini-amount">{money(o.amount)}</span>
                     </button>
                   </li>
                 ))}
@@ -170,7 +170,7 @@ export default function CustomerDetail({ id, onOpenOrder }: { id: string; onOpen
                     <td>{o.item}</td>
                     <td>{fmtDate(o.date)}</td>
                     <td><Chip tone={o.status}>{o.status}</Chip></td>
-                    <td className="num">{fmtMoney(o.amount)}</td>
+                    <td className="num">{money(o.amount)}</td>
                     <td className="num">
                       <button className="btn small" onClick={() => onOpenOrder(o.id)}>View</button>
                     </td>
@@ -188,7 +188,7 @@ export default function CustomerDetail({ id, onOpenOrder }: { id: string; onOpen
             <dl className="deflist">
               <div><dt>Plan</dt><dd>{customer.plan}</dd></div>
               <div><dt>Billing</dt><dd>Monthly</dd></div>
-              <div><dt>Next charge</dt><dd>{fmtMoney(customer.mrr)}</dd></div>
+              <div><dt>Next charge</dt><dd>{money(customer.mrr)}</dd></div>
               <div><dt>Payment method</dt><dd>Card ending 4242</dd></div>
             </dl>
           </Card>
@@ -204,7 +204,7 @@ export default function CustomerDetail({ id, onOpenOrder }: { id: string; onOpen
                         <strong>Invoice {o.id}</strong>
                         <small>{fmtDate(o.date)}</small>
                       </span>
-                      <span className="mini-amount">{fmtMoney(o.amount)}</span>
+                      <span className="mini-amount">{money(o.amount)}</span>
                     </button>
                   </li>
                 ))}
