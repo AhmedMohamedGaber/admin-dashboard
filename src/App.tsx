@@ -286,6 +286,10 @@ function parseHash(): { route: Route; param: string | null } {
   if (head === 'customer' && param) return { route: 'customer', param };
   if (head === 'order' && param) return { route: 'order', param };
   if (head === 'settings') return { route: 'settings', param: param ?? 'account' };
+  /* The auth screens live on their own hashes and are rendered instead of the shell,
+   * so a sign-in that happens while one of them is in the address bar belongs on the
+   * first real page, not on the 404. */
+  if ((AUTH_MODES as string[]).includes(head)) return { route: 'overview', param: null };
   const known = [...NAV.map((n) => n.id), ...SECONDARY.map((n) => n.id), ...SYSTEM_ROUTES].some((id) => id === head);
   return { route: known ? (head as Route) : head ? 'notfound' : 'overview', param: null };
 }
