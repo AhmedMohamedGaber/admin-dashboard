@@ -157,3 +157,61 @@ export const plansBreakdown = [
   { label: 'Studio', value: 248, color: 'var(--chart-2)' },
   { label: 'Free', value: 1380, color: 'var(--chart-6)' },
 ];
+
+/* ---------- products ---------- */
+
+export type ProductStatus = 'active' | 'draft' | 'archived';
+export type Product = {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+  stock: number;
+  status: ProductStatus;
+};
+
+const productNames = [
+  'Milk Foam Clouds', 'Night Dunes', 'Glasshouse', 'Golden Hour Club', 'Low Tide Tapes',
+  'Lantern Town', 'Slow Sunday', 'Red Moon Freestyle', 'White Noise Summer', 'Soft Green Rooms',
+  'Paper Planes', 'Harbour Lights', 'Velvet Morning', 'Salt & Static', 'Sunday Service',
+  'Marble Skies', 'Open Water', 'Late Bloomer', 'Copper Line', 'Quiet Machines',
+  'Blue Hour', 'Field Notes', 'Small Hours', 'Drift', 'Half Light', 'Long Way Home',
+];
+const categories = ['Albums', 'Singles', 'Merch', 'Bundles', 'Subscriptions'];
+const productStatuses: ProductStatus[] = ['active', 'active', 'active', 'draft', 'archived'];
+
+export const products: Product[] = productNames.map((name, i) => ({
+  id: `PRD-${2101 + i}`,
+  name,
+  category: categories[i % categories.length],
+  price: [4.99, 9.0, 12.5, 29.0, 2.99][i % 5],
+  stock: [0, 4, 12, 48, 120, 260][i % 6],
+  status: productStatuses[i % productStatuses.length],
+}));
+
+/* ---------- team ---------- */
+
+export type Role = 'Owner' | 'Admin' | 'Editor' | 'Viewer';
+export type UserStatus = 'active' | 'invited' | 'suspended';
+export type TeamUser = {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  status: UserStatus;
+  lastActive: string;
+};
+
+const teamFirst = ['Noor', 'Amara', 'Kofi', 'Lena', 'Milo', 'Yara', 'Theo', 'Ines', 'Ravi', 'Sofia', 'Omar', 'Nia'];
+const teamLast = ['Haddad', 'Mensah', 'Okafor', 'Bauer', 'Rossi', 'Nakamura', 'Silva', 'Novak', 'Fischer', 'Duarte', 'Khan', 'Ali'];
+const roles: Role[] = ['Owner', 'Admin', 'Admin', 'Editor', 'Editor', 'Editor', 'Viewer', 'Viewer'];
+const userStatuses: UserStatus[] = ['active', 'active', 'active', 'active', 'invited', 'suspended'];
+
+export const team: TeamUser[] = teamFirst.map((fn, i) => ({
+  id: `USR-${(401 + i).toString()}`,
+  name: `${fn} ${teamLast[i]}`,
+  email: `${fn.toLowerCase()}.${teamLast[i].toLowerCase()}@gaberx.app`,
+  role: roles[i % roles.length],
+  status: userStatuses[i % userStatuses.length],
+  lastActive: `2026-12-${String(1 + (i % 15)).padStart(2, '0')}`,
+}));
