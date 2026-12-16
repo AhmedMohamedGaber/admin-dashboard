@@ -28,7 +28,7 @@ Every route, captured from the deployed app at 1100px wide.
 | [![Invoices](docs/img/gallery/invoices.jpg)](docs/img/gallery/invoices.jpg) | [![Products](docs/img/gallery/products.jpg)](docs/img/gallery/products.jpg) |
 | **Invoices**: 140 invoices derived from the order data, to the cent | **Products**: Catalogue with live, low-stock and out-of-stock totals |
 | [![Users and roles](docs/img/gallery/team.jpg)](docs/img/gallery/team.jpg) | [![Settings](docs/img/gallery/settings.jpg)](docs/img/gallery/settings.jpg) |
-| **Users and roles**: The team, a role filter and a card per role | **Settings**: Profile form with per-field validation and inline errors |
+| **Users and roles**: The team, a role filter and a card per role | **Settings**: Five sub-pages, from a validated profile to a password the sign-in honours |
 | [![Notifications](docs/img/gallery/notifications.jpg)](docs/img/gallery/notifications.jpg) | [![Activity](docs/img/gallery/activity.jpg)](docs/img/gallery/activity.jpg) |
 | **Notifications**: A grouped notification centre with read state | **Activity**: The activity feed |
 | [![Profile](docs/img/gallery/profile.jpg)](docs/img/gallery/profile.jpg) | [![UI kit](docs/img/gallery/uikit.jpg)](docs/img/gallery/uikit.jpg) |
@@ -103,7 +103,12 @@ Twenty-seven routes, all client-side. There is no server and no router package: 
 | `#products` | Products | Catalogue with live, low and out-of-stock states |
 | `#team` | Users and roles | The team, a role filter and a card per role |
 | `#uikit` | UI kit | Every control in one place, built from the same primitives the app uses |
-| `#settings` | Settings | Profile form with per-field validation and the stored preferences |
+| `#settings` | Settings | Five sub-pages on their own hashes: account, security, billing, notifications, connections |
+| `#settings/account` | Settings · Account | Profile and regional settings, validated per field and saved in the store |
+| `#settings/security` | Settings · Security | A password the sign-in screen honours and a device list that can be revoked |
+| `#settings/billing` | Settings · Billing | Plan, seats and next invoice read from the shared catalogue and the billing slice |
+| `#settings/notifications` | Settings · Notifications | The same three channel switches the notification centre reads |
+| `#settings/connections` | Settings · Connections | Connect and disconnect an app, with what stops when you do |
 | `#notifications` | Notifications | Grouped by day, filterable by kind and read state, with per-row read, unread and dismiss and channel preferences |
 | `#activity` | Activity | The activity feed |
 | `#profile` | Profile | Your profile |
@@ -175,7 +180,7 @@ docs/ architecture, setup, pages, screenshots
 
 ## Data and persistence
 
-State that survives a reload lives in `localStorage`: `gaberx-orders-v1`, `gaberx-notifs-v1`, `gaberx-notif-prefs-v1`, `gaberx-session-v1`, `gaberx-theme` and `gaberx-sidebar`. A corrupt orders or notifications value puts the store into its error state, which the Orders page surfaces with a retry that resets the stored data.
+State that survives a reload lives in `localStorage`: `gaberx-orders-v1`, `gaberx-notifs-v1`, `gaberx-notif-prefs-v1`, `gaberx-settings-v1`, `gaberx-session-v1`, `gaberx-theme` and `gaberx-sidebar`. A corrupt orders or notifications value puts the store into its error state, which the Orders page surfaces with a retry that resets the stored data.
 
 ## Documentation
 
