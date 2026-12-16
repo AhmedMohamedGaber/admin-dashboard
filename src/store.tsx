@@ -171,6 +171,11 @@ export type Store = {
   markMailRead: (id: string) => void;
   toggleStar: (id: string) => void;
 
+  chat: ChatThread[];
+  chatUnread: number;
+  sendChat: (threadId: string, text: string) => void;
+  markChatRead: (threadId: string) => void;
+
   board: BoardColumn[];
   moveCard: (cardId: string, toColumn: string, index: number) => void;
   addCard: (column: string, title: string) => void;
@@ -207,7 +212,52 @@ const seedNotifs: Notif[] = [
   { id: 'n5', title: 'Two failed payments', body: 'Retry queue has 2 accounts waiting.', at: ago(2900), read: true },
 ];
 
-const KEY = { orders: 'gaberx-orders-v1', notifs: 'gaberx-notifs-v1', session: 'gaberx-session-v1', board: 'gaberx-board-v1', mail: 'gaberx-mail-v1' };
+export type ChatMessage = { id: string; from: 'them' | 'me'; text: string; time: string };
+
+export type ChatThread = {
+  id: string;
+  name: string;
+  role: string;
+  online: boolean;
+  unread: number;
+  messages: ChatMessage[];
+};
+
+const seedChat: ChatThread[] = [
+  {
+    id: 'T-01', name: 'Clara Moreau', role: 'Finance, Northwind', online: true, unread: 2,
+    messages: [
+      { id: 'C-01', from: 'them', text: 'Hi team, the December invoice landed and it matches the dashboard to the cent.', time: '09:12' },
+      { id: 'C-02', from: 'me', text: 'Good to hear. Anything you need from our side?', time: '09:18' },
+      { id: 'C-03', from: 'them', text: 'One thing: can the receipt show our VAT number? Finance asks every quarter.', time: '09:19' },
+      { id: 'C-04', from: 'them', text: 'No rush, next invoice is fine.', time: '09:20' },
+    ],
+  },
+  {
+    id: 'T-02', name: 'Yusuf Karim', role: 'Starter plan', online: false, unread: 1,
+    messages: [
+      { id: 'C-11', from: 'them', text: 'We are four seats over the Starter limit. What does the upgrade cost for the year?', time: '08:40' },
+      { id: 'C-12', from: 'me', text: 'Growth is 24 a seat monthly, or 240 a seat for the year. I can send the comparison.', time: '08:47' },
+      { id: 'C-13', from: 'them', text: 'Send it over when you can.', time: '08:49' },
+    ],
+  },
+  {
+    id: 'T-03', name: 'Marta Silva', role: 'Business plan', online: true, unread: 0,
+    messages: [
+      { id: 'C-21', from: 'them', text: 'The refund showed up on our statement today, thank you.', time: '17:22' },
+      { id: 'C-22', from: 'me', text: 'Glad it cleared. I left the order open for a week in case anything else comes up.', time: '17:30' },
+    ],
+  },
+  {
+    id: 'T-04', name: 'Noor Haddad', role: 'Support lead', online: true, unread: 0,
+    messages: [
+      { id: 'C-31', from: 'me', text: 'Can you take the export ticket? It needs two more columns.', time: '11:02' },
+      { id: 'C-32', from: 'them', text: 'On it. Country and plan, then I will re-run the CSV.', time: '11:05' },
+    ],
+  },
+];
+
+const KEY = { orders: 'gaberx-orders-v1', notifs: 'gaberx-notifs-v1', session: 'gaberx-session-v1', board: 'gaberx-board-v1', mail: 'gaberx-mail-v1', chat: 'gaberx-chat-v1' };
 
 function read<T>(key: string, fallback: T): T {
   const raw = localStorage.getItem(key);
@@ -244,6 +294,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [board, setBoard] = useState<BoardColumn[]>(seedBoard);
   const [mail, setMail] = useState<Mail[]>(seedMail);
+  const [chat, setChat] = useState<ChatThread[]>(seedChat);
   const [attempt, setAttempt] = useState(0);
 
   // Simulated first load so skeletons and the error path are real, not decorative.
@@ -254,6 +305,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setOrders(read(KEY.orders, seedOrders));
         setBoard(read(KEY.board, seedBoard));
         setMail(read(KEY.mail, seedMail));
+        setChat(read(KEY.chat, seedChat));
         setNotifs(read(KEY.notifs, seedNotifs));
         setSession(read<Session | null>(KEY.session, null));
         setStatus('ready');
@@ -279,6 +331,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (status === 'ready') localStorage.setItem(KEY.mail, JSON.stringify(mail));
   }, [mail, status]);
+
+  useEffect(() => {
+    if (status === 'ready') localStorage.setItem(KEY.chat, JSON.stringify(chat));
+  }, [chat, status]);
 
   useEffect(() => {
     if (status !== 'ready') return;
@@ -331,6 +387,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setMail((prev) => prev.map((m) => (m.id === id ? { ...m, unread: false } : m)));
   }, []);
 
+  const sendChat = useCallback((threadId: string, text: string) => {
+    const clean = text.trim();
+    if (!clean) return;
+    const now = new Date();
+    const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    setChat((prev) =>
+      prev.map((th) =>
+        th.id === threadId
+          ? { ...th, messages: [...th.messages, { id: `CM-${now.getTime()}`, from: 'me' as const, text: clean, time }] }
+          : th,
+      ),
+    );
+  }, []);
+
+  const markChatRead = useCallback((threadId: string) => {
+    setChat((prev) => prev.map((th) => (th.id === threadId && th.unread ? { ...th, unread: 0 } : th)));
+  }, []);
+
   const toggleStar = useCallback((id: string) => {
     setMail((prev) => prev.map((m) => (m.id === id ? { ...m, starred: !m.starred } : m)));
   }, []);
@@ -381,6 +455,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       mailUnread: mail.filter((m) => m.unread).length,
       markMailRead,
       toggleStar,
+      chat,
+      chatUnread: chat.reduce((n, th) => n + th.unread, 0),
+      sendChat,
+      markChatRead,
       board,
       moveCard,
       addCard,
@@ -388,7 +466,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       signIn,
       signOut,
     }),
-    [status, retry, orders, addOrder, updateOrder, deleteOrder, notifs, unread, markRead, markAllRead, mail, markMailRead, toggleStar, board, moveCard, addCard, session, signIn, signOut],
+    [status, retry, orders, addOrder, updateOrder, deleteOrder, notifs, unread, markRead, markAllRead, mail, markMailRead, toggleStar, chat, sendChat, markChatRead, board, moveCard, addCard, session, signIn, signOut],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
