@@ -2684,8 +2684,18 @@ th.sortable button:hover { color: var(--ink); }
   .dt td.dt-sel + td::before { display: none; }
   .dt td.dt-sel + td .cell-stack { text-align: start; }
   .dt td.dt-sel + td .trunc { max-width: 100%; }
-  .dt-toolbar .segmented { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-  .dt-toolbar .segmented button { white-space: nowrap; }
+  .dt-toolbar .segmented,
+  .table-toolbar .segmented,
+  .page .segmented.tabs { flex-wrap: wrap; width: 100%; border-radius: 16px; }
+  .dt-toolbar .segmented button,
+  .table-toolbar .segmented button,
+  .page .segmented.tabs button { flex: 1 1 auto; white-space: nowrap; text-align: center; }
   .dt-actions { margin-inline-start: 0; }
   .dt-btn { flex: 1 1 auto; }
+}
+
+/* bottom nav: any number of items shares one row */
+@media (max-width: 860px) {
+  .bottom-nav { display: flex; align-items: stretch; }
+  .bottom-item { flex: 1 1 0; min-width: 0; font-size: 9px; padding-inline: 0; }
 }
