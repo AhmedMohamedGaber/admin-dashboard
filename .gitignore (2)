@@ -1,0 +1,21 @@
+# dependencies
+node_modules/
+
+# build output (docs/ is committed on purpose: GitHub Pages serves it)
+dist/
+*.tsbuildinfo
+
+# local environment
+.env
+.env.*
+!.env.example
+
+# editor and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# local scratch scripts used while checking the UI
+*.shots.mjs
+*.local.mjs
