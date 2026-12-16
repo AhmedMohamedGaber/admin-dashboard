@@ -9,7 +9,7 @@
 
 **[Open the live demo →](https://ahmedmohamedgaber.github.io/admin-dashboard/)**  ·  sign in with any email and a password of four characters or more.
 
-A front-end admin dashboard for GaberX, a demo online store: Twenty-two routes, a seeded dataset, hand-written SVG charts, light and dark themes, and no backend: React 18, TypeScript 5 and Vite 5.
+A front-end admin dashboard for GaberX, a demo online store: Twenty-three routes, a seeded dataset, hand-written SVG charts, light and dark themes, and no backend: React 18, TypeScript 5 and Vite 5.
 
 ---
 
@@ -80,7 +80,7 @@ flowchart TD
 
 ## Routes
 
-Twenty-two routes, all client-side. There is no server and no router package: the hash is the router.
+Twenty-three routes, all client-side. There is no server and no router package: the hash is the router.
 
 | Route | Page | What it shows |
 | --- | --- | --- |
@@ -90,6 +90,7 @@ Twenty-two routes, all client-side. There is no server and no router package: th
 | `#kanban` | Board | Five columns, drag a card between them, saved to this browser through the store |
 | `#inbox` | Inbox | Folders, search, unread and star state that persist, and a reading pane |
 | `#chat` | Chat | Thread list, message bubbles and a composer that saves what you send |
+| `#files` | Files | Folders, breadcrumb, grid and list views, a details panel and a folder you can create |
 | `#customers` | Customers | 96 seeded accounts: search, filter, sort, column visibility, CSV export and pagination |
 | `#customers/:id` | Customer profile | One account with four stat cards, its orders and its activity |
 | `#orders` | Orders | Create, edit and delete through a validated modal, with changes that survive a reload |
