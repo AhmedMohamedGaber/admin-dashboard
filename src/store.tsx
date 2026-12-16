@@ -183,6 +183,10 @@ export type Store = {
   billing: Billing;
   setBilling: (patch: Partial<Billing>) => void;
 
+  roles: Role[];
+  togglePerm: (roleId: string, perm: string) => void;
+  addRole: (name: string) => void;
+
   board: BoardColumn[];
   moveCard: (cardId: string, toColumn: string, index: number) => void;
   addCard: (column: string, title: string) => void;
@@ -303,7 +307,39 @@ export type Billing = {
 
 const seedBilling: Billing = { plan: 'growth', cycle: 'monthly', seats: 18, autopay: true };
 
-const KEY = { orders: 'gaberx-orders-v1', notifs: 'gaberx-notifs-v1', session: 'gaberx-session-v1', board: 'gaberx-board-v1', mail: 'gaberx-mail-v1', chat: 'gaberx-chat-v1', files: 'gaberx-files-v1', billing: 'gaberx-billing-v1' };
+export type Role = {
+  id: string;
+  name: string;
+  description: string;
+  members: number;
+  locked: boolean;
+  perms: string[];
+};
+
+const seedRoles: Role[] = [
+  {
+    id: 'R-01', name: 'Owner', description: 'The account holder, every permission, cannot be edited', members: 1, locked: true,
+    perms: ['orders.view', 'orders.edit', 'orders.delete', 'customers.view', 'customers.edit', 'products.view', 'products.edit', 'invoices.view', 'invoices.refund', 'team.view', 'team.edit', 'settings.view', 'settings.edit'],
+  },
+  {
+    id: 'R-02', name: 'Admin', description: 'Runs the store day to day, everything except billing and roles', members: 2, locked: false,
+    perms: ['orders.view', 'orders.edit', 'orders.delete', 'customers.view', 'customers.edit', 'products.view', 'products.edit', 'invoices.view', 'invoices.refund', 'team.view'],
+  },
+  {
+    id: 'R-03', name: 'Editor', description: 'Catalogue and content, no money and no people', members: 4, locked: false,
+    perms: ['products.view', 'products.edit', 'orders.view'],
+  },
+  {
+    id: 'R-04', name: 'Support', description: 'Answers customers, reads orders, never deletes', members: 3, locked: false,
+    perms: ['orders.view', 'customers.view', 'customers.edit', 'invoices.view'],
+  },
+  {
+    id: 'R-05', name: 'Viewer', description: 'Read only, for finance and auditors', members: 2, locked: false,
+    perms: ['orders.view', 'customers.view', 'products.view', 'invoices.view'],
+  },
+];
+
+const KEY = { orders: 'gaberx-orders-v1', notifs: 'gaberx-notifs-v1', session: 'gaberx-session-v1', board: 'gaberx-board-v1', mail: 'gaberx-mail-v1', chat: 'gaberx-chat-v1', files: 'gaberx-files-v1', billing: 'gaberx-billing-v1', roles: 'gaberx-roles-v1' };
 
 function read<T>(key: string, fallback: T): T {
   const raw = localStorage.getItem(key);
@@ -343,6 +379,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [chat, setChat] = useState<ChatThread[]>(seedChat);
   const [files, setFiles] = useState<FileItem[]>(seedFiles);
   const [billing, setBillingState] = useState<Billing>(seedBilling);
+  const [roles, setRoles] = useState<Role[]>(seedRoles);
   const [attempt, setAttempt] = useState(0);
 
   // Simulated first load so skeletons and the error path are real, not decorative.
@@ -356,6 +393,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setChat(read(KEY.chat, seedChat));
         setFiles(read(KEY.files, seedFiles));
         setBillingState(read(KEY.billing, seedBilling));
+        setRoles(read(KEY.roles, seedRoles));
         setNotifs(read(KEY.notifs, seedNotifs));
         setSession(read<Session | null>(KEY.session, null));
         setStatus('ready');
@@ -393,6 +431,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (status === 'ready') localStorage.setItem(KEY.billing, JSON.stringify(billing));
   }, [billing, status]);
+
+  useEffect(() => {
+    if (status === 'ready') localStorage.setItem(KEY.roles, JSON.stringify(roles));
+  }, [roles, status]);
 
   useEffect(() => {
     if (status !== 'ready') return;
@@ -457,6 +499,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
           : th,
       ),
     );
+  }, []);
+
+  const togglePerm = useCallback((roleId: string, perm: string) => {
+    setRoles((prev) =>
+      prev.map((r) => {
+        if (r.id !== roleId || r.locked) return r;
+        const has = r.perms.includes(perm);
+        return { ...r, perms: has ? r.perms.filter((p) => p !== perm) : [...r.perms, perm] };
+      }),
+    );
+  }, []);
+
+  const addRole = useCallback((name: string) => {
+    const clean = name.trim();
+    if (!clean) return;
+    setRoles((prev) => [
+      ...prev,
+      { id: `R-${Date.now()}`, name: clean, description: 'New role, no permissions yet', members: 0, locked: false, perms: [] },
+    ]);
   }, []);
 
   const setBilling = useCallback((patch: Partial<Billing>) => {
@@ -546,6 +607,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       deleteFile,
       billing,
       setBilling,
+      roles,
+      togglePerm,
+      addRole,
       board,
       moveCard,
       addCard,
@@ -553,7 +617,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       signIn,
       signOut,
     }),
-    [status, retry, orders, addOrder, updateOrder, deleteOrder, notifs, unread, markRead, markAllRead, mail, markMailRead, toggleStar, chat, sendChat, markChatRead, files, addFolder, deleteFile, billing, setBilling, board, moveCard, addCard, session, signIn, signOut],
+    [status, retry, orders, addOrder, updateOrder, deleteOrder, notifs, unread, markRead, markAllRead, mail, markMailRead, toggleStar, chat, sendChat, markChatRead, files, addFolder, deleteFile, billing, setBilling, roles, togglePerm, addRole, board, moveCard, addCard, session, signIn, signOut],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
