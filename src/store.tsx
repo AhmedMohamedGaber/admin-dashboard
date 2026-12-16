@@ -296,7 +296,8 @@ const seedFiles: FileItem[] = [
   { id: 'F-14', name: 'archive-november.zip', kind: 'zip', size: 5240000, modified: '2026-12-01', parent: 'F-03' },
 ];
 
-export type PlanId = 'starter' | 'growth' | 'business';
+export type { PlanId } from './data/plans';
+import type { PlanId } from './data/plans';
 
 export type Billing = {
   plan: PlanId;
