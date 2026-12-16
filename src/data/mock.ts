@@ -3,7 +3,7 @@
 import { productPhotos } from '../assets/productPhotos';
 import { portraitList } from '../assets/portraits';
 
-export type Plan = 'Free' | 'Plus' | 'Studio';
+export type Plan = 'Free' | 'Plus' | 'Pro';
 export type Status = 'active' | 'trialing' | 'past_due' | 'churned';
 export type OrderStatus = 'paid' | 'pending' | 'refunded' | 'failed';
 export type Channel = 'organic' | 'referral' | 'social' | 'email' | 'paid';
@@ -19,7 +19,7 @@ export type Customer = {
   country: string;
   joined: string; // ISO date
   mrr: number;
-  listens: number;
+  orders: number;
 };
 
 export type Order = {
@@ -41,7 +41,7 @@ export type ActivityItem = {
   who: string;
   what: string;
   when: string;
-  kind: 'signup' | 'upgrade' | 'refund' | 'playlist' | 'payout';
+  kind: 'signup' | 'upgrade' | 'refund' | 'order' | 'payout';
 };
 
 const first = [
@@ -54,7 +54,7 @@ const last = [
   'Duarte', 'Khan', 'Ali', 'Costa', 'Weber', 'Lindqvist', 'Moreau', 'Petrov', 'Yilmaz',
 ];
 const countries = ['Saudi Arabia', 'Egypt', 'Germany', 'Portugal', 'Japan', 'Brazil', 'Sweden', 'UAE', 'Kenya', 'Spain'];
-const plans: Plan[] = ['Free', 'Plus', 'Studio'];
+const plans: Plan[] = ['Free', 'Plus', 'Pro'];
 const statuses: Status[] = ['active', 'active', 'active', 'trialing', 'past_due', 'churned'];
 
 /** Deterministic pseudo-random so the dataset is stable across builds. */
@@ -85,7 +85,7 @@ export const customers: Customer[] = Array.from({ length: 96 }, (_, i) => {
     country: countries[i % countries.length],
     joined: `2026-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
     mrr: plan === 'Free' ? 0 : plan === 'Plus' ? 9 : 29,
-    listens: 120 + Math.floor(rnd() * 4200),
+    orders: 1 + Math.floor(rnd() * 38),
   };
 });
 
@@ -185,12 +185,12 @@ export const funnel = [
   { label: 'Started trial', value: 6120 },
   { label: 'Added a payment method', value: 2840 },
   { label: 'Converted to Plus', value: 1490 },
-  { label: 'Upgraded to Studio', value: 412 },
+  { label: 'Upgraded to Pro', value: 412 },
 ];
 
 export const activity: ActivityItem[] = [
-  { id: 'a1', who: 'Noor Haddad', what: 'upgraded to Studio', when: '2m ago', kind: 'upgrade' },
-  { id: 'a2', who: 'Kofi Mensah', what: 'created the playlist "Late Shift"', when: '18m ago', kind: 'playlist' },
+  { id: 'a1', who: 'Noor Haddad', what: 'upgraded to Pro', when: '2m ago', kind: 'upgrade' },
+  { id: 'a2', who: 'Kofi Mensah', what: 'placed order ORD-7302', when: '18m ago', kind: 'order' },
   { id: 'a3', who: 'Lena Bauer', what: 'started a Plus trial', when: '41m ago', kind: 'signup' },
   { id: 'a4', who: 'Milo Rossi', what: 'requested a refund on ORD-7355', when: '1h ago', kind: 'refund' },
   { id: 'a5', who: 'Yara Ali', what: 'signed up from a referral', when: '2h ago', kind: 'signup' },
@@ -209,7 +209,7 @@ export const cohorts = [
 
 export const plansBreakdown = [
   { label: 'Plus', value: 612, color: 'var(--chart-1)' },
-  { label: 'Studio', value: 248, color: 'var(--chart-2)' },
+  { label: 'Pro', value: 248, color: 'var(--chart-2)' },
   { label: 'Free', value: 1380, color: 'var(--chart-6)' },
 ];
 
