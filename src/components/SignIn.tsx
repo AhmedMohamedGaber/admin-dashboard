@@ -5,7 +5,7 @@ import { EASE } from './motion';
 
 export default function SignIn() {
   const { signIn } = useStore();
-  const [email, setEmail] = useState('noor@lufo.app');
+  const [email, setEmail] = useState('noor@gaberx.app');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -45,13 +45,13 @@ export default function SignIn() {
             </svg>
           </div>
           <div>
-            <div className="brand-name">Lufo</div>
+            <div className="brand-name">GaberX</div>
             <div className="brand-sub">Admin console</div>
           </div>
         </div>
 
         <h1 className="signin-title">Welcome back</h1>
-        <p className="signin-sub">Sign in to the Lufo workspace.</p>
+        <p className="signin-sub">Sign in to the GaberX workspace.</p>
 
         <form onSubmit={submit} noValidate>
           <label className="field">
