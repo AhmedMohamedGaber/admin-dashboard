@@ -1,5 +1,22 @@
 import { Card, Chip, useToast } from '../components/ui';
-import { customers, orders } from '../data/mock';
+import { customers, orders as mockOrders } from '../data/mock';
+import { useStore } from '../store';
+
+/* Two sources feed this page: the store, which is what the Orders list and the
+ * seeded dashboard use, and the older mock dataset that Invoices still bills from.
+ * Resolving both here means neither list can link to an order that reads as missing. */
+type Detail = {
+  id: string;
+  customer: string;
+  customerId: string | null;
+  email: string;
+  plan: string;
+  item: string;
+  channel: string;
+  amount: number;
+  status: string;
+  date: string;
+};
 
 const fmtMoney = (n: number) => `$${n.toFixed(2)}`;
 const fmtDate = (iso: string) =>
@@ -14,8 +31,39 @@ export default function OrderDetail({
   id: string;
   onOpenCustomer: (id: string) => void;
 }) {
-  const order = orders.find((o) => o.id === id);
+  const { orders: storeOrders } = useStore();
   const toast = useToast();
+
+  const storeOrder = storeOrders.find((o) => o.id === id);
+  const mockOrder = storeOrder ? undefined : mockOrders.find((o) => o.id === id);
+
+  const order: Detail | null = storeOrder
+    ? {
+        id: storeOrder.id,
+        customer: storeOrder.customer,
+        customerId: null,
+        email: storeOrder.email,
+        plan: storeOrder.plan,
+        item: `${storeOrder.plan} plan, one seat`,
+        channel: 'Web checkout',
+        amount: storeOrder.amount,
+        status: storeOrder.status,
+        date: storeOrder.date,
+      }
+    : mockOrder
+      ? {
+          id: mockOrder.id,
+          customer: mockOrder.customer,
+          customerId: mockOrder.customerId,
+          email: customers.find((c) => c.id === mockOrder.customerId)?.email ?? '',
+          plan: customers.find((c) => c.id === mockOrder.customerId)?.plan ?? '—',
+          item: mockOrder.item,
+          channel: mockOrder.channel,
+          amount: mockOrder.amount,
+          status: mockOrder.status,
+          date: mockOrder.date,
+        }
+      : null;
 
   if (!order) {
     return (
@@ -31,7 +79,7 @@ export default function OrderDetail({
     );
   }
 
-  const customer = customers.find((c) => c.id === order.customerId);
+  const customer = order.customerId ? customers.find((c) => c.id === order.customerId) : undefined;
   const subtotal = order.amount;
   const tax = Math.round(subtotal * 0.05 * 100) / 100;
   const total = Math.round((subtotal + tax) * 100) / 100;
@@ -90,8 +138,8 @@ export default function OrderDetail({
               <div>
                 <span>Billed to</span>
                 <strong>{order.customer}</strong>
-                <p>{customer?.email ?? '—'}</p>
-                <p>{customer?.country ?? '—'}</p>
+                <p>{order.email || customer?.email || '—'}</p>
+                {customer?.country && <p>{customer.country}</p>}
               </div>
               <div>
                 <span>Payment</span>
@@ -135,10 +183,14 @@ export default function OrderDetail({
           <Card title="Customer">
             <dl className="deflist">
               <div><dt>Name</dt><dd>{order.customer}</dd></div>
-              <div><dt>Account</dt><dd>{order.customerId}</dd></div>
-              <div><dt>Plan</dt><dd>{customer?.plan ?? '—'}</dd></div>
+              <div><dt>Account</dt><dd>{order.customerId ?? order.email}</dd></div>
+              <div><dt>Plan</dt><dd>{order.plan}</dd></div>
             </dl>
-            <button className="btn block" onClick={() => onOpenCustomer(order.customerId)}>Open customer profile</button>
+            {order.customerId ? (
+              <button className="btn block" onClick={() => onOpenCustomer(order.customerId as string)}>Open customer profile</button>
+            ) : (
+              <a className="btn block" href="#/customers">Open customers</a>
+            )}
           </Card>
           <Card title="Payment">
             <dl className="deflist">
