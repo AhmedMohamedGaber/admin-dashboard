@@ -16,6 +16,7 @@ import Overview from './pages/Overview';
 import Analytics from './pages/Analytics';
 import Calendar from './pages/Calendar';
 import Kanban from './pages/Kanban';
+import Inbox from './pages/Inbox';
 import Customers from './pages/Customers';
 import CustomerDetail from './pages/CustomerDetail';
 import OrderDetail from './pages/OrderDetail';
@@ -33,6 +34,7 @@ export type Route =
   | 'analytics'
   | 'calendar'
   | 'kanban'
+  | 'inbox'
   | 'customers'
   | 'customer'
   | 'orders'
@@ -80,6 +82,12 @@ const ICONS: Record<string, JSX.Element> = {
       <rect x="3" y="4" width="5" height="16" rx="1.6" />
       <rect x="10" y="4" width="5" height="11" rx="1.6" />
       <rect x="17" y="4" width="4" height="7" rx="1.6" />
+    </svg>
+  ),
+  inbox: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M22 12h-6l-2 3h-4l-2-3H2" />
+      <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
     </svg>
   ),
   activity: (
@@ -165,6 +173,7 @@ const NAV: { id: Route; label: string; short?: string }[] = [
   { id: 'analytics', label: 'Analytics' },
   { id: 'calendar', label: 'Calendar' },
   { id: 'kanban', label: 'Board' },
+  { id: 'inbox', label: 'Inbox' },
   { id: 'customers', label: 'Customers' },
   { id: 'orders', label: 'Orders' },
   { id: 'invoices', label: 'Invoices' },
@@ -541,6 +550,7 @@ function Shell() {
               {route === 'order' && <OrderDetail id={param ?? ''} onOpenCustomer={open} />}
               {route === 'calendar' && <Calendar onNavigate={go} />}
               {route === 'kanban' && <Kanban />}
+              {route === 'inbox' && <Inbox />}
               {route === 'settings' && <Settings />}
               {route === 'notifications' && <Notifications />}
               {route === 'activity' && <Activity />}
