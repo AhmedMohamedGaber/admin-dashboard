@@ -1,8 +1,8 @@
 import { Fragment, useState } from 'react';
 import { useStore } from '../store';
 import { PLANS, COMPARISON, type PlanId } from '../data/plans';
+import { money } from '../lib/money';
 
-const money = (n: number) => `$${n.toLocaleString('en-US')}`;
 
 const FAQ = [
   {
