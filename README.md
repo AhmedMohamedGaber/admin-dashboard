@@ -6,7 +6,7 @@
 [![TypeScript 5](https://img.shields.io/badge/TypeScript-5-2f6f9f.svg)](package.json)
 [![Vite 5](https://img.shields.io/badge/Vite-5-5b4bb7.svg)](package.json)
 
-A front-end admin dashboard for GaberX, a demo music subscription product: five pages, a seeded dataset, hand-written SVG charts and no backend. React, TypeScript and Vite.
+A front-end admin dashboard for GaberX, a demo music subscription product: nineteen routes, a seeded dataset, hand-written SVG charts and no backend. React, TypeScript and Vite.
 
 ![GaberX Admin in use: counting KPI figures, the command palette, table filtering and the theme switch](docs/demo.gif)
 
@@ -37,7 +37,19 @@ A UI project, not a product. There is no server, no API client and no authentica
 
 **Analytics** recomputes every chart from the same daily series for the selected range: revenue or sessions, bars per quarter of the range, a conversion funnel, a channel mix breakdown and a monthly retention cohort table.
 
-**Customers** lists the 96 seeded accounts with search across name, email and ID, a status filter, sorting on name, plan, MRR, listens and joined, and pagination at 8 rows. Clicking a row opens a drawer with the customer's details, their recent orders and a copy-on-click customer ID.
+**Customers** lists the 96 seeded accounts on the shared data table: search across name, email, plan and ID, a status filter, sorting on every column, a column-visibility menu, comfortable or compact rows, CSV export of whatever is filtered, row selection with a bulk action, and pagination at 8 rows. A row opens the customer profile: four stat cards and tabs for overview, orders, billing and notes, where notes save to local storage per customer.
+
+**Products** is the catalogue on the same table, with live, low-stock and out-of-stock totals and a bulk move to draft.
+
+**Invoices** derives 140 invoices from the order data so the figures agree with the order detail to the cent, totals collected, awaiting payment and refunded, and opens the order and its printable invoice.
+
+**Users and roles** lists the team with a role filter, seat and invite counts, and a card per role saying what that role can do.
+
+**The customer and order detail pages** are real routes (`#/customer/<id>`, `#/order/<id>`): a customer profile with four tabs, and an order with a three-step progress bar and an invoice that prints on its own, without the app chrome.
+
+**The auth set** covers sign in, sign up, forgot password, reset password and verify email, each with its own validation, and the sign-in screen gates the workspace.
+
+**The UI kit** page puts every control in one place, built from the same primitives the app uses, and links the 500, maintenance and coming-soon pages that are kept out of the sidebar.
 
 **Orders** is the one page backed by mutable state. Orders are created, edited and deleted through a validated modal, deletion asks for confirmation, and every change survives a reload.
 
@@ -64,7 +76,7 @@ flowchart LR
   mock["src/data/mock.ts<br/>seeded dataset<br/>96 customers · 140 orders"] --> pages
   store["src/store.tsx<br/>orders · notifications · session"] --> pages
   store --> ls[("localStorage<br/>gaberx-*")]
-  pages["src/pages/*<br/>Overview · Analytics · Customers<br/>Orders · Settings"] --> ui["src/components/*<br/>charts · ui primitives · command palette"]
+  pages["src/pages/*<br/>Overview · Analytics · Customers · Orders<br/>Invoices · Products · Team · Settings"] --> ui["src/components/*<br/>charts · ui primitives · command palette"]
   ui --> css["src/styles.css<br/>tokens · light and dark themes"]
   app["src/App.tsx<br/>shell · hash routing"] --> pages
   app --> ui
@@ -84,9 +96,12 @@ src/
     CommandPalette.tsx  Cmd/Ctrl+K palette
     motion.tsx        easing and duration tokens, FadeUp, CountUp
     ui.tsx            Card, Chip, Stat, Segmented, Drawer, Modal, ToastHost, skeletons, empty and error states
+    DataTable.tsx     sorting, column visibility, density, CSV export, row selection, pagination
+    Breadcrumbs.tsx   trail under the top bar
     panels.tsx        notifications panel and profile menu
-    SignIn.tsx        demo sign-in screen
-  pages/              Overview, Analytics, Customers, Orders, Settings
+  pages/              Overview, Analytics, Customers, CustomerDetail, Orders, OrderDetail,
+                      Invoices, Products, Team, Settings, Notifications, Activity, Profile,
+                      UiKit, Blank, NotFound, SystemPages, auth/AuthScreen
 docs/                 written documentation, screenshots and the demo recording
 .github/workflows/    the GitHub Pages deploy workflow
 ```
