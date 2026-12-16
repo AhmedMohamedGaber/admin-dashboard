@@ -3,7 +3,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { AppProvider, useStore } from './store';
 import { PageSkeleton, ToastHost } from './components/ui';
 import CommandPalette from './components/CommandPalette';
-import SignIn from './components/SignIn';
+import Breadcrumbs from './components/Breadcrumbs';
+import AuthScreen, { type AuthMode } from './pages/auth/AuthScreen';
+import Profile from './pages/Profile';
+import Notifications from './pages/Notifications';
+import Activity from './pages/Activity';
+import Blank from './pages/Blank';
+import NotFound from './pages/NotFound';
+import { I18nProvider, useI18n } from './i18n';
 import { NotificationsPanel, ProfileMenu } from './components/panels';
 import { EASE } from './components/motion';
 import Overview from './pages/Overview';
@@ -13,9 +20,56 @@ import Orders from './pages/Orders';
 import Settings from './pages/Settings';
 import { customers } from './data/mock';
 
-export type Route = 'overview' | 'analytics' | 'customers' | 'orders' | 'settings';
+export type Route =
+  | 'overview'
+  | 'analytics'
+  | 'customers'
+  | 'orders'
+  | 'settings'
+  | 'notifications'
+  | 'activity'
+  | 'profile'
+  | 'blank'
+  | 'notfound';
+
+const SECONDARY: { id: Route; label: string }[] = [
+  { id: 'notifications', label: 'Notifications' },
+  { id: 'activity', label: 'Activity' },
+  { id: 'profile', label: 'Profile' },
+  { id: 'blank', label: 'Blank page' },
+];
+
+const AUTH_MODES: AuthMode[] = ['signin', 'signup', 'forgot', 'reset', 'verify'];
 
 const ICONS: Record<Route, JSX.Element> = {
+  notifications: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+      <path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7" />
+      <path d="M10.5 19a1.8 1.8 0 0 0 3 0" />
+    </svg>
+  ),
+  activity: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+      <path d="M3 12h4l2.5 6 4-13 2.5 7h5" />
+    </svg>
+  ),
+  profile: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+      <circle cx="12" cy="8" r="3.4" />
+      <path d="M5 20a7 7 0 0 1 14 0" />
+    </svg>
+  ),
+  blank: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+      <rect x="4" y="4" width="16" height="16" rx="3" />
+    </svg>
+  ),
+  notfound: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9.5h.01M14.5 9.5h.01M9 15s1.2-1.5 3-1.5 3 1.5 3 1.5" />
+    </svg>
+  ),
   overview: (
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
       <rect x="3" y="3" width="7.5" height="7.5" rx="2" />
@@ -60,11 +114,17 @@ const NAV: { id: Route; label: string }[] = [
 
 function readRoute(): Route {
   const h = window.location.hash.replace('#/', '') as Route;
-  return NAV.some((n) => n.id === h) ? h : 'overview';
+  return [...NAV, ...SECONDARY].some((n) => n.id === h) ? h : h ? 'notfound' : 'overview';
+}
+
+function readAuthMode(): AuthMode {
+  const h = window.location.hash.replace('#/', '');
+  return (AUTH_MODES as string[]).includes(h) ? (h as AuthMode) : 'signin';
 }
 
 function Shell() {
   const { status, session, unread } = useStore();
+  const { t, lang, setLang } = useI18n();
   const [route, setRoute] = useState<Route>(readRoute);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => (localStorage.getItem('gaberx-theme') as 'light' | 'dark') ?? 'light');
   const [collapsed, setCollapsed] = useState<boolean>(() => localStorage.getItem('gaberx-sidebar') === 'collapsed');
@@ -131,7 +191,11 @@ function Shell() {
   }, [query]);
 
   if (status === 'loading') return <PageSkeleton />;
-  if (!session) return <SignIn />;
+  if (!session) {
+    return (
+      <AuthScreen initialMode={readAuthMode()} />
+    );
+  }
 
   const initials = session.name
     .split(' ')
@@ -173,7 +237,7 @@ function Shell() {
           </button>
         </div>
 
-        <div className="nav-label">WORKSPACE</div>
+        <div className="nav-label">{t('nav.workspace')}</div>
         <nav className="nav">
           {NAV.map((n) => (
             <button
@@ -189,6 +253,25 @@ function Shell() {
               <span className="nav-icon">{ICONS[n.id]}</span>
               <span className="nav-text">{n.label}</span>
               {n.id === 'customers' && <span className="nav-badge">96</span>}
+            </button>
+          ))}
+        </nav>
+
+        <div className="nav-label">{t('nav.account')}</div>
+        <nav className="nav">
+          {SECONDARY.map((n) => (
+            <button
+              key={n.id}
+              className={`nav-item ${route === n.id ? 'active' : ''}`}
+              onClick={() => go(n.id)}
+              title={collapsed ? n.label : undefined}
+              aria-current={route === n.id ? 'page' : undefined}
+            >
+              {route === n.id && (
+                <motion.span className="nav-pill" layoutId="nav-pill-2" transition={{ type: 'spring', stiffness: 420, damping: 38 }} />
+              )}
+              <span className="nav-icon">{ICONS[n.id]}</span>
+              <span className="nav-text">{n.label}</span>
             </button>
           ))}
         </nav>
@@ -251,6 +334,10 @@ function Shell() {
           </div>
 
           <div className="topbar-actions">
+            <div className="segmented lang-switch" role="group" aria-label={t('common.language')}>
+              <button type="button" className={lang === 'en' ? 'on' : ''} onClick={() => setLang('en')}>EN</button>
+              <button type="button" className={lang === 'ar' ? 'on' : ''} onClick={() => setLang('ar')}>AR</button>
+            </div>
             <motion.button
               className="icon-btn"
               onClick={toggleTheme}
@@ -331,6 +418,13 @@ function Shell() {
         </header>
 
         <main>
+          <Breadcrumbs
+            trail={[
+              { label: t('breadcrumb.home'), route: 'overview' },
+              { label: route === 'notfound' ? '404' : [...NAV, ...SECONDARY].find((n) => n.id === route)?.label ?? route },
+            ]}
+            onNavigate={go}
+          />
           <AnimatePresence mode="wait">
             <motion.div
               key={route}
@@ -344,6 +438,11 @@ function Shell() {
               {route === 'customers' && <Customers />}
               {route === 'orders' && <Orders />}
               {route === 'settings' && <Settings />}
+              {route === 'notifications' && <Notifications />}
+              {route === 'activity' && <Activity />}
+              {route === 'profile' && <Profile />}
+              {route === 'blank' && <Blank />}
+              {route === 'notfound' && <NotFound onNavigate={go} />}
             </motion.div>
           </AnimatePresence>
         </main>
@@ -400,10 +499,12 @@ function Shell() {
 
 export default function App() {
   return (
+    <I18nProvider>
     <AppProvider>
       <ToastHost>
         <Shell />
       </ToastHost>
     </AppProvider>
+    </I18nProvider>
   );
 }
