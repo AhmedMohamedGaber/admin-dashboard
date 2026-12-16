@@ -114,6 +114,16 @@ export default function UiKit() {
           <EmptyState title="Nothing here yet" body="Empty states say what happened and what to do next, never just a blank panel." action={<button className="btn">Create the first one</button>} />
         </Card>
 
+        <Card title="System pages">
+          <div className="kit-row">
+            <a className="btn" href="#/error">500 error</a>
+            <a className="btn" href="#/maintenance">Maintenance</a>
+            <a className="btn" href="#/coming-soon">Coming soon</a>
+            <a className="btn" href="#/nope">404</a>
+          </div>
+          <p className="muted-note">Reached by URL, kept out of the sidebar.</p>
+        </Card>
+
         <Card title="Loading">
           <Skeleton rows={4} />
         </Card>
