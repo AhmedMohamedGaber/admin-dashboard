@@ -31,6 +31,10 @@ export default function Products() {
   const toast = useToast();
 
   const rows = status === 'all' ? products : products.filter((p) => p.status === status);
+  /* The three cards partition the catalogue: in stock, low but not empty, empty.
+   * They used to count overlapping sets, so a buyer adding them got more items than the
+   * catalogue holds. Status is the filter row's job, not these numbers'. */
+  const inStock = products.filter((p) => p.stock >= 10).length;
   const lowStock = products.filter((p) => p.stock > 0 && p.stock < 10).length;
   const outOfStock = products.filter((p) => p.stock === 0).length;
 
@@ -196,7 +200,7 @@ export default function Products() {
       </div>
 
       <div className="stat-grid three">
-        <div className="stat tone-sage"><Stat label="Live products" value={products.filter((p) => p.status === 'active').length} /></div>
+        <div className="stat tone-sage"><Stat label="In stock" value={inStock} /></div>
         <div className="stat tone-butter"><Stat label="Low stock" value={lowStock} /></div>
         <div className="stat tone-peach"><Stat label="Out of stock" value={outOfStock} /></div>
       </div>
