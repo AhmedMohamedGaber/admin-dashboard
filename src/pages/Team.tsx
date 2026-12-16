@@ -16,7 +16,7 @@ const ROLE_NOTES: { role: string; tone: string; can: string }[] = [
 ];
 
 const fmtDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  iso ? new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Not yet';
 
 export default function Team() {
   const [role, setRole] = useState<RoleFilter>('all');
