@@ -16,10 +16,15 @@ const initials = (name: string) =>
     .toUpperCase();
 
 export default function Inbox() {
-  const { mail, markMailRead, toggleStar } = useStore();
+  const { mail, markMailRead, toggleStar, sendMail } = useStore();
   const [folder, setFolder] = useState<'inbox' | 'sent' | 'archive'>('inbox');
   const [query, setQuery] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
+  const [composing, setComposing] = useState(false);
+  const [to, setTo] = useState('');
+  const [subject, setSubject] = useState('');
+  const [draftBody, setDraftBody] = useState('');
+  const [error, setError] = useState('');
 
   const list = useMemo(
     () =>
@@ -42,14 +47,40 @@ export default function Inbox() {
     if (m.unread) markMailRead(m.id);
   };
 
+  const send = () => {
+    const addr = to.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(addr)) {
+      setError('Enter the email address to send to.');
+      return;
+    }
+    if (!draftBody.trim()) {
+      setError('Write something in the message.');
+      return;
+    }
+    const id = sendMail({ to: addr, subject, body: draftBody });
+    setComposing(false);
+    setTo('');
+    setSubject('');
+    setDraftBody('');
+    setError('');
+    setFolder('sent');
+    setOpenId(id);
+  };
+
   return (
     <div className="page">
       <div className="page-head">
         <div>
           <h1 className="page-title">Inbox</h1>
-          <p className="page-sub">{unreadInbox} unread in the inbox · seeded mail, read state saved in this browser</p>
+          <p className="page-sub">{unreadInbox} unread in the inbox · seeded mail plus what you send, all saved in this browser</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => { setComposing((c) => !c); setError(''); }}
+            className="btn-ink rounded-full px-3 py-1.5 text-[12px] font-semibold"
+          >
+            {composing ? 'Close' : 'Compose'}
+          </button>
           <div className="flex items-center gap-1 rounded-full bg-surface-2 p-1">
             {FOLDERS.map((f) => (
               <button
@@ -70,6 +101,41 @@ export default function Inbox() {
           />
         </div>
       </div>
+
+      {composing && (
+        <div className="mb-3 rounded-card border border-line bg-surface p-3 shadow-card">
+          <div className="grid gap-2 sm:grid-cols-2">
+            <input
+              value={to}
+              onChange={(e) => setTo(e.target.value)}
+              placeholder="To, for example sam@acme.com"
+              aria-label="To"
+              className="rounded-full border border-line bg-surface-2 px-3 py-1.5 text-[12.5px] text-ink outline-none focus:border-accent"
+            />
+            <input
+              value={subject}
+              onChange={(e) => setSubject(e.target.value)}
+              placeholder="Subject"
+              aria-label="Subject"
+              className="rounded-full border border-line bg-surface-2 px-3 py-1.5 text-[12.5px] text-ink outline-none focus:border-accent"
+            />
+          </div>
+          <textarea
+            value={draftBody}
+            onChange={(e) => setDraftBody(e.target.value)}
+            rows={4}
+            placeholder="Write the message. A blank line starts a new paragraph."
+            aria-label="Message"
+            className="mt-2 w-full rounded-[14px] border border-line bg-surface-2 px-3 py-2 text-[12.5px] text-ink outline-none focus:border-accent"
+          />
+          {error && <p className="mt-1 text-[12px] font-semibold text-accent">{error}</p>}
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <button onClick={send} className="btn-ink rounded-full px-3 py-1.5 text-[12px] font-semibold">Send</button>
+            <button onClick={() => { setComposing(false); setError(''); }} className="rounded-full border-0 bg-surface-2 px-3 py-1.5 text-[12px] font-semibold text-ink">Cancel</button>
+            <span className="text-[11.5px] text-muted">Filed under Sent in this browser. Nothing leaves the page.</span>
+          </div>
+        </div>
+      )}
 
       <div className="grid gap-3 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
         <div className={`overflow-hidden rounded-card border border-line bg-surface shadow-card ${openId ? 'hidden lg:block' : ''}`}>
@@ -118,7 +184,9 @@ export default function Inbox() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="text-[17px] font-semibold leading-snug text-ink">{open.subject}</h2>
-                  <p className="mt-1 text-[12px] text-muted">{open.from} · {open.email} · {open.day} {open.time}</p>
+                  <p className="mt-1 text-[12px] text-muted">
+                    {open.folder === 'sent' && open.to ? `To ${open.to} · ` : ''}{open.from} · {open.email} · {open.day} {open.time}
+                  </p>
                 </div>
                 <button
                   onClick={() => toggleStar(open.id)}
