@@ -1286,6 +1286,12 @@ tbody tr:hover { transform: translateX(2px); }
 /* search collapses to an icon on small screens */
 .search-toggle { display: none; }
 
+/* The bottom bar is a phone control only. Without a base rule it rendered
+ * as a plain block under the sidebar on desktop. */
+.bottom-nav {
+  display: none;
+}
+
 @media (max-width: 860px) {
   .menu-btn { display: none; }
   .bottom-nav {
