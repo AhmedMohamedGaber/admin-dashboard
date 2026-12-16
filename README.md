@@ -7,7 +7,7 @@
 [![MIT licence](https://img.shields.io/badge/licence-MIT-2f7d4f?style=flat-square)](LICENSE)
 [![Deploy to GitHub Pages](https://github.com/AhmedMohamedGaber/admin-dashboard/actions/workflows/deploy.yml/badge.svg)](https://github.com/AhmedMohamedGaber/admin-dashboard/actions/workflows/deploy.yml)
 
-**[Open the live demo →](https://ahmedmohamedgaber.github.io/admin-dashboard/)**  ·  sign in with any email and a password of four characters or more.
+**[Open the live demo →](https://ahmedmohamedgaber.github.io/admin-dashboard/)**  ·  sign in with any email and a password of four characters or more. Creating an account works too: the verify step takes any six digits and the workspace signs you in as the person you named, because the account lives in your browser.
 
 A front-end admin dashboard for GaberX, a demo online store: Twenty-seven routes, a seeded dataset, hand-written SVG charts, light and dark themes, and no backend: React 18, TypeScript 5 and Vite 5.
 
@@ -38,7 +38,7 @@ Every route, captured from the deployed app at 1100px wide.
 | [![Coming soon](docs/img/gallery/coming-soon.jpg)](docs/img/gallery/coming-soon.jpg) | [![404](docs/img/gallery/notfound.jpg)](docs/img/gallery/notfound.jpg) |
 | **Coming soon**: The coming-soon page | **404**: The not found page |
 | [![Sign in](docs/img/gallery/signin.jpg)](docs/img/gallery/signin.jpg) | |
-| **Sign in**: The demo workspace accepts any email and a four-character password | |
+| **Sign in**: Any email and a four-character password, with a real sign-up, verify and reset behind it | |
 
 ### On a phone
 
