@@ -2703,9 +2703,12 @@ th.sortable button:hover { color: var(--ink); }
 
 /* bottom nav: any number of items shares one row */
 @media (max-width: 860px) {
-  .bottom-nav { display: flex; align-items: stretch; overflow-x: auto; scrollbar-width: none; }
+  .bottom-nav { display: flex; flex-wrap: wrap; align-items: stretch; overflow: hidden; scrollbar-width: none; }
   .bottom-nav::-webkit-scrollbar { display: none; }
-  .bottom-item { flex: 1 0 auto; min-width: 66px; font-size: 9.5px; padding-inline: 2px; }
+  /* Six items must share one row at 390: flex-basis 0 and min-width 0 stop the
+   * last tab being clipped off the right edge. */
+  .bottom-item { flex: 1 1 calc(16.666% - 4px); min-width: 0; font-size: 9px; padding-inline: 1px; }
+  .bottom-item span { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 
 /* ---------- stage B: products, team, ui kit ---------- */
