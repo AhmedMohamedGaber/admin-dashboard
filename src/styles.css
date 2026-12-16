@@ -2242,3 +2242,307 @@ tbody tr:focus-visible {
     display: none;
   }
 }
+
+/* =================================================================
+   Stage A: breadcrumbs, language switch, auth set, profile, settings
+   tabs, notifications centre, activity timeline, system pages.
+   New rules use logical properties so RTL works without overrides.
+   ================================================================= */
+
+/* breadcrumbs */
+.crumbs {
+  padding: var(--sp-4) var(--sp-7) 0;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.crumbs i {
+  font-style: normal;
+  opacity: 0.5;
+}
+
+.crumbs button {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border-radius: var(--sp-1);
+}
+
+.crumbs button:hover {
+  color: var(--ink);
+}
+
+.crumbs [aria-current='page'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+@media (max-width: 860px) {
+  .crumbs {
+    padding: var(--sp-3) var(--sp-4) 0;
+  }
+}
+
+/* language switch */
+.lang-switch {
+  padding: 2px;
+}
+
+.lang-switch button {
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* auth set */
+.auth-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-6);
+}
+
+.auth-links {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  margin-top: var(--sp-4);
+  flex-wrap: wrap;
+}
+
+.auth-done {
+  margin: 0 0 var(--sp-3);
+  font-size: 12.5px;
+  color: #3d5c43;
+  background: color-mix(in srgb, var(--mint) 70%, var(--surface));
+  border-radius: var(--control-radius);
+  padding: var(--sp-3) var(--sp-4);
+}
+
+[data-theme='dark'] .auth-done {
+  color: #a8c9ab;
+}
+
+/* profile */
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding-bottom: var(--sp-5);
+  margin-bottom: var(--sp-5);
+  border-bottom: 1px solid var(--line);
+}
+
+.profile-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.profile-head-text strong {
+  font-size: 15px;
+}
+
+.profile-head-text span {
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+
+.profile-head .chip {
+  margin-inline-start: auto;
+}
+
+.tabs {
+  margin-bottom: var(--sp-5);
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.kv-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.kv-list .kv:last-child {
+  border-bottom: 0;
+}
+
+/* notifications centre */
+.notif-page-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.notif-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  width: 100%;
+  text-align: start;
+  padding: var(--sp-4) var(--sp-2);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  border-radius: var(--control-radius);
+}
+
+.notif-row:hover {
+  background: var(--surface-2);
+}
+
+.notif-row:last-child {
+  border-bottom: 0;
+}
+
+/* activity timeline */
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 var(--sp-4);
+  border-inline-start: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+.timeline li {
+  position: relative;
+  padding-inline-start: var(--sp-4);
+}
+
+.timeline-dot {
+  position: absolute;
+  inset-inline-start: calc(-1 * var(--sp-4) - 4px);
+  top: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.timeline-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.timeline-top {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.timeline-body p {
+  margin: 0;
+  font-size: var(--fs-body);
+  color: var(--ink-soft);
+}
+
+.timeline-when {
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+
+/* system pages */
+.state-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--sp-3);
+  padding: var(--sp-9) var(--sp-5);
+}
+
+.state-code {
+  margin: 0;
+  font-size: 64px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.state-actions {
+  display: flex;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* ---------- RTL: only the physical rules need a mirror ---------- */
+
+[dir='rtl'] .nav-item,
+[dir='rtl'] .notif,
+[dir='rtl'] .search-pop button {
+  text-align: start;
+}
+
+[dir='rtl'] .nav-badge,
+[dir='rtl'] .activity-when,
+[dir='rtl'] .notif-when {
+  margin-inline-start: auto;
+  margin-inline-end: 0;
+}
+
+[dir='rtl'] .drawer {
+  right: auto;
+  left: 0;
+  transform: translateX(-102%);
+}
+
+[dir='rtl'] .drawer.open {
+  transform: translateX(0);
+}
+
+[dir='rtl'] .pop-wrap {
+  right: auto;
+  left: 0;
+}
+
+[dir='rtl'] .badge {
+  right: auto;
+  left: 3px;
+}
+
+[dir='rtl'] .timeline {
+  padding-inline-start: var(--sp-4);
+  padding-inline-end: 0;
+}
+
+[dir='rtl'] .row-actions,
+[dir='rtl'] .pagination {
+  flex-direction: row-reverse;
+}
+
+[dir='rtl'] .sidebar {
+  text-align: start;
+}
+
+[dir='rtl'] .cmdk-hint {
+  margin-inline-start: auto;
+  margin-inline-end: 0;
+}
