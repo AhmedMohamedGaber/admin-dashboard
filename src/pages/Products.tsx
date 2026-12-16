@@ -1,3 +1,4 @@
+import { deniedReason } from '../lib/access';
 import { useMemo, useState } from 'react';
 import { Card, Chip, Modal, Stat, useToast } from '../components/ui';
 import DataTable, { type Column } from '../components/DataTable';
@@ -21,7 +22,8 @@ type Draft = {
 const emptyDraft: Draft = { name: '', category: 'Home', price: 0, stock: 0, status: 'draft' };
 
 export default function Products() {
-  const { products, orders, addProduct, updateProduct, deleteProduct } = useStore();
+  const { products, orders, addProduct, updateProduct, deleteProduct, can, role } = useStore();
+  const canEdit = can('products.edit');
   const [status, setStatus] = useState<StatusFilter>('all');
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [editing, setEditing] = useState<Product | null>(null);
@@ -194,7 +196,12 @@ export default function Products() {
             {rows.length} of {products.length} items in the catalogue
           </p>
         </div>
-        <button className="btn primary" onClick={openCreate}>
+        <button
+          className="btn primary"
+          onClick={openCreate}
+          disabled={!canEdit}
+          title={canEdit ? undefined : deniedReason(role, 'products.edit', 'create or edit products')}
+        >
           New product
         </button>
       </div>
