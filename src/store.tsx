@@ -157,6 +157,44 @@ const seedMail: Mail[] = [
   },
 ];
 
+/** FNV-1a, 32-bit. A demo hash so this template never keeps a plain password in localStorage. */
+export const hashPassword = (input: string) => {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < input.length; i += 1) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16).padStart(8, '0');
+};
+
+export const DEMO_PASSWORD = 'demo1234';
+
+export type Settings = {
+  name: string;
+  email: string;
+  workspace: string;
+  timezone: string;
+  currency: string;
+  /* The demo credential, kept as a hash in this browser only. */
+  credential: string;
+  /* Null until someone actually changes it, so the open demo login keeps working. */
+  passwordChangedAt: string | null;
+  revokedSessions: string[];
+  connections: string[];
+};
+
+const seedSettings: Settings = {
+  name: 'Noor Haddad',
+  email: 'noor@gaberx.app',
+  workspace: 'GaberX',
+  timezone: 'Asia/Riyadh',
+  currency: 'USD',
+  credential: hashPassword(DEMO_PASSWORD),
+  passwordChangedAt: null,
+  revokedSessions: [],
+  connections: ['stripe', 'slack'],
+};
+
 export type Store = {
   status: 'loading' | 'ready' | 'error';
   retry: () => void;
@@ -174,6 +212,9 @@ export type Store = {
   dismissNotif: (id: string) => void;
   notifPrefs: NotifPrefs;
   setNotifPref: (key: keyof NotifPrefs) => void;
+
+  settings: Settings;
+  saveSettings: (patch: Partial<Settings>) => void;
 
   mail: Mail[];
   mailUnread: number;
@@ -350,7 +391,7 @@ const seedRoles: Role[] = [
   },
 ];
 
-const KEY = { orders: 'gaberx-orders-v1', notifs: 'gaberx-notifs-v1', session: 'gaberx-session-v1', board: 'gaberx-board-v1', mail: 'gaberx-mail-v1', chat: 'gaberx-chat-v1', files: 'gaberx-files-v1', billing: 'gaberx-billing-v1', roles: 'gaberx-roles-v1', notifPrefs: 'gaberx-notif-prefs-v1' };
+const KEY = { orders: 'gaberx-orders-v1', notifs: 'gaberx-notifs-v1', session: 'gaberx-session-v1', board: 'gaberx-board-v1', mail: 'gaberx-mail-v1', chat: 'gaberx-chat-v1', files: 'gaberx-files-v1', billing: 'gaberx-billing-v1', roles: 'gaberx-roles-v1', notifPrefs: 'gaberx-notif-prefs-v1', settings: 'gaberx-settings-v1' };
 
 function read<T>(key: string, fallback: T): T {
   const raw = localStorage.getItem(key);
@@ -392,6 +433,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [billing, setBillingState] = useState<Billing>(seedBilling);
   const [roles, setRoles] = useState<Role[]>(seedRoles);
   const [notifPrefs, setNotifPrefs] = useState<NotifPrefs>({ email: true, push: false, digest: true });
+  const [settings, setSettings] = useState<Settings>(seedSettings);
   const [attempt, setAttempt] = useState(0);
 
   // Simulated first load so skeletons and the error path are real, not decorative.
@@ -407,6 +449,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setBillingState(read(KEY.billing, seedBilling));
         setRoles(read(KEY.roles, seedRoles));
         setNotifPrefs(read(KEY.notifPrefs, { email: true, push: false, digest: true }));
+        setSettings(read(KEY.settings, seedSettings));
         setNotifs(read(KEY.notifs, seedNotifs));
         setSession(read<Session | null>(KEY.session, null));
         setStatus('ready');
@@ -452,6 +495,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (status === 'ready') localStorage.setItem(KEY.notifPrefs, JSON.stringify(notifPrefs));
   }, [notifPrefs, status]);
+
+  useEffect(() => {
+    if (status === 'ready') localStorage.setItem(KEY.settings, JSON.stringify(settings));
+  }, [settings, status]);
 
   useEffect(() => {
     if (status !== 'ready') return;
@@ -500,13 +547,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setNotifs((list) => list.map((n) => ({ ...n, read: true })));
   }, []);
 
+  const saveSettings = useCallback((patch: Partial<Settings>) => {
+    setSettings((prev) => ({ ...prev, ...patch }));
+  }, []);
+
   const signIn = useCallback((email: string, password: string) => {
     const trimmed = email.trim();
     if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(trimmed)) return 'Enter a valid email address.';
     if (password.length < 4) return 'Password needs at least 4 characters.';
+    if (settings.passwordChangedAt && hashPassword(password) !== settings.credential) {
+      return 'That is not the password set in this browser.';
+    }
     setSession({ name: nameFromEmail(trimmed), email: trimmed });
     return null;
-  }, []);
+  }, [settings.credential, settings.passwordChangedAt]);
 
   const signOut = useCallback(() => setSession(null), []);
 
@@ -627,6 +681,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       dismissNotif,
       notifPrefs,
       setNotifPref,
+      settings,
+      saveSettings,
       mail,
       mailUnread: mail.filter((m) => m.unread).length,
       markMailRead,
@@ -650,7 +706,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       signIn,
       signOut,
     }),
-    [status, retry, orders, addOrder, updateOrder, deleteOrder, notifs, unread, markRead, markUnread, markAllRead, dismissNotif, notifPrefs, setNotifPref, mail, markMailRead, toggleStar, chat, sendChat, markChatRead, files, addFolder, deleteFile, billing, setBilling, roles, togglePerm, addRole, board, moveCard, addCard, session, signIn, signOut],
+    [status, retry, orders, addOrder, updateOrder, deleteOrder, notifs, unread, markRead, markUnread, markAllRead, dismissNotif, notifPrefs, setNotifPref, settings, saveSettings, mail, markMailRead, toggleStar, chat, sendChat, markChatRead, files, addFolder, deleteFile, billing, setBilling, roles, togglePerm, addRole, board, moveCard, addCard, session, signIn, signOut],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
