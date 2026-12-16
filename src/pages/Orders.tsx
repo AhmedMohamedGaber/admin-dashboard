@@ -43,6 +43,13 @@ export default function Orders() {
   const rows = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
   const revenue = filtered.filter((o) => o.status === 'paid').reduce((a, o) => a + o.amount, 0);
 
+  const copy = (text: string, label: string) => {
+    navigator.clipboard
+      ?.writeText(text)
+      .then(() => toast(`${label} copied.`))
+      .catch(() => toast('Copy did not work in this browser.'));
+  };
+
   const openCreate = () => {
     setDraft(emptyDraft);
     setFormError(null);
@@ -223,7 +230,7 @@ export default function Orders() {
                   <th>Order</th>
                   <th>Customer</th>
                   <th>Plan</th>
-                  <th>Amount</th>
+                  <th className="num">Amount</th>
                   <th>Status</th>
                   <th>Date</th>
                   <th aria-label="Actions" />
@@ -238,16 +245,18 @@ export default function Orders() {
                     transition={{ duration: 0.28, delay: i * 0.03, ease: EASE }}
                   >
                     <td>
-                      <strong>{o.id}</strong>
+                      <button className="copy-id" onClick={() => copy(o.id, 'Order ID')} title="Click to copy the order ID">
+                        <strong>{o.id}</strong>
+                      </button>
                     </td>
                     <td>
                       <div className="cell-stack">
                         <strong>{o.customer}</strong>
-                        <span className="muted">{o.email}</span>
+                        <span className="muted trunc" title={o.email}>{o.email}</span>
                       </div>
                     </td>
                     <td>{o.plan}</td>
-                    <td>${o.amount}</td>
+                    <td className="num">${o.amount}</td>
                     <td>
                       <Chip tone={o.status}>{o.status}</Chip>
                     </td>
