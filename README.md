@@ -37,14 +37,14 @@ Every image is committed in this repository under `docs/img/gallery`, so it rend
 
 | | |
 | --- | --- |
-| [![Overview](docs/img/gallery/overview.jpg)](docs/img/gallery/overview.jpg) | [![Orders](docs/img/gallery/orders.jpg)](docs/img/gallery/orders.jpg) |
+| [![Overview](docs/img/gallery/overview.jpg?v=2)](docs/img/gallery/overview.jpg?v=2) | [![Orders](docs/img/gallery/orders.jpg?v=2)](docs/img/gallery/orders.jpg?v=2) |
 | **Overview**: A headline figure, four numbers that explain it, a revenue chart and two donuts | **Orders**: 140 orders, best sellers ranked from the same book, filters and pagination |
-| [![Invoices](docs/img/gallery/invoices.jpg)](docs/img/gallery/invoices.jpg) | [![Products](docs/img/gallery/products.jpg)](docs/img/gallery/products.jpg) |
+| [![Invoices](docs/img/gallery/invoices.jpg?v=2)](docs/img/gallery/invoices.jpg?v=2) | [![Products](docs/img/gallery/products.jpg?v=2)](docs/img/gallery/products.jpg?v=2) |
 | **Invoices**: The same 140 orders, billed to the cent | **Products**: The catalogue the orders reference, with stock cards that add up |
 
 | | |
 | --- | --- |
-| [![Orders in dark mode](docs/img/gallery/orders-dark.jpg)](docs/img/gallery/orders-dark.jpg) | [![Analytics](docs/img/gallery/analytics.jpg)](docs/img/gallery/analytics.jpg) |
+| [![Orders in dark mode](docs/img/gallery/orders-dark.jpg?v=2)](docs/img/gallery/orders-dark.jpg?v=2) | [![Analytics](docs/img/gallery/analytics.jpg)](docs/img/gallery/analytics.jpg) |
 | **Dark mode**: The same Orders page with the theme switch, which is real and remembered | **Analytics**: Funnel, channel mix and a monthly retention cohort table |
 
 More routes, all committed under the same folder:
