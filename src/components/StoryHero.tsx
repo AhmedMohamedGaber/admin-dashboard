@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { CountUp } from './motion';
+import { money } from '../lib/money';
 
 type Pt = { x: number; y: number };
 
@@ -21,7 +22,6 @@ function smooth(points: Pt[]): string {
   return d;
 }
 
-const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 const shortDate = (iso: string) => new Date(iso).toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
 
 export type StoryFact = { label: string; value: string };
