@@ -1,14 +1,10 @@
 import { Card, Chip, useToast } from '../components/ui';
-import { customers, orders as mockOrders } from '../data/mock';
 import { useStore } from '../store';
 
-/* Two sources feed this page: the store, which is what the Orders list and the
- * seeded dashboard use, and the older mock dataset that Invoices still bills from.
- * Resolving both here means neither list can link to an order that reads as missing. */
+/* One order book: the store. Orders and Invoices both link here with store ids. */
 type Detail = {
   id: string;
   customer: string;
-  customerId: string | null;
   email: string;
   plan: string;
   item: string;
@@ -24,46 +20,24 @@ const fmtDate = (iso: string) =>
 
 const STEPS = ['Placed', 'Paid', 'Delivered'] as const;
 
-export default function OrderDetail({
-  id,
-  onOpenCustomer,
-}: {
-  id: string;
-  onOpenCustomer: (id: string) => void;
-}) {
-  const { orders: storeOrders } = useStore();
+export default function OrderDetail({ id }: { id: string }) {
+  const { orders } = useStore();
   const toast = useToast();
 
-  const storeOrder = storeOrders.find((o) => o.id === id);
-  const mockOrder = storeOrder ? undefined : mockOrders.find((o) => o.id === id);
-
+  const storeOrder = orders.find((o) => o.id === id);
   const order: Detail | null = storeOrder
     ? {
         id: storeOrder.id,
         customer: storeOrder.customer,
-        customerId: null,
         email: storeOrder.email,
         plan: storeOrder.plan,
-        item: `${storeOrder.plan} plan, one seat`,
+        item: storeOrder.product,
         channel: 'Web checkout',
         amount: storeOrder.amount,
         status: storeOrder.status,
         date: storeOrder.date,
       }
-    : mockOrder
-      ? {
-          id: mockOrder.id,
-          customer: mockOrder.customer,
-          customerId: mockOrder.customerId,
-          email: customers.find((c) => c.id === mockOrder.customerId)?.email ?? '',
-          plan: customers.find((c) => c.id === mockOrder.customerId)?.plan ?? '—',
-          item: mockOrder.item,
-          channel: mockOrder.channel,
-          amount: mockOrder.amount,
-          status: mockOrder.status,
-          date: mockOrder.date,
-        }
-      : null;
+    : null;
 
   if (!order) {
     return (
@@ -79,7 +53,6 @@ export default function OrderDetail({
     );
   }
 
-  const customer = order.customerId ? customers.find((c) => c.id === order.customerId) : undefined;
   const subtotal = order.amount;
   const tax = Math.round(subtotal * 0.05 * 100) / 100;
   const total = Math.round((subtotal + tax) * 100) / 100;
@@ -102,7 +75,7 @@ export default function OrderDetail({
         <div className="detail-actions">
           <a className="btn" href="#/orders">Back</a>
           <button className="btn" onClick={() => window.print()}>Print invoice</button>
-          <button className="btn primary" onClick={() => toast(`Invoice ${invoiceNo} emailed to ${customer?.email ?? 'the customer'}.`)}>
+          <button className="btn primary" onClick={() => toast(`Invoice ${invoiceNo} queued for ${order.email || 'the customer'}. Nothing leaves this demo.`)}>
             Email invoice
           </button>
         </div>
@@ -138,8 +111,7 @@ export default function OrderDetail({
               <div>
                 <span>Billed to</span>
                 <strong>{order.customer}</strong>
-                <p>{order.email || customer?.email || '—'}</p>
-                {customer?.country && <p>{customer.country}</p>}
+                <p>{order.email || '—'}</p>
               </div>
               <div>
                 <span>Payment</span>
@@ -183,14 +155,10 @@ export default function OrderDetail({
           <Card title="Customer">
             <dl className="deflist">
               <div><dt>Name</dt><dd>{order.customer}</dd></div>
-              <div><dt>Account</dt><dd>{order.customerId ?? order.email}</dd></div>
+              <div><dt>Account</dt><dd>{order.email}</dd></div>
               <div><dt>Plan</dt><dd>{order.plan}</dd></div>
             </dl>
-            {order.customerId ? (
-              <button className="btn block" onClick={() => onOpenCustomer(order.customerId as string)}>Open customer profile</button>
-            ) : (
-              <a className="btn block" href="#/customers">Open customers</a>
-            )}
+            <a className="btn block" href="#/customers">Open customers</a>
           </Card>
           <Card title="Payment">
             <dl className="deflist">
