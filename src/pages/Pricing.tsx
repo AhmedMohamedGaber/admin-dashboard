@@ -53,14 +53,14 @@ export default function Pricing() {
         </div>
       </div>
 
-      <div className="grid items-start gap-3 lg:grid-cols-3">
+      <div className="grid gap-3 lg:grid-cols-3">
         {PLANS.map((p) => {
           const isCurrent = billing.plan === p.id;
           const recommended = p.id === 'growth';
           return (
             <div
               key={p.id}
-              className={`rounded-[18px] border bg-surface p-3 ${recommended ? 'border-accent' : 'border-line'}`}
+              className={`flex flex-col rounded-[18px] border bg-surface p-3 ${recommended ? 'border-accent' : 'border-line'}`}
             >
               <div className="flex items-baseline justify-between gap-2">
                 <div className="text-[15px] font-bold text-ink">{p.name}</div>
@@ -92,7 +92,7 @@ export default function Pricing() {
               <button
                 onClick={() => choose(p.id)}
                 disabled={isCurrent}
-                className={`w-full rounded-full px-3 py-1.5 text-[12px] font-semibold ${
+                className={`mt-auto w-full rounded-full px-3 py-1.5 text-[12px] font-semibold ${
                   isCurrent ? 'cursor-default border border-line bg-surface-2 text-muted' : 'btn-ink'
                 }`}
               >
