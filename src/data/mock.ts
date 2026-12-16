@@ -1,5 +1,8 @@
 /** Local, typed mock dataset. No network calls anywhere in the app. */
 
+import { productPhotos } from '../assets/productPhotos';
+import { portraitList } from '../assets/portraits';
+
 export type Plan = 'Free' | 'Plus' | 'Studio';
 export type Status = 'active' | 'trialing' | 'past_due' | 'churned';
 export type OrderStatus = 'paid' | 'pending' | 'refunded' | 'failed';
@@ -7,6 +10,8 @@ export type Channel = 'organic' | 'referral' | 'social' | 'email' | 'paid';
 
 export type Customer = {
   id: string;
+  /** portrait url; the table falls back to initials when empty */
+  image?: string;
   name: string;
   email: string;
   plan: Plan;
@@ -22,6 +27,8 @@ export type Order = {
   customerId: string;
   customer: string;
   item: string;
+  /** product photo for the row thumbnail */
+  image?: string;
   amount: number;
   status: OrderStatus;
   channel: Channel;
@@ -70,6 +77,7 @@ export const customers: Customer[] = Array.from({ length: 96 }, (_, i) => {
   const month = 1 + Math.floor(rnd() * 9);
   return {
     id: `CUS-${(1042 + i).toString()}`,
+    image: portraitList[i % portraitList.length],
     name: `${fn} ${ln}`,
     email: `${fn.toLowerCase()}.${ln.toLowerCase()}@${['hey.com', 'mail.co', 'proton.me', 'gmail.com'][i % 4]}`,
     plan,
@@ -81,33 +89,80 @@ export const customers: Customer[] = Array.from({ length: 96 }, (_, i) => {
   };
 });
 
-const items = [
-  'Milk Foam Clouds', 'Night Dunes', 'Glasshouse', 'Golden Hour Club', 'Low Tide Tapes',
-  'Lantern Town', 'Slow Sunday', 'Red Moon Freestyle', 'White Noise Summer', 'Soft Green Rooms',
+/* ---------- products ---------- */
+
+export type ProductStatus = 'active' | 'draft' | 'archived';
+export type Product = {
+  id: string;
+  /** product photo url; tiles fall back to the name when empty */
+  image?: string;
+  name: string;
+  category: string;
+  price: number;
+  stock: number;
+  status: ProductStatus;
+};
+
+const catalogue: {
+  name: string;
+  photo: keyof typeof productPhotos;
+  category: string;
+  price: number;
+  stock: number;
+  status: ProductStatus;
+}[] = [
+  { name: 'Aurora Headphones', photo: 'headphones', category: 'Audio', price: 189, stock: 42, status: 'active' },
+  { name: 'Terra Runner Sneakers', photo: 'sneakers', category: 'Footwear', price: 129, stock: 18, status: 'active' },
+  { name: 'Lumen Compact Camera', photo: 'camera', category: 'Photo', price: 549, stock: 6, status: 'active' },
+  { name: 'Meridian Watch', photo: 'watch', category: 'Wearables', price: 249, stock: 0, status: 'active' },
+  { name: 'Ridge Daypack', photo: 'backpack', category: 'Bags', price: 119, stock: 64, status: 'active' },
+  { name: 'Arc Desk Lamp', photo: 'desk-lamp', category: 'Home', price: 79, stock: 120, status: 'active' },
+  { name: 'Stoneware Mug', photo: 'mug', category: 'Home', price: 24, stock: 260, status: 'active' },
+  { name: 'Fern Planter', photo: 'plant', category: 'Home', price: 34, stock: 4, status: 'draft' },
+  { name: 'Slate Lounge Chair', photo: 'chair', category: 'Furniture', price: 389, stock: 12, status: 'active' },
+  { name: 'Tactile Keyboard', photo: 'keyboard', category: 'Desk', price: 149, stock: 38, status: 'active' },
+  { name: 'Beacon Speaker', photo: 'speaker', category: 'Audio', price: 199, stock: 0, status: 'archived' },
+  { name: 'Field Jacket', photo: 'jacket', category: 'Apparel', price: 229, stock: 26, status: 'active' },
 ];
+
+export const products: Product[] = catalogue.map((p, i) => ({
+  id: `PRD-${2101 + i}`,
+  name: p.name,
+  image: productPhotos[p.photo],
+  category: p.category,
+  price: p.price,
+  stock: p.stock,
+  status: p.status,
+}));
+
 const channels: Channel[] = ['organic', 'referral', 'social', 'email', 'paid'];
 const orderStatuses: OrderStatus[] = ['paid', 'paid', 'paid', 'pending', 'refunded', 'failed'];
 
 export const orders: Order[] = Array.from({ length: 140 }, (_, i) => {
   const c = customers[(i * 5) % customers.length];
-  const day = 1 + Math.floor(rnd() * 27);
-  const month = 1 + Math.floor(rnd() * 10);
+  const product = products[i % products.length];
+  const placed = new Date();
+  placed.setDate(placed.getDate() - Math.floor(rnd() * 40) - 1);
   return {
     id: `ORD-${(7301 + i).toString()}`,
     customerId: c.id,
     customer: c.name,
-    item: items[i % items.length],
-    amount: [4.99, 9.0, 12.5, 29.0, 2.99][i % 5],
+    item: product.name,
+    image: product.image,
+    amount: product.price,
     status: orderStatuses[Math.floor(rnd() * orderStatuses.length)],
     channel: channels[i % channels.length],
-    date: `2026-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
+    date: placed.toISOString().slice(0, 10),
   };
 });
 
-/** 120 days of revenue + sessions, ending 30 Nov 2026. */
+/** 120 days of revenue + sessions, ending today so the demo never reads stale. */
+const anchor = new Date();
+anchor.setHours(12, 0, 0, 0);
+
 export const daily: DayPoint[] = Array.from({ length: 120 }, (_, i) => {
-  const d = new Date(Date.UTC(2026, 7, 4));
-  d.setUTCDate(d.getUTCDate() + i);
+  const d = new Date(anchor);
+  d.setDate(d.getDate() - (119 - i));
   const wave = Math.sin(i / 6) * 220 + Math.sin(i / 17) * 340;
   const trend = i * 11;
   return {
@@ -158,43 +213,14 @@ export const plansBreakdown = [
   { label: 'Free', value: 1380, color: 'var(--chart-6)' },
 ];
 
-/* ---------- products ---------- */
-
-export type ProductStatus = 'active' | 'draft' | 'archived';
-export type Product = {
-  id: string;
-  name: string;
-  category: string;
-  price: number;
-  stock: number;
-  status: ProductStatus;
-};
-
-const productNames = [
-  'Milk Foam Clouds', 'Night Dunes', 'Glasshouse', 'Golden Hour Club', 'Low Tide Tapes',
-  'Lantern Town', 'Slow Sunday', 'Red Moon Freestyle', 'White Noise Summer', 'Soft Green Rooms',
-  'Paper Planes', 'Harbour Lights', 'Velvet Morning', 'Salt & Static', 'Sunday Service',
-  'Marble Skies', 'Open Water', 'Late Bloomer', 'Copper Line', 'Quiet Machines',
-  'Blue Hour', 'Field Notes', 'Small Hours', 'Drift', 'Half Light', 'Long Way Home',
-];
-const categories = ['Albums', 'Singles', 'Merch', 'Bundles', 'Subscriptions'];
-const productStatuses: ProductStatus[] = ['active', 'active', 'active', 'draft', 'archived'];
-
-export const products: Product[] = productNames.map((name, i) => ({
-  id: `PRD-${2101 + i}`,
-  name,
-  category: categories[i % categories.length],
-  price: [4.99, 9.0, 12.5, 29.0, 2.99][i % 5],
-  stock: [0, 4, 12, 48, 120, 260][i % 6],
-  status: productStatuses[i % productStatuses.length],
-}));
-
 /* ---------- team ---------- */
 
 export type Role = 'Owner' | 'Admin' | 'Editor' | 'Viewer';
 export type UserStatus = 'active' | 'invited' | 'suspended';
 export type TeamUser = {
   id: string;
+  /** portrait url; falls back to initials */
+  image?: string;
   name: string;
   email: string;
   role: Role;
@@ -202,16 +228,21 @@ export type TeamUser = {
   lastActive: string;
 };
 
-const teamFirst = ['Noor', 'Amara', 'Kofi', 'Lena', 'Milo', 'Yara', 'Theo', 'Ines', 'Ravi', 'Sofia', 'Omar', 'Nia'];
-const teamLast = ['Haddad', 'Mensah', 'Okafor', 'Bauer', 'Rossi', 'Nakamura', 'Silva', 'Novak', 'Fischer', 'Duarte', 'Khan', 'Ali'];
-const roles: Role[] = ['Owner', 'Admin', 'Admin', 'Editor', 'Editor', 'Editor', 'Viewer', 'Viewer'];
-const userStatuses: UserStatus[] = ['active', 'active', 'active', 'active', 'invited', 'suspended'];
+const teamRoles: { name: string; role: Role; status: UserStatus; lastActive: string }[] = [
+  { name: 'Noor Haddad', role: 'Owner', status: 'active', lastActive: '2026-12-16' },
+  { name: 'Kofi Mensah', role: 'Admin', status: 'active', lastActive: '2026-12-16' },
+  { name: 'Milo Rossi', role: 'Admin', status: 'active', lastActive: '2026-12-15' },
+  { name: 'Theo Novak', role: 'Editor', status: 'active', lastActive: '2026-12-15' },
+  { name: 'Omar Khan', role: 'Editor', status: 'active', lastActive: '2026-12-12' },
+  { name: 'Ravi Silva', role: 'Viewer', status: 'invited', lastActive: '2026-12-09' },
+];
 
-export const team: TeamUser[] = teamFirst.map((fn, i) => ({
+export const team: TeamUser[] = teamRoles.map((u, i) => ({
   id: `USR-${(401 + i).toString()}`,
-  name: `${fn} ${teamLast[i]}`,
-  email: `${fn.toLowerCase()}.${teamLast[i].toLowerCase()}@gaberx.app`,
-  role: roles[i % roles.length],
-  status: userStatuses[i % userStatuses.length],
-  lastActive: `2026-12-${String(1 + (i % 15)).padStart(2, '0')}`,
+  image: portraitList[i % portraitList.length],
+  name: u.name,
+  email: `${u.name.toLowerCase().replace(' ', '.')}@gaberx.app`,
+  role: u.role,
+  status: u.status,
+  lastActive: u.lastActive,
 }));
