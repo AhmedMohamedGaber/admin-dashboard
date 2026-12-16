@@ -1,3 +1,4 @@
+import { deniedReason } from '../lib/access';
 import { useMemo, useState } from 'react';
 import { useStore, type FileItem, type FileKind } from '../store';
 
@@ -27,7 +28,8 @@ const size = (bytes: number) => {
 };
 
 export default function Files() {
-  const { files, addFolder, deleteFile } = useStore();
+  const { files, addFolder, deleteFile, can, role } = useStore();
+  const canWrite = can('workspace.write');
   const [folder, setFolder] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [view, setView] = useState<'grid' | 'list'>('grid');
@@ -107,7 +109,9 @@ export default function Files() {
           />
           <button
             onClick={() => setCreating((c) => !c)}
-            className="btn-ink rounded-full px-3 py-1.5 text-[12px] font-semibold"
+            disabled={!canWrite}
+            title={canWrite ? undefined : deniedReason(role, 'workspace.write', 'add folders or delete files')}
+            className="btn-ink rounded-full px-3 py-1.5 text-[12px] font-semibold disabled:cursor-not-allowed disabled:opacity-50"
           >
             New folder
           </button>
