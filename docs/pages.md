@@ -20,7 +20,6 @@ Route convention: hash routing, so every page is reachable as `#/<route>`.
 | Notifications | `#/notifications` | A | all / unread / read, mark all read, relative timestamps |
 | Activity | `#/activity` | A | timeline with kind chips and a by-type summary |
 | Profile | `#/profile` | A | four tabs: Profile, Teams, Projects, Connections |
-| Blank page | `#/blank` | A | the shell and tokens with no content, a template for new pages |
 | 500 error | `#/error` | D | what broke, what to do next, reload |
 | Maintenance | `#/maintenance` | D | short holding page that says data is safe |
 | Coming soon | `#/coming-soon` | D | one-field notify form with a real submitted state |
