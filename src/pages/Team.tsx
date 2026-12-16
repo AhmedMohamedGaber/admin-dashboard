@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Card, Chip, Stat, useToast } from '../components/ui';
 import DataTable, { type Column } from '../components/DataTable';
 import Thumb from '../components/Thumb';
-import { team, type TeamUser } from '../data/mock';
+import { type Role as TeamRole, type TeamUser } from '../data/mock';
 import { useStore } from '../store';
 
 const ROLES = ['all', 'Owner', 'Admin', 'Editor', 'Viewer'] as const;
@@ -21,7 +21,11 @@ const fmtDate = (iso: string) =>
 export default function Team() {
   const [role, setRole] = useState<RoleFilter>('all');
   const toast = useToast();
-  const { settings } = useStore();
+  const { settings, team, inviteMember } = useStore();
+  const [inviting, setInviting] = useState(false);
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [inviteRole, setInviteRole] = useState<TeamRole>('Viewer');
+  const [inviteError, setInviteError] = useState('');
   const inviteLink = `https://gaberx.app/join/${(settings.workspace || 'gaberx').toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 
   const copyToClipboard = (text: string, done: string) => {
@@ -32,6 +36,19 @@ export default function Team() {
 
 
   const rows = role === 'all' ? team : team.filter((u) => u.role === role);
+
+  const sendInvite = () => {
+    const email = inviteEmail.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) {
+      setInviteError('Enter an email address to invite.');
+      return;
+    }
+    inviteMember({ email, role: inviteRole });
+    toast(`${email} is invited as ${inviteRole}. They stay pending until they accept.`);
+    setInviteEmail('');
+    setInviteError('');
+    setInviting(false);
+  };
 
   const columns: Column<TeamUser>[] = [
     {
@@ -60,8 +77,42 @@ export default function Team() {
           <h1 className="page-title">Users and roles</h1>
           <p className="page-sub">{rows.length} of {team.length} people in the workspace</p>
         </div>
-        <button className="btn primary" onClick={() => copyToClipboard(inviteLink, 'Invite link copied to your clipboard.')}>Invite person</button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button className="btn" onClick={() => copyToClipboard(inviteLink, 'Invite link copied to your clipboard.')}>Copy invite link</button>
+          <button className="btn primary" onClick={() => { setInviting((v) => !v); setInviteError(''); }}>
+            {inviting ? 'Close' : 'Invite person'}
+          </button>
+        </div>
       </div>
+
+      {inviting && (
+        <div className="mb-3 flex flex-wrap items-end gap-2 rounded-card border border-line bg-surface p-3 shadow-card">
+          <label className="flex min-w-[220px] flex-1 flex-col gap-1 text-[11px] font-semibold uppercase tracking-wide text-muted">
+            Email
+            <input
+              value={inviteEmail}
+              onChange={(e) => setInviteEmail(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') sendInvite(); }}
+              placeholder="new.person@acme.com"
+              className="rounded-full border border-line bg-surface-2 px-3 py-1.5 text-[12.5px] font-normal normal-case tracking-normal text-ink outline-none focus:border-accent"
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-[11px] font-semibold uppercase tracking-wide text-muted">
+            Role
+            <select
+              value={inviteRole}
+              onChange={(e) => setInviteRole(e.target.value as TeamRole)}
+              className="rounded-full border border-line bg-surface-2 px-3 py-1.5 text-[12.5px] font-normal normal-case tracking-normal text-ink outline-none focus:border-accent"
+            >
+              {ROLES.filter((r) => r !== 'all').map((r) => (
+                <option key={r} value={r}>{r}</option>
+              ))}
+            </select>
+          </label>
+          <button onClick={sendInvite} className="btn-ink rounded-full px-3 py-1.5 text-[12px] font-semibold">Send invite</button>
+          {inviteError && <span className="text-[12px] font-semibold text-accent">{inviteError}</span>}
+        </div>
+      )}
 
       <div className="stat-grid three">
         <div className="stat tone-sage"><Stat label="Seats used" value={`${team.length} of 20`} /></div>
