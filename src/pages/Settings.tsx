@@ -25,7 +25,11 @@ const initial: Form = {
   weekly: false,
 };
 
+const TABS = ['Account', 'Security', 'Billing', 'Notifications', 'Connections'] as const;
+type Tab = (typeof TABS)[number];
+
 export default function Settings() {
+  const [tab, setTab] = useState<Tab>('Account');
   const [form, setForm] = useState<Form>(initial);
   const [saved, setSaved] = useState<Form>(initial);
   const [errors, setErrors] = useState<Errors>({});
@@ -68,6 +72,75 @@ export default function Settings() {
         <span className={`chip ${dirty ? 'chip-pending' : 'chip-active'}`}>{dirty ? 'Unsaved changes' : 'All changes saved'}</span>
       </div>
 
+      <div className="segmented tabs" role="tablist" style={{ marginBottom: 16 }}>
+        {TABS.map((tb) => (
+          <button key={tb} role="tab" aria-selected={tab === tb} className={tab === tb ? 'on' : ''} onClick={() => setTab(tb)}>
+            {tb}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'Security' && (
+        <Card title="Security" subtitle="Password and active sessions">
+          <div className="field">
+            <label htmlFor="current">Current password</label>
+            <input id="current" type="password" placeholder="••••••••" />
+          </div>
+          <div className="field">
+            <label htmlFor="next">New password</label>
+            <input id="next" type="password" placeholder="At least 8 characters" />
+          </div>
+          <div className="kv-list">
+            <div className="kv"><span>This device · Riyadh</span><strong>Active now</strong></div>
+            <div className="kv"><span>iPhone · Safari</span><strong>2 hours ago</strong></div>
+          </div>
+        </Card>
+      )}
+
+      {tab === 'Billing' && (
+        <Card title="Billing" subtitle="Plan, payment method and invoices">
+          <div className="kv-list">
+            <div className="kv"><span>Plan</span><strong>Studio · 10 seats</strong></div>
+            <div className="kv"><span>Renews</span><strong>12 Jan 2027</strong></div>
+            <div className="kv"><span>Payment method</span><strong>Visa ending 4242</strong></div>
+            <div className="kv"><span>Last invoice</span><strong>$240.00 · paid</strong></div>
+          </div>
+        </Card>
+      )}
+
+      {tab === 'Connections' && (
+        <Card title="Connections" subtitle="Apps that receive data from this workspace">
+          <div className="kv-list">
+            <div className="kv"><span>Stripe · payouts and invoices</span><strong>Connected</strong></div>
+            <div className="kv"><span>Slack · alerts to #growth</span><strong>Connected</strong></div>
+            <div className="kv"><span>Zapier</span><strong>Not connected</strong></div>
+          </div>
+        </Card>
+      )}
+
+      {tab === 'Notifications' && (
+        <Card title="Notification preferences" subtitle="What we send and where">
+          <label className="switch">
+            <input type="checkbox" checked={form.digest} onChange={(e) => set('digest', e.target.checked)} />
+            Daily digest
+          </label>
+          <label className="switch" style={{ marginTop: 10 }}>
+            <input type="checkbox" checked={form.alerts} onChange={(e) => set('alerts', e.target.checked)} />
+            Failed payment alerts
+          </label>
+          <label className="switch" style={{ marginTop: 10 }}>
+            <input type="checkbox" checked={form.weekly} onChange={(e) => set('weekly', e.target.checked)} />
+            Weekly retention report
+          </label>
+          <div style={{ marginTop: 16 }}>
+            <button type="button" className="btn primary" onClick={() => { setSaved(form); toast('Preferences saved.'); }}>
+              Save preferences
+            </button>
+          </div>
+        </Card>
+      )}
+
+      {tab === 'Account' && (
       <form onSubmit={submit} className="grid-2-even">
         <Card title="Profile" subtitle="How your name appears to the team">
           <div className="field">
@@ -159,6 +232,7 @@ export default function Settings() {
           </button>
         </div>
       </form>
+      )}
     </div>
   );
     }
