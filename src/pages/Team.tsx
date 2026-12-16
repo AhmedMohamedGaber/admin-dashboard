@@ -3,6 +3,7 @@ import { Card, Chip, Stat, useToast } from '../components/ui';
 import DataTable, { type Column } from '../components/DataTable';
 import Thumb from '../components/Thumb';
 import { team, type TeamUser } from '../data/mock';
+import { useStore } from '../store';
 
 const ROLES = ['all', 'Owner', 'Admin', 'Editor', 'Viewer'] as const;
 type RoleFilter = (typeof ROLES)[number];
@@ -20,6 +21,15 @@ const fmtDate = (iso: string) =>
 export default function Team() {
   const [role, setRole] = useState<RoleFilter>('all');
   const toast = useToast();
+  const { settings } = useStore();
+  const inviteLink = `https://gaberx.app/join/${(settings.workspace || 'gaberx').toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+
+  const copyToClipboard = (text: string, done: string) => {
+    const fail = `Clipboard is blocked here. Copy this link yourself: ${text}`;
+    if (!navigator.clipboard?.writeText) { toast(fail); return; }
+    navigator.clipboard.writeText(text).then(() => toast(done)).catch(() => toast(fail));
+  };
+
 
   const rows = role === 'all' ? team : team.filter((u) => u.role === role);
 
@@ -50,7 +60,7 @@ export default function Team() {
           <h1 className="page-title">Users and roles</h1>
           <p className="page-sub">{rows.length} of {team.length} people in the workspace</p>
         </div>
-        <button className="btn primary" onClick={() => toast('Invite link copied to your clipboard.')}>Invite person</button>
+        <button className="btn primary" onClick={() => copyToClipboard(inviteLink, 'Invite link copied to your clipboard.')}>Invite person</button>
       </div>
 
       <div className="stat-grid three">
