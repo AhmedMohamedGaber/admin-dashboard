@@ -80,6 +80,78 @@ const seedBoard: BoardColumn[] = [
   },
 ];
 
+export type Mail = {
+  id: string;
+  from: string;
+  email: string;
+  subject: string;
+  preview: string;
+  body: string[];
+  day: string;
+  time: string;
+  unread: boolean;
+  starred: boolean;
+  folder: 'inbox' | 'sent' | 'archive';
+};
+
+const seedMail: Mail[] = [
+  {
+    id: 'M-01', from: 'Clara Moreau', email: 'clara.moreau@gmail.com',
+    subject: 'Invoice INV-2041 arrived', day: '2026-12-16', time: '09:12', unread: true, starred: true, folder: 'inbox',
+    preview: 'The invoice for the Growth plan landed this morning.',
+    body: [
+      'Hi team,',
+      'The invoice for December just came through and it matches the number in the dashboard to the cent. Nothing to fix on our side.',
+      'One question: can the receipt show the VAT number? Our finance team asks for it every quarter.',
+      'Clara',
+    ],
+  },
+  {
+    id: 'M-02', from: 'Yusuf Karim', email: 'yusuf.karim@outlook.com',
+    subject: 'Upgrade question before Friday', day: '2026-12-16', time: '08:40', unread: true, starred: false, folder: 'inbox',
+    preview: 'We are four seats over the Starter limit.',
+    body: [
+      'Hello,',
+      'We are four seats over the Starter limit and I would rather move now than after the renewal. What does Growth cost for eleven seats?',
+      'Yusuf',
+    ],
+  },
+  {
+    id: 'M-03', from: 'Marta Silva', email: 'marta.silva@proton.me',
+    subject: 'Refund processed, thank you', day: '2026-12-15', time: '17:22', unread: false, starred: false, folder: 'inbox',
+    preview: 'The refund showed up on our statement today.',
+    body: ['Thanks for turning that around so quickly.', 'Marta'],
+  },
+  {
+    id: 'M-04', from: 'Owen Blake', email: 'owen.blake@hey.com',
+    subject: 'Export is missing two columns', day: '2026-12-15', time: '11:05', unread: false, starred: true, folder: 'inbox',
+    preview: 'The CSV drops plan and country.',
+    body: [
+      'When I export the customer table the CSV is missing the plan and country columns, even though both are visible on screen.',
+      'Reproduce: filter to Growth, export, open in Numbers.',
+      'Owen',
+    ],
+  },
+  {
+    id: 'M-05', from: 'Amara Nwosu', email: 'amara.nwosu@gmail.com',
+    subject: 'Renewal call notes', day: '2026-12-14', time: '16:48', unread: false, starred: false, folder: 'inbox',
+    preview: 'Short version: they stay, they want SSO.',
+    body: ['They stay for another year and asked about SSO on the Business plan.', 'I said we would come back with a date.', 'Amara'],
+  },
+  {
+    id: 'M-06', from: 'Lars Berg', email: 'lars.berg@icloud.com',
+    subject: 'Delivery address change', day: '2026-12-14', time: '09:30', unread: false, starred: false, folder: 'archive',
+    preview: 'Please send the next order to the office.',
+    body: ['Please send the next one to the office address, not the old flat.', 'Lars'],
+  },
+  {
+    id: 'M-07', from: 'Hana Sato', email: 'hana.sato@outlook.jp',
+    subject: 'Thanks for the quick fix', day: '2026-12-13', time: '13:15', unread: false, starred: false, folder: 'sent',
+    preview: 'You shipped the avatar fix the same day.',
+    body: ['You shipped the avatar fix the same day we reported it. Appreciated.', 'Hana'],
+  },
+];
+
 export type Store = {
   status: 'loading' | 'ready' | 'error';
   retry: () => void;
@@ -93,6 +165,11 @@ export type Store = {
   unread: number;
   markRead: (id: string) => void;
   markAllRead: () => void;
+
+  mail: Mail[];
+  mailUnread: number;
+  markMailRead: (id: string) => void;
+  toggleStar: (id: string) => void;
 
   board: BoardColumn[];
   moveCard: (cardId: string, toColumn: string, index: number) => void;
@@ -130,7 +207,7 @@ const seedNotifs: Notif[] = [
   { id: 'n5', title: 'Two failed payments', body: 'Retry queue has 2 accounts waiting.', at: ago(2900), read: true },
 ];
 
-const KEY = { orders: 'gaberx-orders-v1', notifs: 'gaberx-notifs-v1', session: 'gaberx-session-v1', board: 'gaberx-board-v1' };
+const KEY = { orders: 'gaberx-orders-v1', notifs: 'gaberx-notifs-v1', session: 'gaberx-session-v1', board: 'gaberx-board-v1', mail: 'gaberx-mail-v1' };
 
 function read<T>(key: string, fallback: T): T {
   const raw = localStorage.getItem(key);
@@ -166,6 +243,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [notifs, setNotifs] = useState<Notif[]>(seedNotifs);
   const [session, setSession] = useState<Session | null>(null);
   const [board, setBoard] = useState<BoardColumn[]>(seedBoard);
+  const [mail, setMail] = useState<Mail[]>(seedMail);
   const [attempt, setAttempt] = useState(0);
 
   // Simulated first load so skeletons and the error path are real, not decorative.
@@ -175,6 +253,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       try {
         setOrders(read(KEY.orders, seedOrders));
         setBoard(read(KEY.board, seedBoard));
+        setMail(read(KEY.mail, seedMail));
         setNotifs(read(KEY.notifs, seedNotifs));
         setSession(read<Session | null>(KEY.session, null));
         setStatus('ready');
@@ -196,6 +275,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (status === 'ready') localStorage.setItem(KEY.board, JSON.stringify(board));
   }, [board, status]);
+
+  useEffect(() => {
+    if (status === 'ready') localStorage.setItem(KEY.mail, JSON.stringify(mail));
+  }, [mail, status]);
 
   useEffect(() => {
     if (status !== 'ready') return;
@@ -244,6 +327,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const unread = notifs.filter((n) => !n.read).length;
 
+  const markMailRead = useCallback((id: string) => {
+    setMail((prev) => prev.map((m) => (m.id === id ? { ...m, unread: false } : m)));
+  }, []);
+
+  const toggleStar = useCallback((id: string) => {
+    setMail((prev) => prev.map((m) => (m.id === id ? { ...m, starred: !m.starred } : m)));
+  }, []);
+
   const moveCard = useCallback((cardId: string, toColumn: string, index: number) => {
     setBoard((prev) => {
       const from = prev.find((c) => c.cards.some((k) => k.id === cardId));
@@ -286,6 +377,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       unread,
       markRead,
       markAllRead,
+      mail,
+      mailUnread: mail.filter((m) => m.unread).length,
+      markMailRead,
+      toggleStar,
       board,
       moveCard,
       addCard,
@@ -293,7 +388,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       signIn,
       signOut,
     }),
-    [status, retry, orders, addOrder, updateOrder, deleteOrder, notifs, unread, markRead, markAllRead, board, moveCard, addCard, session, signIn, signOut],
+    [status, retry, orders, addOrder, updateOrder, deleteOrder, notifs, unread, markRead, markAllRead, mail, markMailRead, toggleStar, board, moveCard, addCard, session, signIn, signOut],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
