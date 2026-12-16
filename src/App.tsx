@@ -327,11 +327,24 @@ function Shell() {
         </nav>
 
         <div className="sidebar-foot">
-          <h4>Trial ends in 6 days</h4>
-          <p>Unlock cohort exports and unlimited seats on Pro.</p>
-          <button className="btn primary" style={{ width: '100%' }} onClick={() => go('settings')}>
-            Manage plan
-          </button>
+          <h4>Support the developer</h4>
+          <p>A star helps other people find this work.</p>
+          <p className="sidebar-name">Ahmed Mohamed</p>
+          <a
+            className="btn primary"
+            style={{ width: '100%' }}
+            href="https://github.com/AhmedMohamedGaber/admin-dashboard"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Star the repo
+          </a>
+          <a className="sidebar-link" href="https://gaberx.netlify.app/" target="_blank" rel="noreferrer">
+            Portfolio
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M7 17 17 7M9 7h8v8" />
+            </svg>
+          </a>
         </div>
       </aside>
 
