@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Card, Chip, Stat } from '../components/ui';
 import DataTable, { type Column } from '../components/DataTable';
 import { useStore } from '../store';
+import { money } from '../lib/money';
 
 type Invoice = {
   id: string;
@@ -55,7 +56,7 @@ export default function Invoices({ onOpenOrder }: { onOpenOrder?: (path: string)
       render: (i) => <Chip tone={i.status}>{i.status}</Chip>,
     },
     { key: 'order', header: 'Order', value: (i) => i.orderId, mobileHide: true, render: (i) => <span className="mono">{i.orderId}</span> },
-    { key: 'amount', header: 'Amount', value: (i) => i.amount, align: 'end', render: (i) => `$${i.amount.toFixed(2)}` },
+    { key: 'amount', header: 'Amount', value: (i) => i.amount, align: 'end', render: (i) => money(i.amount) },
   ];
 
   return (
@@ -71,9 +72,9 @@ export default function Invoices({ onOpenOrder }: { onOpenOrder?: (path: string)
       </div>
 
       <div className="stat-grid three">
-        <div className="stat tone-sage"><Stat label="Collected" value={`$${totals.paid.toFixed(2)}`} /></div>
-        <div className="stat tone-butter"><Stat label="Awaiting payment" value={`$${totals.open.toFixed(2)}`} /></div>
-        <div className="stat tone-sky"><Stat label="Refunded" value={`$${totals.refunded.toFixed(2)}`} /></div>
+        <div className="stat tone-sage"><Stat label="Collected" value={money(totals.paid)} /></div>
+        <div className="stat tone-butter"><Stat label="Awaiting payment" value={money(totals.open)} /></div>
+        <div className="stat tone-sky"><Stat label="Refunded" value={money(totals.refunded)} /></div>
       </div>
 
       <Card>
