@@ -97,7 +97,7 @@ export default function Overview({ onNavigate }: { onNavigate: (r: Route) => voi
             Updated {new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })} · the range picker on the right drives every card below
           </p>
         </div>
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+        <div className="flex flex-wrap items-center gap-2.5">
           <Segmented options={RANGES.map((r) => ({ value: r.value, label: r.label }))} value={range} onChange={setRange} />
           <button
             className="btn primary"
@@ -174,7 +174,7 @@ export default function Overview({ onNavigate }: { onNavigate: (r: Route) => voi
             </button>
           }
         >
-          <div style={{ height: 240 }} key={range}>
+          <div className="h-60" key={range}>
             <LineChart
               series={[{ name: 'Revenue', color: 'var(--chart-2)', values: window.map((d) => d.revenue) }]}
               labels={labels}
@@ -184,7 +184,7 @@ export default function Overview({ onNavigate }: { onNavigate: (r: Route) => voi
         </Card>
 
         <Card title="Where customers come from" subtitle="Share of sessions">
-          <div style={{ display: 'grid', placeItems: 'center', padding: '6px 0 2px' }}>
+          <div className="grid place-items-center pt-1.5 pb-0.5">
             <Donut
               slices={traffic}
               centerValue="41%"
@@ -232,7 +232,7 @@ export default function Overview({ onNavigate }: { onNavigate: (r: Route) => voi
         </Card>
 
         <Card title="Plan mix" subtitle="860 paying · 1,380 free">
-          <div style={{ display: 'grid', placeItems: 'center', padding: '4px 0' }}>
+          <div className="grid place-items-center py-1">
             <Donut
               slices={plansBreakdown}
               centerValue="2,240"
