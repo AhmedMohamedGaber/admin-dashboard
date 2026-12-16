@@ -556,7 +556,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(trimmed)) return 'Enter a valid email address.';
     if (password.length < 4) return 'Password needs at least 4 characters.';
     if (settings.passwordChangedAt && hashPassword(password) !== settings.credential) {
-      return 'That is not the password set in this browser.';
+      return 'That is not the password set in this browser. Use the demo password link to get back in.';
     }
     setSession({ name: nameFromEmail(trimmed), email: trimmed });
     return null;
