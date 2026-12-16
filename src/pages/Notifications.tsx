@@ -1,59 +1,201 @@
 import { useMemo, useState } from 'react';
-import { Card, EmptyState } from '../components/ui';
-import { relativeTime } from '../components/panels';
-import { useStore } from '../store';
+import { useStore, type Notif, type NotifKind, type NotifPrefs } from '../store';
 
 const TABS = ['All', 'Unread', 'Read'] as const;
 
+const KIND_STYLE: Record<NotifKind, { label: string; bg: string }> = {
+  payment: { label: 'Payment', bg: 'var(--accent-soft)' },
+  account: { label: 'Account', bg: 'var(--surface-2)' },
+  report: { label: 'Report', bg: 'var(--surface-2)' },
+  alert: { label: 'Alert', bg: 'var(--accent-soft)' },
+};
+
+const KINDS: { id: NotifKind | 'all'; label: string }[] = [
+  { id: 'all', label: 'Every kind' },
+  { id: 'payment', label: 'Payments' },
+  { id: 'account', label: 'Account' },
+  { id: 'report', label: 'Reports' },
+  { id: 'alert', label: 'Alerts' },
+];
+
+const PREFS: { key: keyof NotifPrefs; label: string; note: string }[] = [
+  { key: 'email', label: 'Email', note: 'Sent to the account address' },
+  { key: 'push', label: 'Push', note: 'Browser notifications, off by default' },
+  { key: 'digest', label: 'Weekly digest', note: 'One summary every Monday morning' },
+];
+
+const when = (iso: string) => {
+  const diff = Date.now() - new Date(iso).getTime();
+  const mins = Math.round(diff / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.round(hours / 24);
+  return `${days}d ago`;
+};
+
+const bucket = (iso: string) => {
+  const age = Date.now() - new Date(iso).getTime();
+  if (age < 86_400_000) return 'Today';
+  if (age < 172_800_000) return 'Yesterday';
+  return 'Earlier';
+};
+
 export default function Notifications() {
-  const { notifs, unread, markRead, markAllRead } = useStore();
+  const { notifs, unread, markRead, markUnread, markAllRead, dismissNotif, notifPrefs, setNotifPref } = useStore();
   const [tab, setTab] = useState<(typeof TABS)[number]>('All');
-  const now = Date.now();
+  const [kind, setKind] = useState<NotifKind | 'all'>('all');
 
   const rows = useMemo(() => {
-    if (tab === 'Unread') return notifs.filter((n) => !n.read);
-    if (tab === 'Read') return notifs.filter((n) => n.read);
-    return notifs;
-  }, [notifs, tab]);
+    let list = [...notifs].sort((a, b) => b.at.localeCompare(a.at));
+    if (tab === 'Unread') list = list.filter((n) => !n.read);
+    if (tab === 'Read') list = list.filter((n) => n.read);
+    if (kind !== 'all') list = list.filter((n) => n.kind === kind);
+    return list;
+  }, [notifs, tab, kind]);
+
+  const groups = useMemo(() => {
+    const map = new Map<string, Notif[]>();
+    for (const n of rows) {
+      const key = bucket(n.at);
+      map.set(key, [...(map.get(key) ?? []), n]);
+    }
+    return [...map.entries()];
+  }, [rows]);
 
   return (
     <div className="page">
       <div className="page-head">
         <div>
           <h1 className="page-title">Notifications</h1>
-          <p className="page-sub">{unread} unread of {notifs.length}</p>
+          <p className="page-sub">
+            {unread} unread of {notifs.length} · read state and channel choices are saved in this browser
+          </p>
         </div>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <div className="segmented" role="tablist">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1 rounded-full bg-surface-2 p-1" role="tablist">
             {TABS.map((t) => (
-              <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
+              <button
+                key={t}
+                role="tab"
+                aria-selected={tab === t}
+                onClick={() => setTab(t)}
+                className={`border-0 rounded-full px-3 py-1 text-[12px] font-semibold ${tab === t ? 'bg-surface text-ink shadow-soft' : 'bg-transparent text-muted'}`}
+              >
                 {t}
               </button>
             ))}
           </div>
-          <button className="btn" onClick={markAllRead} disabled={unread === 0}>Mark all read</button>
+          <button
+            onClick={markAllRead}
+            disabled={unread === 0}
+            className={`rounded-full px-3 py-1.5 text-[12px] font-semibold ${unread === 0 ? 'cursor-default border border-line bg-surface-2 text-muted' : 'btn-ink'}`}
+          >
+            Mark all read
+          </button>
         </div>
       </div>
 
-      <Card>
-        {rows.length === 0 && (
-          <EmptyState title="Nothing here" body="You are all caught up. New alerts will appear here." />
-        )}
-        {rows.length > 0 && (
-          <div className="notif-page-list">
-            {rows.map((n) => (
-              <button key={n.id} className={`notif-row ${n.read ? '' : 'unread'}`} onClick={() => markRead(n.id)}>
-                <span className="notif-dot" aria-hidden />
-                <span className="notif-body">
-                  <strong>{n.title}</strong>
-                  <span>{n.body}</span>
-                </span>
-                <span className="notif-when">{relativeTime(n.at, now)}</span>
+      <div className="grid items-start gap-3 lg:grid-cols-[1fr_280px]">
+        <div className="min-w-0">
+          <div className="mb-2 flex flex-wrap gap-1.5">
+            {KINDS.map((k) => (
+              <button
+                key={k.id}
+                onClick={() => setKind(k.id)}
+                aria-pressed={kind === k.id}
+                className={`border-0 rounded-full px-2.5 py-1 text-[11.5px] font-semibold ${
+                  kind === k.id ? 'bg-ink text-[var(--surface)]' : 'bg-surface-2 text-ink-soft hover:text-ink'
+                }`}
+                style={kind === k.id ? { background: 'var(--ink)', color: 'var(--surface)' } : undefined}
+              >
+                {k.label}
               </button>
             ))}
           </div>
-        )}
-      </Card>
+
+          {groups.length === 0 && (
+            <div className="rounded-[16px] border border-line bg-surface p-4 text-center">
+              <div className="text-[13px] font-semibold text-ink">Nothing here</div>
+              <p className="m-0 mt-1 text-[12px] text-muted">No notifications match this filter. Change the tab or the kind above.</p>
+            </div>
+          )}
+
+          {groups.map(([label, list]) => (
+            <div key={label} className="mb-3">
+              <div className="mb-1 text-[11px] font-bold uppercase tracking-wide text-muted">{label}</div>
+              <div className="overflow-hidden rounded-[16px] border border-line bg-surface">
+                {list.map((n) => {
+                  const style = KIND_STYLE[n.kind];
+                  return (
+                    <div key={n.id} className={`flex items-start gap-2 border-b border-line px-3 py-2 last:border-b-0 ${n.read ? '' : 'bg-surface-2'}`}>
+                      <span
+                        className="mt-1.5 h-2 w-2 shrink-0 rounded-full"
+                        style={{ background: n.read ? 'transparent' : 'var(--accent)', border: n.read ? '1px solid var(--line)' : 'none' }}
+                        aria-hidden="true"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-baseline gap-1.5">
+                          <span className="text-[12.5px] font-semibold text-ink">{n.title}</span>
+                          <span className="rounded-full px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-ink" style={{ background: style.bg }}>
+                            {style.label}
+                          </span>
+                          <span className="text-[11px] text-muted">{when(n.at)}</span>
+                        </div>
+                        <div className="text-[12px] text-muted">{n.body}</div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1">
+                        <button
+                          onClick={() => (n.read ? markUnread(n.id) : markRead(n.id))}
+                          className="rounded-full border border-line bg-surface px-2 py-1 text-[11px] font-semibold text-ink"
+                          aria-label={n.read ? `Mark ${n.title} unread` : `Mark ${n.title} read`}
+                        >
+                          {n.read ? 'Unread' : 'Read'}
+                        </button>
+                        <button
+                          onClick={() => dismissNotif(n.id)}
+                          className="rounded-full border border-line bg-surface px-2 py-1 text-[11px] font-semibold text-muted"
+                          aria-label={`Dismiss ${n.title}`}
+                        >
+                          Dismiss
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="min-w-0 grid gap-2 rounded-[16px] border border-line bg-surface p-3">
+          <div>
+            <div className="text-[13px] font-semibold text-ink">How you hear about it</div>
+            <div className="text-[11.5px] text-muted">Channel choices are saved with the rest of the store</div>
+          </div>
+          {PREFS.map((p) => (
+            <div key={p.key} className="flex items-center justify-between gap-2 border-t border-line pt-2">
+              <div className="min-w-0">
+                <div className="text-[12.5px] font-semibold text-ink">{p.label}</div>
+                <div className="text-[11px] text-muted">{p.note}</div>
+              </div>
+              <button
+                onClick={() => setNotifPref(p.key)}
+                aria-pressed={notifPrefs[p.key]}
+                aria-label={`${p.label} notifications`}
+                className="relative h-6 w-11 shrink-0 rounded-full border-0"
+                style={{ background: notifPrefs[p.key] ? 'var(--accent)' : 'var(--surface-2)' }}
+              >
+                <span
+                  className="absolute top-0.5 h-5 w-5 rounded-full transition-all"
+                  style={{ left: notifPrefs[p.key] ? 22 : 2, background: 'var(--surface)' }}
+                />
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
