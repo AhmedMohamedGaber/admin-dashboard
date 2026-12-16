@@ -975,7 +975,8 @@ tbody tr:hover {
     position: fixed;
     inset: 0 auto 0 0;
     width: 268px;
-    z-index: 50;
+    /* above the phone tab bar, so the drawer covers it instead of sliding under */
+    z-index: 60;
     transform: translateX(-100%);
     transition: transform 0.26s cubic-bezier(0.22, 0.8, 0.3, 1);
     height: 100vh;
@@ -1028,7 +1029,9 @@ tbody tr:hover {
     position: fixed;
     inset: 0;
     background: rgba(30, 20, 10, 0.35);
-    z-index: 45;
+    /* above the phone tab bar, so the whole bar dims instead of half of it
+     * poking out beside the drawer */
+    z-index: 56;
   }
 }
 
@@ -2707,7 +2710,7 @@ th.sortable button:hover { color: var(--ink); }
   .bottom-nav::-webkit-scrollbar { display: none; }
   /* Six items must share one row at 390: flex-basis 0 and min-width 0 stop the
    * last tab being clipped off the right edge. */
-  .bottom-item { flex: 1 1 calc(14.28% - 4px); min-width: 0; font-size: 8.5px; padding-inline: 1px; }
+  .bottom-item { flex: 1 1 calc(20% - 4px); min-width: 0; font-size: 9.5px; padding-inline: 1px; }
   .bottom-item span { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 
@@ -3407,4 +3410,30 @@ th.sortable button:hover { color: var(--ink); }
  * card sits under the bar. Two rows of tabs plus the safe area. */
 @media (max-width: 860px) {
   .page { padding-bottom: calc(140px + env(safe-area-inset-bottom)); }
+}
+
+/* The drawer owns the screen while it is open: the tab bar steps out of the
+ * way instead of showing half of itself beside the drawer. */
+@media (max-width: 860px) {
+  .bottom-nav.is-open { opacity: 0; pointer-events: none; transition: opacity 0.18s ease; }
+}
+
+/* Phone-only close control for the navigation drawer. The collapse button
+ * belongs to the desktop rail and means something different there. */
+.sidebar-close { display: none; }
+@media (max-width: 860px) {
+  .sidebar-close {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--surface-2);
+    color: var(--ink);
+    z-index: 2;
+  }
 }
