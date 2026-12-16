@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
+import { money } from '../lib/money';
 
 export type Seller = { id: string; name: string; value: number; image?: string };
 
-const money = (n: number) => `$${n.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
 
 /**
  * Ranked tiles where the tile height encodes the value. A picture fills the tile when
