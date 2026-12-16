@@ -1,3 +1,5 @@
+![GaberX admin dashboard: the overview page of the live demo](docs/banner.png)
+
 **[Live demo: https://ahmedmohamedgaber.github.io/admin-dashboard/](https://ahmedmohamedgaber.github.io/admin-dashboard/)**
 
 ![GaberX Admin: an admin dashboard built with React, TypeScript and Vite](docs/img/banner.svg)
