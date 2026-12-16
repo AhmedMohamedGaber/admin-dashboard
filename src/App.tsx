@@ -22,6 +22,7 @@ import Invoices from './pages/Invoices';
 import Products from './pages/Products';
 import Team from './pages/Team';
 import UiKit from './pages/UiKit';
+import { ServerError, Maintenance, ComingSoon } from './pages/SystemPages';
 import Orders from './pages/Orders';
 import Settings from './pages/Settings';
 import { customers } from './data/mock';
@@ -36,6 +37,9 @@ export type Route =
   | 'products'
   | 'team'
   | 'uikit'
+  | 'error'
+  | 'maintenance'
+  | 'coming-soon'
   | 'order'
   | 'settings'
   | 'notifications'
@@ -51,6 +55,9 @@ const SECONDARY: { id: Route; label: string }[] = [
   { id: 'uikit', label: 'UI kit' },
   { id: 'blank', label: 'Blank page' },
 ];
+
+const SYSTEM_ROUTES: Route[] = ['error', 'maintenance', 'coming-soon'];
+const SYSTEM_LABELS: Partial<Record<Route, string>> = { error: '500 error', maintenance: 'Maintenance', 'coming-soon': 'Coming soon' };
 
 const AUTH_MODES: AuthMode[] = ['signin', 'signup', 'forgot', 'reset', 'verify'];
 
@@ -161,7 +168,7 @@ function parseHash(): { route: Route; param: string | null } {
   const param = rest.join('/') || null;
   if (head === 'customer' && param) return { route: 'customer', param };
   if (head === 'order' && param) return { route: 'order', param };
-  const known = [...NAV, ...SECONDARY].some((n) => n.id === head);
+  const known = [...NAV.map((n) => n.id), ...SECONDARY.map((n) => n.id), ...SYSTEM_ROUTES].some((id) => id === head);
   return { route: known ? (head as Route) : head ? 'notfound' : 'overview', param: null };
 }
 
@@ -486,7 +493,7 @@ function Shell() {
                     ]
                   : [
                       { label: t('breadcrumb.home'), route: 'overview' as Route },
-                      { label: route === 'notfound' ? '404' : [...NAV, ...SECONDARY].find((n) => n.id === route)?.label ?? route },
+                      { label: route === 'notfound' ? '404' : [...NAV, ...SECONDARY].find((n) => n.id === route)?.label ?? SYSTEM_LABELS[route] ?? route },
                     ]
             }
             onNavigate={go}
@@ -507,6 +514,9 @@ function Shell() {
               {route === 'products' && <Products />}
               {route === 'team' && <Team />}
               {route === 'uikit' && <UiKit />}
+              {route === 'error' && <ServerError />}
+              {route === 'maintenance' && <Maintenance />}
+              {route === 'coming-soon' && <ComingSoon />}
               {route === 'customer' && <CustomerDetail id={param ?? ''} onOpenOrder={open} />}
               {route === 'order' && <OrderDetail id={param ?? ''} onOpenCustomer={open} />}
               {route === 'settings' && <Settings />}
