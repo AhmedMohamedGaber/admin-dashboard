@@ -1,7 +1,31 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../store';
 import { EASE } from './motion';
+
+function useNow(intervalMs: number) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), intervalMs);
+    return () => clearInterval(t);
+  }, [intervalMs]);
+  return now;
+}
+
+/** Renders a timestamp as a relative time that stays current. */
+export function relativeTime(iso: string, now: number) {
+  const t = Date.parse(iso);
+  if (Number.isNaN(t)) return '';
+  const secs = Math.round((now - t) / 1000);
+  if (secs < 45) return 'just now';
+  const mins = Math.round(secs / 60);
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.round(hours / 24);
+  if (days < 7) return `${days}d ago`;
+  return new Date(t).toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
+}
 
 function useOutside(open: boolean, close: () => void) {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -26,6 +50,7 @@ function useOutside(open: boolean, close: () => void) {
 export function NotificationsPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { notifs, unread, markRead, markAllRead } = useStore();
   const ref = useOutside(open, onClose);
+  const now = useNow(30_000);
 
   return (
     <div className="pop-wrap" ref={ref}>
@@ -56,7 +81,7 @@ export function NotificationsPanel({ open, onClose }: { open: boolean; onClose: 
                     <strong>{n.title}</strong>
                     <span>{n.body}</span>
                   </span>
-                  <span className="notif-when">{n.when}</span>
+                  <span className="notif-when">{relativeTime(n.at, now)}</span>
                 </button>
               ))}
             </div>
@@ -83,10 +108,10 @@ export function ProfileMenu({ open, onClose }: { open: boolean; onClose: () => v
             transition={{ duration: 0.2, ease: EASE }}
           >
             <div className="profile-card">
-              <div className="avatar avatar-lg">{(session?.name ?? 'Lufo').slice(0, 2).toUpperCase()}</div>
+              <div className="avatar avatar-lg">{(session?.name ?? 'GaberX').slice(0, 2).toUpperCase()}</div>
               <div>
-                <strong>{session?.name ?? 'Lufo admin'}</strong>
-                <span>{session?.email ?? 'admin@lufo.app'}</span>
+                <strong>{session?.name ?? 'GaberX admin'}</strong>
+                <span>{session?.email ?? 'admin@gaberx.app'}</span>
               </div>
             </div>
             <div className="profile-meta">
