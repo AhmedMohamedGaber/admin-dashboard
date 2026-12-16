@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useStore } from '../store';
+import { money } from '../lib/money';
 
 // The seeded orders cover eight days, so the ranges are built to that span:
 // a filter that cannot change the numbers is a lie on a demo page.
@@ -9,7 +10,6 @@ const RANGES = [
   { id: 'all', label: 'All orders', days: 0 },
 ] as const;
 
-const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 const day = (iso: string) => new Date(`${iso}T00:00:00`).getTime();
 const DAY_MS = 86_400_000;
 
