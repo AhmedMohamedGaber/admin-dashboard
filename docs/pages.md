@@ -10,8 +10,8 @@ Route convention: hash routing, so every page is reachable as `#/<route>`.
 | --- | --- | --- | --- |
 | Overview | `#/overview` | base | KPI cards with sparklines and a 7/30/90 range, revenue chart with hover, traffic and plan donuts, activity feed |
 | Analytics | `#/analytics` | base | range and metric switches, line chart, bars, funnel, channel mix, retention cohorts |
-| Customers | `#/customers` | base | 96 seeded accounts, search, status filter, sortable columns, pagination, detail drawer, copy ID |
-| Orders | `#/orders` | base | create, edit, delete with validation and confirm, search, filter, pagination, loading, empty and error states |
+| Customers | `#/customers` | base + B | 96 seeded accounts on the shared data table: search, status filter, sortable columns, column visibility, density, CSV export, row selection, pagination; rows open the customer profile |
+| Orders | `#/orders` | base + B | create, edit, delete with validation and confirm, search, filter, pagination, loading, empty and error states; rows open the order detail with a printable invoice |
 | Settings | `#/settings` | A | five tabs: Account, Security, Billing, Notifications, Connections |
 | Notifications | `#/notifications` | A | all / unread / read, mark all read, relative timestamps |
 | Activity | `#/activity` | A | timeline with kind chips and a by-type summary |
@@ -28,7 +28,8 @@ Route convention: hash routing, so every page is reachable as `#/<route>`.
 
 | Page | Stage | Notes |
 | --- | --- | --- |
-| Customer detail | B | tabs: overview, orders, billing, notes |
+| Customer detail | `#/customer/<id>` | B | live | header with plan and status, four stat cards, tabs: overview, orders, billing, notes with notes saved locally |
+| Order detail | `#/order/<id>` | B | live | status progress, invoice with subtotal, 5% tax and total, print and email actions, customer and payment cards |
 | Order detail and invoice | B | printable invoice layout |
 | Products, categories | B | list, detail, category tree |
 | Invoices | B | list, preview, edit, add |
