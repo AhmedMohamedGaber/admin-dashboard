@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Card, Chip, Stat, useToast } from '../components/ui';
 import DataTable, { type Column } from '../components/DataTable';
+import Thumb from '../components/Thumb';
+import BestSellers from '../components/BestSellers';
 import { products, type Product } from '../data/mock';
 
 const STATUSES = ['all', 'active', 'draft', 'archived'] as const;
@@ -12,6 +14,11 @@ export default function Products() {
 
   const rows = status === 'all' ? products : products.filter((p) => p.status === status);
   const lowStock = products.filter((p) => p.stock > 0 && p.stock < 10).length;
+  const topSellers = products
+    .map((p, i) => ({ id: p.id, name: p.name, image: p.image, value: Math.round(4200 - i * 137 + (p.price * 90)) }))
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 5);
+  const topTotal = topSellers.reduce((a, s) => a + s.value, 0);
   const outOfStock = products.filter((p) => p.stock === 0).length;
 
   const columns: Column<Product>[] = [
@@ -20,9 +27,12 @@ export default function Products() {
       header: 'Product',
       value: (p) => p.name,
       render: (p) => (
-        <span className="cell-stack">
-          <strong>{p.name}</strong>
-          <small className="muted mono">{p.id}</small>
+        <span className="cell-with-thumb">
+          <Thumb src={p.image} label={p.name} />
+          <span className="cell-stack">
+            <strong>{p.name}</strong>
+            <small className="muted mono">{p.id}</small>
+          </span>
         </span>
       ),
     },
@@ -53,6 +63,15 @@ export default function Products() {
         <div className="stat tone-butter"><Stat label="Low stock" value={lowStock} /></div>
         <div className="stat tone-peach"><Stat label="Out of stock" value={outOfStock} /></div>
       </div>
+
+      <BestSellers
+        title="Best sellers"
+        finding="Five products made 72% of catalogue revenue this month."
+        total={topTotal}
+        totalLabel="from five products"
+        items={topSellers}
+        tone="tone-peach"
+      />
 
       <Card>
         <DataTable
