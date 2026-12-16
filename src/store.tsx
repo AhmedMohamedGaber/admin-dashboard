@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { team as seedTeam, type Role as TeamRole, type TeamUser } from './data/mock';
+export type { TeamRole };
 
 /* ------------------------------------------------------------------ types */
 
@@ -212,6 +213,8 @@ export type Settings = {
   verified: boolean;
   revokedSessions: string[];
   connections: string[];
+  /* The role this browser is signed in as. The demo switch lives in Settings. */
+  role: string;
 };
 
 const seedSettings: Settings = {
@@ -225,6 +228,7 @@ const seedSettings: Settings = {
   verified: false,
   revokedSessions: [],
   connections: ['stripe', 'slack'],
+  role: 'Owner',
 };
 
 export type Store = {
@@ -281,6 +285,13 @@ export type Store = {
   roles: Role[];
   togglePerm: (roleId: string, perm: string) => void;
   addRole: (name: string) => void;
+
+  /** The role this browser is signed in as. */
+  role: string;
+  setRole: (role: string) => void;
+  /** Whether the signed-in role holds a permission. Pages use it to disable buttons;
+   *  the store refuses the action itself either way. */
+  can: (cap: string) => boolean;
 
   board: BoardColumn[];
   moveCard: (cardId: string, toColumn: string, index: number) => void;
@@ -471,15 +482,15 @@ export type Role = {
 const seedRoles: Role[] = [
   {
     id: 'R-01', name: 'Owner', description: 'The account holder, every permission, cannot be edited', members: 1, locked: true,
-    perms: ['orders.view', 'orders.edit', 'orders.delete', 'customers.view', 'customers.edit', 'products.view', 'products.edit', 'invoices.view', 'invoices.refund', 'team.view', 'team.edit', 'settings.view', 'settings.edit'],
+    perms: ['orders.view', 'orders.edit', 'orders.delete', 'customers.view', 'customers.edit', 'products.view', 'products.edit', 'invoices.view', 'invoices.refund', 'team.view', 'team.edit', 'settings.view', 'settings.edit', 'workspace.write'],
   },
   {
     id: 'R-02', name: 'Admin', description: 'Runs the store day to day, everything except billing and roles', members: 2, locked: false,
-    perms: ['orders.view', 'orders.edit', 'orders.delete', 'customers.view', 'customers.edit', 'products.view', 'products.edit', 'invoices.view', 'invoices.refund', 'team.view'],
+    perms: ['orders.view', 'orders.edit', 'orders.delete', 'customers.view', 'customers.edit', 'products.view', 'products.edit', 'invoices.view', 'invoices.refund', 'team.view', 'workspace.write'],
   },
   {
     id: 'R-03', name: 'Editor', description: 'Catalogue and content, no money and no people', members: 4, locked: false,
-    perms: ['products.view', 'products.edit', 'orders.view'],
+    perms: ['products.view', 'products.edit', 'orders.view', 'workspace.write'],
   },
   {
     id: 'R-04', name: 'Support', description: 'Answers customers, reads orders, never deletes', members: 3, locked: false,
@@ -643,6 +654,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const addOrder = useCallback((o: Omit<Order, 'id'>) => {
+    if (!can('orders.edit')) return;
     setOrders((list) => {
       const nextNum = 2042 + list.filter((x) => x.id.startsWith('ORD-2')).length;
       return [{ ...o, id: `ORD-${nextNum}` }, ...list];
@@ -650,10 +662,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const updateOrder = useCallback((id: string, patch: Partial<Omit<Order, 'id'>>) => {
+    if (!can('orders.edit')) return;
     setOrders((list) => list.map((o) => (o.id === id ? { ...o, ...patch } : o)));
   }, []);
 
   const deleteOrder = useCallback((id: string) => {
+    if (!can('orders.delete')) return;
     setOrders((list) => list.filter((o) => o.id !== id));
   }, []);
 
@@ -682,6 +696,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const addProduct = useCallback((p: Omit<Product, 'id'>) => {
+    if (!can('products.edit')) return;
     setProducts((list) => {
       const next = 2101 + list.length + 1;
       return [{ ...p, id: `PRD-${next}` }, ...list];
@@ -689,10 +704,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const updateProduct = useCallback((id: string, patch: Partial<Omit<Product, 'id'>>) => {
+    if (!can('products.edit')) return;
     setProducts((list) => list.map((p) => (p.id === id ? { ...p, ...patch } : p)));
   }, []);
 
   const deleteProduct = useCallback((id: string) => {
+    if (!can('products.edit')) return;
     setProducts((list) => list.filter((p) => p.id !== id));
   }, []);
 
@@ -733,11 +750,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const unread = notifs.filter((n) => !n.read).length;
 
+  const role = settings.role;
+  const can = useCallback(
+    (cap: string) => (roles.find((r) => r.name === role)?.perms ?? []).includes(cap),
+    [roles, role],
+  );
+  const setRole = useCallback((next: string) => {
+    setSettings((prev) => ({ ...prev, role: next }));
+  }, []);
+
   const markMailRead = useCallback((id: string) => {
     setMail((prev) => prev.map((m) => (m.id === id ? { ...m, unread: false } : m)));
   }, []);
 
   const sendChat = useCallback((threadId: string, text: string) => {
+    if (!can('workspace.write')) return;
     const clean = text.trim();
     if (!clean) return;
     const now = new Date();
@@ -752,6 +779,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const togglePerm = useCallback((roleId: string, perm: string) => {
+    if (!can('team.edit')) return;
     setRoles((prev) =>
       prev.map((r) => {
         if (r.id !== roleId || r.locked) return r;
@@ -762,6 +790,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const addRole = useCallback((name: string) => {
+    if (!can('team.edit')) return;
     const clean = name.trim();
     if (!clean) return;
     setRoles((prev) => [
@@ -771,10 +800,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setBilling = useCallback((patch: Partial<Billing>) => {
+    if (!can('settings.edit')) return;
     setBillingState((prev) => ({ ...prev, ...patch }));
   }, []);
 
   const addFolder = useCallback((name: string, parent: string | null) => {
+    if (!can('workspace.write')) return;
     const clean = name.trim();
     if (!clean) return;
     setFiles((prev) => [
@@ -791,6 +822,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const deleteFile = useCallback((id: string) => {
+    if (!can('workspace.write')) return;
     setFiles((prev) => prev.filter((f) => f.id !== id && f.parent !== id));
   }, []);
 
@@ -803,6 +835,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const sendMail = useCallback((draft: { to: string; subject: string; body: string }) => {
+    if (!can('workspace.write')) return '';
     const now = new Date();
     const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -829,10 +862,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [settings.name, settings.email]);
 
   const addEvent = useCallback((e: Omit<CalEvent, 'id'>) => {
+    if (!can('workspace.write')) return;
     setEvents((prev) => [...prev, { ...e, id: `EV-${Date.now()}` }]);
   }, []);
 
   const inviteMember = useCallback((m: { email: string; role: TeamRole }) => {
+    if (!can('team.edit')) return;
     const email = m.email.trim().toLowerCase();
     setTeam((prev) => [
       ...prev,
@@ -841,6 +876,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const moveCard = useCallback((cardId: string, toColumn: string, index: number) => {
+    if (!can('workspace.write')) return;
     setBoard((prev) => {
       const from = prev.find((c) => c.cards.some((k) => k.id === cardId));
       const card = from?.cards.find((k) => k.id === cardId);
@@ -855,6 +891,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const addCard = useCallback((column: string, title: string) => {
+    if (!can('workspace.write')) return;
     setBoard((prev) =>
       prev.map((c) =>
         c.id === column
@@ -913,6 +950,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       roles,
       togglePerm,
       addRole,
+      role,
+      setRole,
+      can,
       board,
       moveCard,
       addCard,
@@ -923,7 +963,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       signOut,
       rememberMe,
     }),
-    [status, retry, orders, addOrder, updateOrder, deleteOrder, notifs, unread, markRead, markUnread, markAllRead, dismissNotif, notifPrefs, setNotifPref, settings, saveSettings, products, addProduct, updateProduct, deleteProduct, mail, markMailRead, toggleStar, sendMail, events, addEvent, team, inviteMember, chat, sendChat, markChatRead, files, addFolder, deleteFile, billing, setBilling, roles, togglePerm, addRole, board, moveCard, addCard, session, signIn, signUp, completeSignUp, signOut, rememberMe],
+    [status, retry, orders, addOrder, updateOrder, deleteOrder, notifs, unread, markRead, markUnread, markAllRead, dismissNotif, notifPrefs, setNotifPref, settings, saveSettings, products, addProduct, updateProduct, deleteProduct, mail, markMailRead, toggleStar, sendMail, events, addEvent, team, inviteMember, chat, sendChat, markChatRead, files, addFolder, deleteFile, billing, setBilling, roles, togglePerm, addRole, role, setRole, can, board, moveCard, addCard, session, signIn, signUp, completeSignUp, signOut, rememberMe],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
