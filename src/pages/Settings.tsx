@@ -21,9 +21,27 @@ const DEVICES = [
 ];
 
 const APPS = [
-  { id: 'stripe', name: 'Stripe', does: 'Payouts and invoices', stop: 'Invoice sync stops and the Billing tab keeps the last total it saw.' },
-  { id: 'slack', name: 'Slack', does: 'Alerts to #growth', stop: 'Alerts stop posting to #growth.' },
-  { id: 'zapier', name: 'Zapier', does: 'Two zaps, new orders to a sheet', stop: 'New orders stop reaching the sheet.' },
+  {
+    id: 'stripe',
+    name: 'Stripe',
+    does: 'Payouts and invoices',
+    start: 'Payouts and invoices start syncing as soon as it is connected.',
+    stop: 'Invoice sync stops and the Billing tab keeps the last total it saw.',
+  },
+  {
+    id: 'slack',
+    name: 'Slack',
+    does: 'Alerts to #growth',
+    start: 'Alerts start posting to #growth as soon as it is connected.',
+    stop: 'Alerts stop posting to #growth.',
+  },
+  {
+    id: 'zapier',
+    name: 'Zapier',
+    does: 'Two zaps, new orders to a sheet',
+    start: 'New orders start reaching the sheet as soon as it is connected.',
+    stop: 'New orders stop reaching the sheet.',
+  },
 ];
 
 const TIMEZONES = ['Asia/Riyadh', 'Africa/Cairo', 'Europe/Berlin', 'Europe/Lisbon', 'America/New_York', 'Asia/Tokyo'];
@@ -525,7 +543,7 @@ function ConnectionsSection() {
                 {on ? 'Disconnect' : 'Connect'}
               </button>
             </div>
-            <p className="m-0 text-[11.5px] text-muted">{on ? app.stop : `${app.does} starts as soon as it is connected.`}</p>
+            <p className="m-0 text-[11.5px] text-muted">{on ? app.stop : app.start}</p>
           </Card>
         );
       })}
