@@ -15,19 +15,39 @@ A front-end admin dashboard for GaberX, a demo online store: Nineteen routes, a 
 
 ## Screenshots
 
-![Overview: a revenue story card, four KPI cards, a revenue chart and two donuts](docs/img/overview.svg)
-*Overview: one story card for the selected range, four KPI cards that count up, a revenue chart and two donuts.*
+Every route, captured from the deployed app at 1100px wide.
 
-![Analytics: conversion goal, revenue over time, revenue by period and retention](docs/img/analytics.svg)
-*Analytics: every chart recomputed from the same daily series, with a funnel, channel mix and a retention cohort table.*
+| | |
+| --- | --- |
+| [![Overview](docs/img/gallery/overview.jpg)](docs/img/gallery/overview.jpg) | [![Analytics](docs/img/gallery/analytics.jpg)](docs/img/gallery/analytics.jpg) |
+| **Overview**: Story card, four KPI cards, a revenue chart and two donuts | **Analytics**: Funnel, channel mix and a monthly retention cohort table |
+| [![Customers](docs/img/gallery/customers.jpg)](docs/img/gallery/customers.jpg) | [![Customer profile](docs/img/gallery/customer-detail.jpg)](docs/img/gallery/customer-detail.jpg) |
+| **Customers**: Search, filters, sorting, column visibility and pagination | **Customer profile**: Four stat cards and tabs for orders, billing and notes |
+| [![Orders](docs/img/gallery/orders.jpg)](docs/img/gallery/orders.jpg) | [![Order detail](docs/img/gallery/order-detail.jpg)](docs/img/gallery/order-detail.jpg) |
+| **Orders**: Create, edit and delete through a validated modal | **Order detail**: A three-step progress bar and a printable invoice |
+| [![Invoices](docs/img/gallery/invoices.jpg)](docs/img/gallery/invoices.jpg) | [![Products](docs/img/gallery/products.jpg)](docs/img/gallery/products.jpg) |
+| **Invoices**: 140 invoices derived from the order data, to the cent | **Products**: Catalogue with live, low-stock and out-of-stock totals |
+| [![Users and roles](docs/img/gallery/team.jpg)](docs/img/gallery/team.jpg) | [![Settings](docs/img/gallery/settings.jpg)](docs/img/gallery/settings.jpg) |
+| **Users and roles**: The team, a role filter and a card per role | **Settings**: Profile form with per-field validation and inline errors |
+| [![Notifications](docs/img/gallery/notifications.jpg)](docs/img/gallery/notifications.jpg) | [![Activity](docs/img/gallery/activity.jpg)](docs/img/gallery/activity.jpg) |
+| **Notifications**: The notifications page | **Activity**: The activity feed |
+| [![Profile](docs/img/gallery/profile.jpg)](docs/img/gallery/profile.jpg) | [![UI kit](docs/img/gallery/uikit.jpg)](docs/img/gallery/uikit.jpg) |
+| **Profile**: Your profile | **UI kit**: Every control in one place, built from the same primitives |
+| [![500](docs/img/gallery/error.jpg)](docs/img/gallery/error.jpg) | [![Maintenance](docs/img/gallery/maintenance.jpg)](docs/img/gallery/maintenance.jpg) |
+| **500**: The error page | **Maintenance**: The maintenance page |
+| [![Coming soon](docs/img/gallery/coming-soon.jpg)](docs/img/gallery/coming-soon.jpg) | [![404](docs/img/gallery/notfound.jpg)](docs/img/gallery/notfound.jpg) |
+| **Coming soon**: The coming-soon page | **404**: The not found page |
+| [![Sign in](docs/img/gallery/signin.jpg)](docs/img/gallery/signin.jpg) |  |
+| **Sign in**: The demo workspace accepts any email and a four-character password |  |
 
-![Customers: a searchable, sortable table with status chips, plan, MRR and pagination](docs/img/customers.svg)
-*Customers: search, filter, sort, column visibility, CSV export, row selection and a profile drawer.*
+### On a phone
 
-![Overview in dark theme](docs/img/overview-dark.svg)
-*Dark theme: the same layout on its own palette, switched with a circular wipe.*
-
----
+| | |
+| --- | --- |
+| [![Overview](docs/img/gallery/m-overview.jpg)](docs/img/gallery/m-overview.jpg) | [![Customers](docs/img/gallery/m-customers.jpg)](docs/img/gallery/m-customers.jpg) |
+| **Overview**: The same overview at 420px | **Customers**: Tables stack into rows |
+| [![Orders](docs/img/gallery/m-orders.jpg)](docs/img/gallery/m-orders.jpg) | [![Settings](docs/img/gallery/m-settings.jpg)](docs/img/gallery/m-settings.jpg) |
+| **Orders**: Orders on a phone | **Settings**: A form on a phone |
 
 ## Features
 
