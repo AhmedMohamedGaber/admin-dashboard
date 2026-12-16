@@ -1,3 +1,4 @@
+import { deniedReason } from '../lib/access';
 import { useMemo, useState } from 'react';
 import { useStore, type Mail } from '../store';
 
@@ -16,7 +17,8 @@ const initials = (name: string) =>
     .toUpperCase();
 
 export default function Inbox() {
-  const { mail, markMailRead, toggleStar, sendMail } = useStore();
+  const { mail, markMailRead, toggleStar, sendMail, can, role } = useStore();
+  const canWrite = can('workspace.write');
   const [folder, setFolder] = useState<'inbox' | 'sent' | 'archive'>('inbox');
   const [query, setQuery] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
@@ -77,7 +79,9 @@ export default function Inbox() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => { setComposing((c) => !c); setError(''); }}
-            className="btn-ink rounded-full px-3 py-1.5 text-[12px] font-semibold"
+            disabled={!canWrite}
+            title={canWrite ? undefined : deniedReason(role, 'workspace.write', 'compose mail')}
+            className="btn-ink rounded-full px-3 py-1.5 text-[12px] font-semibold disabled:cursor-not-allowed disabled:opacity-50"
           >
             {composing ? 'Close' : 'Compose'}
           </button>
