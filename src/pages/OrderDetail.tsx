@@ -56,8 +56,13 @@ export default function OrderDetail({ id }: { id: string }) {
   const subtotal = order.amount;
   const tax = Math.round(subtotal * 0.05 * 100) / 100;
   const total = Math.round((subtotal + tax) * 100) / 100;
-  const reached = order.status === 'paid' ? 2 : order.status === 'pending' ? 1 : 0;
-  const stalled = order.status === 'failed' || order.status === 'refunded';
+  /* A refunded order was placed and paid before the money went back, so it keeps both
+   * steps rather than reading as an order that never happened. */
+  const refunded = order.status === 'refunded';
+  const paid = order.status === 'paid' || refunded;
+  const reached = paid ? 2 : order.status === 'pending' ? 1 : 0;
+  /* Nothing is in flight on a refunded order, so the third step is simply not reached. */
+  const stalled = refunded;
   const invoiceNo = order.id.replace('ORD', 'INV');
 
   return (
@@ -81,7 +86,7 @@ export default function OrderDetail({ id }: { id: string }) {
         </div>
       </div>
 
-      <Card className="print-hide" title="Progress">
+      <Card className="print-hide" title={refunded ? 'Progress · refunded' : 'Progress'}>
         <ol className="steps">
           {STEPS.map((s, i) => (
             <li key={s} className={i < reached ? 'done' : i === reached && !stalled ? 'current' : ''}>
@@ -90,6 +95,12 @@ export default function OrderDetail({ id }: { id: string }) {
             </li>
           ))}
         </ol>
+        {refunded && (
+          <p className="m-0 mt-2 text-[11.5px] text-muted">
+            Paid on {fmtDate(order.date)} and refunded in full afterwards. The invoice keeps the payment because the
+            payment really happened.
+          </p>
+        )}
       </Card>
 
       <div className="two-col">
@@ -116,7 +127,7 @@ export default function OrderDetail({ id }: { id: string }) {
               <div>
                 <span>Payment</span>
                 <strong>Card ending 4242</strong>
-                <p>Status: {order.status}</p>
+                <p>Status: {refunded ? 'paid, then refunded in full' : order.status}</p>
               </div>
             </div>
 
@@ -164,10 +175,15 @@ export default function OrderDetail({ id }: { id: string }) {
             <dl className="deflist">
               <div><dt>Method</dt><dd>Visa ending 4242</dd></div>
               <div><dt>Channel</dt><dd>{order.channel}</dd></div>
-              <div><dt>Captured</dt><dd>{order.status === 'paid' ? fmtDate(order.date) : 'Not yet'}</dd></div>
+              <div><dt>Captured</dt><dd>{paid ? fmtDate(order.date) : 'Not yet'}</dd></div>
+              {refunded && <div><dt>Refund</dt><dd>Full, back to the card</dd></div>}
             </dl>
-            <button className="btn block" onClick={() => toast(order.status === 'paid' ? 'Refund request created.' : 'Nothing to refund on this order.')}>
-              {order.status === 'paid' ? 'Refund order' : 'Refund unavailable'}
+            <button
+              className="btn block"
+              disabled={refunded}
+              onClick={() => toast(order.status === 'paid' ? 'Refund request created.' : 'Nothing to refund on this order.')}
+            >
+              {refunded ? 'Refunded in full' : order.status === 'paid' ? 'Refund order' : 'Refund unavailable'}
             </button>
           </Card>
         </div>
