@@ -301,7 +301,7 @@ function readAuthMode(): AuthMode {
 
 function Shell() {
   const { status, session, unread } = useStore();
-  const { t, lang, setLang } = useI18n();
+  const { t } = useI18n();
   const [{ route, param }, setLoc] = useState(parseHash);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => (localStorage.getItem('gaberx-theme') as 'light' | 'dark') ?? 'light');
   const [collapsed, setCollapsed] = useState<boolean>(() => localStorage.getItem('gaberx-sidebar') === 'collapsed');
@@ -530,10 +530,6 @@ function Shell() {
           </div>
 
           <div className="topbar-actions">
-            <div className="segmented lang-switch" role="group" aria-label={t('common.language')}>
-              <button type="button" className={lang === 'en' ? 'on' : ''} onClick={() => setLang('en')}>EN</button>
-              <button type="button" className={lang === 'ar' ? 'on' : ''} onClick={() => setLang('ar')}>AR</button>
-            </div>
             <motion.button
               className="icon-btn"
               onClick={toggleTheme}
@@ -661,7 +657,7 @@ function Shell() {
               {route === 'maintenance' && <Maintenance />}
               {route === 'coming-soon' && <ComingSoon />}
               {route === 'customer' && <CustomerDetail id={param ?? ''} onOpenOrder={open} />}
-              {route === 'order' && <OrderDetail id={param ?? ''} onOpenCustomer={open} />}
+              {route === 'order' && <OrderDetail id={param ?? ''} />}
               {route === 'calendar' && <Calendar onNavigate={go} />}
               {route === 'kanban' && <Kanban />}
               {route === 'inbox' && <Inbox />}
