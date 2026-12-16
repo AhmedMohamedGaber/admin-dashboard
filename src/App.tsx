@@ -22,6 +22,7 @@ import Files from './pages/Files';
 import Billing from './pages/Billing';
 import Reports from './pages/Reports';
 import Roles from './pages/Roles';
+import Pricing from './pages/Pricing';
 import Customers from './pages/Customers';
 import CustomerDetail from './pages/CustomerDetail';
 import OrderDetail from './pages/OrderDetail';
@@ -45,6 +46,7 @@ export type Route =
   | 'billing'
   | 'reports'
   | 'roles'
+  | 'pricing'
   | 'customers'
   | 'customer'
   | 'orders'
@@ -99,6 +101,12 @@ const ICONS: Record<string, JSX.Element> = {
       <circle cx="5" cy="12" r="1.4" />
       <circle cx="12" cy="12" r="1.4" />
       <circle cx="19" cy="12" r="1.4" />
+    </svg>
+  ),
+  pricing: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M20.6 13.4 12 22l-9-9 8.6-8.6L21 3z" />
+      <circle cx="16.5" cy="7.5" r="1.2" />
     </svg>
   ),
   roles: (
@@ -224,6 +232,7 @@ const NAV: { id: Route; label: string; short?: string }[] = [
   { id: 'billing', label: 'Billing' },
   { id: 'reports', label: 'Reports' },
   { id: 'roles', label: 'Permissions', short: 'Permissions' },
+  { id: 'pricing', label: 'Pricing and plans', short: 'Pricing' },
   { id: 'customers', label: 'Customers' },
   { id: 'orders', label: 'Orders' },
   { id: 'invoices', label: 'Invoices' },
@@ -253,6 +262,7 @@ const PHONE_SLOTS: { id: string; label: string; route: Route; matches: Route[] }
       'files',
       'billing',
       'roles',
+      'pricing',
       'invoices',
       'products',
       'team',
@@ -649,6 +659,7 @@ function Shell() {
               {route === 'billing' && <Billing />}
               {route === 'reports' && <Reports />}
               {route === 'roles' && <Roles />}
+              {route === 'pricing' && <Pricing />}
               {route === 'settings' && <Settings />}
               {route === 'notifications' && <Notifications />}
               {route === 'activity' && <Activity />}
