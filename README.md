@@ -30,7 +30,7 @@ Every route, captured from the deployed app at 1100px wide.
 | [![Users and roles](docs/img/gallery/team.jpg)](docs/img/gallery/team.jpg) | [![Settings](docs/img/gallery/settings.jpg)](docs/img/gallery/settings.jpg) |
 | **Users and roles**: The team, a role filter and a card per role | **Settings**: Profile form with per-field validation and inline errors |
 | [![Notifications](docs/img/gallery/notifications.jpg)](docs/img/gallery/notifications.jpg) | [![Activity](docs/img/gallery/activity.jpg)](docs/img/gallery/activity.jpg) |
-| **Notifications**: The notifications page | **Activity**: The activity feed |
+| **Notifications**: A grouped notification centre with read state | **Activity**: The activity feed |
 | [![Profile](docs/img/gallery/profile.jpg)](docs/img/gallery/profile.jpg) | [![UI kit](docs/img/gallery/uikit.jpg)](docs/img/gallery/uikit.jpg) |
 | **Profile**: Your profile | **UI kit**: Every control in one place, built from the same primitives |
 | [![500](docs/img/gallery/error.jpg)](docs/img/gallery/error.jpg) | [![Maintenance](docs/img/gallery/maintenance.jpg)](docs/img/gallery/maintenance.jpg) |
@@ -104,7 +104,7 @@ Twenty-seven routes, all client-side. There is no server and no router package: 
 | `#team` | Users and roles | The team, a role filter and a card per role |
 | `#uikit` | UI kit | Every control in one place, built from the same primitives the app uses |
 | `#settings` | Settings | Profile form with per-field validation and the stored preferences |
-| `#notifications` | Notifications | The notifications page |
+| `#notifications` | Notifications | Grouped by day, filterable by kind and read state, with per-row read, unread and dismiss and channel preferences |
 | `#activity` | Activity | The activity feed |
 | `#profile` | Profile | Your profile |
 | `#error` | 500 error | The error page |
@@ -131,7 +131,7 @@ Twenty-seven routes, all client-side. There is no server and no router package: 
 - React 18 with TypeScript 5 in strict mode
 - Vite 5 for the dev server and the build
 - framer-motion for layout, page transitions and entrance animation
-- DM Sans, self-hosted through \\`@fontsource-variable/dm-sans\\`
+- DM Sans, self-hosted through `@fontsource-variable/dm-sans`
 - Charts drawn as plain SVG, and CSS built on design tokens
 - No chart library, no icon package, no CSS framework, no runtime network requests
 
@@ -139,25 +139,25 @@ Twenty-seven routes, all client-side. There is no server and no router package: 
 
 Requires Node.js 18 or newer.
 
-\\`\\`\\`bash
+```bash
 git clone https://github.com/AhmedMohamedGaber/admin-dashboard.git
 cd admin-dashboard
 npm install
 npm run dev
-\\`\\`\\`
+```
 
-Vite prints a local URL, usually \\`http://localhost:5173/admin-dashboard/\\`. Sign in with any valid email and a password of at least four characters; \\`noor@gaberx.app\\` is pre-filled.
+Vite prints a local URL, usually `http://localhost:5173/admin-dashboard/`. Sign in with any valid email and a password of at least four characters; `noor@gaberx.app` is pre-filled.
 
-\\`\\`\\`bash
+```bash
 npm run build # type-check with tsc, then build to dist/
 npm run preview # serve the built output locally
-\\`\\`\\`
+```
 
-There are no environment variables to set. The app reads no \\`.env\\` file and makes no outbound requests.
+There are no environment variables to set. The app reads no `.env` file and makes no outbound requests.
 
 ## Project structure
 
-\\`\\`\\`
+```
 src/
  main.tsx React entry point, bundled font and global styles
  App.tsx shell: sidebar, top bar, search, hash routing, theme wipe
@@ -169,13 +169,13 @@ src/
  Team, Settings, Profile, Activity, UiKit, auth, system pages
 docs/ architecture, setup, pages, screenshots
 .github/workflows/ the GitHub Pages deploy workflow
-\\`\\`\\`
+```
 
-\\`src/data/mock.ts\\` builds its data from a seeded generator, so the numbers are identical on every reload and every build. \\`src/store.tsx\\` owns everything a user can change and writes it to \\`localStorage\\`.
+`src/data/mock.ts` builds its data from a seeded generator, so the numbers are identical on every reload and every build. `src/store.tsx` owns everything a user can change and writes it to `localStorage`.
 
 ## Data and persistence
 
-State that survives a reload lives in \\`localStorage\\`: \\`gaberx-orders-v1\\`, \\`gaberx-notifs-v1\\`, \\`gaberx-session-v1\\`, \\`gaberx-theme\\` and \\`gaberx-sidebar\\`. A corrupt orders or notifications value puts the store into its error state, which the Orders page surfaces with a retry that resets the stored data.
+State that survives a reload lives in `localStorage`: `gaberx-orders-v1`, `gaberx-notifs-v1`, `gaberx-notif-prefs-v1`, `gaberx-session-v1`, `gaberx-theme` and `gaberx-sidebar`. A corrupt orders or notifications value puts the store into its error state, which the Orders page surfaces with a retry that resets the stored data.
 
 ## Documentation
 
@@ -208,4 +208,4 @@ If this repository saved you time, a coffee is welcome.
 
 The code is released under the [MIT licence](LICENSE), copyright 2026 Ahmed Mohamed Gaber.
 
-The DM Sans font files bundled by \\`@fontsource-variable/dm-sans\\` are not MIT: they are licensed under the [SIL Open Font License 1.1](https://openfontlicense.org/).
+The DM Sans font files bundled by `@fontsource-variable/dm-sans` are not MIT: they are licensed under the [SIL Open Font License 1.1](https://openfontlicense.org/).
