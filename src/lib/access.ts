@@ -1,0 +1,54 @@
+/* One place for who may do what.
+ *
+ * The permission vocabulary is the one the Permissions page already edits, so a
+ * change made there takes effect here without a second list to keep in sync.
+ * Routes are checked by <RouteGuard>, actions by the store, and the buttons in
+ * the pages only mirror what those two already refuse. */
+
+import type { Role } from '../store';
+
+export const ROUTE_CAP: Record<string, string> = {
+  orders: 'orders.view',
+  order: 'orders.view',
+  invoices: 'invoices.view',
+  products: 'products.view',
+  customers: 'customers.view',
+  customer: 'customers.view',
+  team: 'team.view',
+  roles: 'team.view',
+  /* Money and plans belong to the account holder: an admin runs the store, not the bill. */
+  billing: 'settings.edit',
+  pricing: 'settings.edit',
+};
+
+export function permsOf(roles: Role[], roleName: string): string[] {
+  return roles.find((r) => r.name === roleName)?.perms ?? [];
+}
+
+export function canOpen(roles: Role[], roleName: string, route: string): boolean {
+  const cap = ROUTE_CAP[route];
+  if (!cap) return true;
+  return permsOf(roles, roleName).includes(cap);
+}
+
+export function routeLabel(route: string): string {
+  const labels: Record<string, string> = {
+    orders: 'Orders',
+    order: 'Order detail',
+    invoices: 'Invoices',
+    products: 'Products',
+    customers: 'Customers',
+    customer: 'Customer',
+    team: 'Users and roles',
+    roles: 'Permissions',
+    billing: 'Billing',
+    pricing: 'Pricing and plans',
+  };
+  return labels[route] ?? route;
+}
+
+/** One sentence a page can show when a role cannot use an action, so a disabled
+ *  control always says why instead of doing nothing. */
+export function deniedReason(role: string, cap: string, action: string): string {
+  return `Signed in as ${role}, which cannot ${action}. That needs the ${cap} permission, and a role that has it can grant it on the Permissions page.`;
+}
