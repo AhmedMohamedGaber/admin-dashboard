@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Card, Chip, Stat } from '../components/ui';
 import DataTable, { type Column } from '../components/DataTable';
-import { orders } from '../data/mock';
+import { useStore } from '../store';
 
 type Invoice = {
   id: string;
@@ -12,30 +12,37 @@ type Invoice = {
   issued: string;
 };
 
-const STATUSES = ['all', 'paid', 'pending', 'refunded', 'failed'] as const;
+const STATUSES = ['all', 'paid', 'pending', 'refunded'] as const;
 type StatusFilter = (typeof STATUSES)[number];
 
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
-const invoices: Invoice[] = orders.map((o) => ({
-  id: o.id.replace('ORD', 'INV'),
-  orderId: o.id,
-  customer: o.customer,
-  amount: Math.round(o.amount * 1.05 * 100) / 100,
-  status: o.status,
-  issued: o.date,
-}));
-
 export default function Invoices({ onOpenOrder }: { onOpenOrder?: (path: string) => void } = {}) {
+  const { orders } = useStore();
   const [status, setStatus] = useState<StatusFilter>('all');
+
+  /* Invoices bill from the same order book the Orders page lists, so the two pages
+   * can never number the same business differently. */
+  const invoices: Invoice[] = useMemo(
+    () =>
+      orders.map((o) => ({
+        id: o.id.replace('ORD', 'INV'),
+        orderId: o.id,
+        customer: o.customer,
+        amount: Math.round(o.amount * 1.05 * 100) / 100,
+        status: o.status,
+        issued: o.date,
+      })),
+    [orders],
+  );
 
   const rows = status === 'all' ? invoices : invoices.filter((i) => i.status === status);
 
   const totals = useMemo(() => {
     const sum = (s: string) => invoices.filter((i) => i.status === s).reduce((t, i) => t + i.amount, 0);
     return { paid: sum('paid'), open: sum('pending'), refunded: sum('refunded') };
-  }, []);
+  }, [invoices]);
 
   const columns: Column<Invoice>[] = [
     { key: 'id', header: 'Invoice', value: (i) => i.id, render: (i) => <span className="mono">{i.id}</span> },
@@ -58,7 +65,7 @@ export default function Invoices({ onOpenOrder }: { onOpenOrder?: (path: string)
           <h1 className="page-title">Invoices</h1>
           <p className="page-sub">{rows.length} of {invoices.length} invoices</p>
         </div>
-        <button className="btn primary" onClick={() => onOpenOrder?.(`order/${rows[0]?.orderId ?? 'ORD-7301'}`)}>
+        <button className="btn primary" onClick={() => onOpenOrder?.(`order/${rows[0]?.orderId ?? invoices[0]?.orderId ?? 'ORD-2041'}`)}>
           Open latest order
         </button>
       </div>
