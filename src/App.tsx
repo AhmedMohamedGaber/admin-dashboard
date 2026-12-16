@@ -26,6 +26,7 @@ import Pricing from './pages/Pricing';
 import Customers from './pages/Customers';
 import CustomerDetail from './pages/CustomerDetail';
 import OrderDetail from './pages/OrderDetail';
+import RouteGuard from './components/RouteGuard';
 import Invoices from './pages/Invoices';
 import Products from './pages/Products';
 import Team from './pages/Team';
@@ -645,33 +646,35 @@ function Shell() {
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.26, ease: EASE }}
             >
-              {route === 'overview' && <Overview onNavigate={go} />}
-              {route === 'analytics' && <Analytics />}
-              {route === 'customers' && <Customers onOpenCustomer={open} />}
-              {route === 'orders' && <Orders onOpenOrder={open} />}
-              {route === 'invoices' && <Invoices onOpenOrder={open} />}
-              {route === 'products' && <Products />}
-              {route === 'team' && <Team />}
-              {route === 'uikit' && <UiKit />}
-              {route === 'error' && <ServerError />}
-              {route === 'maintenance' && <Maintenance />}
-              {route === 'coming-soon' && <ComingSoon />}
-              {route === 'customer' && <CustomerDetail id={param ?? ''} onOpenOrder={open} />}
-              {route === 'order' && <OrderDetail id={param ?? ''} />}
-              {route === 'calendar' && <Calendar onNavigate={go} />}
-              {route === 'kanban' && <Kanban />}
-              {route === 'inbox' && <Inbox />}
-              {route === 'chat' && <Chat />}
-              {route === 'files' && <Files />}
-              {route === 'billing' && <Billing />}
-              {route === 'reports' && <Reports />}
-              {route === 'roles' && <Roles />}
-              {route === 'pricing' && <Pricing />}
-              {route === 'settings' && <Settings section={param ?? 'account'} />}
-              {route === 'notifications' && <Notifications />}
-              {route === 'activity' && <Activity />}
-              {route === 'profile' && <Profile />}
-              {route === 'notfound' && <NotFound onNavigate={go} />}
+              <RouteGuard route={route} onNavigate={go}>
+                {route === 'overview' && <Overview onNavigate={go} />}
+                {route === 'analytics' && <Analytics />}
+                {route === 'customers' && <Customers onOpenCustomer={open} />}
+                {route === 'orders' && <Orders onOpenOrder={open} />}
+                {route === 'invoices' && <Invoices onOpenOrder={open} />}
+                {route === 'products' && <Products />}
+                {route === 'team' && <Team />}
+                {route === 'uikit' && <UiKit />}
+                {route === 'error' && <ServerError />}
+                {route === 'maintenance' && <Maintenance />}
+                {route === 'coming-soon' && <ComingSoon />}
+                {route === 'customer' && <CustomerDetail id={param ?? ''} onOpenOrder={open} />}
+                {route === 'order' && <OrderDetail id={param ?? ''} />}
+                {route === 'calendar' && <Calendar onNavigate={go} />}
+                {route === 'kanban' && <Kanban />}
+                {route === 'inbox' && <Inbox />}
+                {route === 'chat' && <Chat />}
+                {route === 'files' && <Files />}
+                {route === 'billing' && <Billing />}
+                {route === 'reports' && <Reports />}
+                {route === 'roles' && <Roles />}
+                {route === 'pricing' && <Pricing />}
+                {route === 'settings' && <Settings section={param ?? 'account'} />}
+                {route === 'notifications' && <Notifications />}
+                {route === 'activity' && <Activity />}
+                {route === 'profile' && <Profile />}
+                {route === 'notfound' && <NotFound onNavigate={go} />}
+              </RouteGuard>
             </motion.div>
           </AnimatePresence>
         </main>
