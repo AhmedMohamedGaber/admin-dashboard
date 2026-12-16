@@ -1,3 +1,4 @@
+import { deniedReason } from '../lib/access';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore, type ChatThread } from '../store';
 
@@ -10,7 +11,8 @@ const initials = (name: string) =>
     .toUpperCase();
 
 export default function Chat() {
-  const { chat, sendChat, markChatRead } = useStore();
+  const { chat, sendChat, markChatRead, can, role } = useStore();
+  const canWrite = can('workspace.write');
   const [openId, setOpenId] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
   const endRef = useRef<HTMLDivElement>(null);
@@ -150,7 +152,8 @@ export default function Chat() {
               />
               <button
                 onClick={send}
-                disabled={!draft.trim()}
+                disabled={!draft.trim() || !canWrite}
+                title={canWrite ? undefined : deniedReason(role, 'workspace.write', 'send messages')}
                 aria-label="Send message"
                 style={
                   draft.trim()
