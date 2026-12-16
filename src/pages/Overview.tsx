@@ -113,7 +113,7 @@ export default function Overview({ onNavigate }: { onNavigate: (r: Route) => voi
         >
           <div style={{ height: 240 }} key={range}>
             <LineChart
-              series={[{ name: 'Revenue', color: '#e8734a', values: window.map((d) => d.revenue) }]}
+              series={[{ name: 'Revenue', color: 'var(--chart-2)', values: window.map((d) => d.revenue) }]}
               labels={labels}
               height={240}
             />
@@ -151,12 +151,12 @@ export default function Overview({ onNavigate }: { onNavigate: (r: Route) => voi
                   style={{
                     background:
                       a.kind === 'upgrade'
-                        ? '#7d9a7a'
+                        ? 'var(--chart-1)'
                         : a.kind === 'refund'
-                          ? '#e8734a'
+                          ? 'var(--chart-2)'
                           : a.kind === 'payout'
-                            ? '#c9a8c0'
-                            : '#e8c07a',
+                            ? 'var(--chart-5)'
+                            : 'var(--chart-3)',
                   }}
                 />
                 <span>
