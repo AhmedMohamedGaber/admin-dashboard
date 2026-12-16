@@ -1,3 +1,4 @@
+import { deniedReason } from '../lib/access';
 import { useState } from 'react';
 import { useStore, type BoardCard } from '../store';
 
@@ -18,7 +19,8 @@ const initials = (name: string) =>
     .toUpperCase();
 
 export default function Kanban() {
-  const { board, moveCard, addCard } = useStore();
+  const { board, moveCard, addCard, can, role } = useStore();
+  const canWrite = can('workspace.write');
   const [dragging, setDragging] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const [draft, setDraft] = useState<{ column: string; title: string } | null>(null);
@@ -135,7 +137,9 @@ export default function Kanban() {
             ) : (
               <button
                 onClick={() => setDraft({ column: col.id, title: '' })}
-                className="mt-2 w-full border-0 bg-transparent rounded-tile px-2 py-1.5 text-left text-[11.5px] font-semibold text-muted hover:bg-surface hover:text-ink"
+                disabled={!canWrite}
+                title={canWrite ? undefined : deniedReason(role, 'workspace.write', 'add or move cards')}
+                className="mt-2 w-full border-0 bg-transparent rounded-tile px-2 py-1.5 text-left text-[11.5px] font-semibold text-muted hover:bg-surface hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
               >
                 + Add card
               </button>
