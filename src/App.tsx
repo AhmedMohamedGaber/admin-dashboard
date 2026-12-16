@@ -18,6 +18,7 @@ import Analytics from './pages/Analytics';
 import Customers from './pages/Customers';
 import CustomerDetail from './pages/CustomerDetail';
 import OrderDetail from './pages/OrderDetail';
+import Invoices from './pages/Invoices';
 import Orders from './pages/Orders';
 import Settings from './pages/Settings';
 import { customers } from './data/mock';
@@ -28,6 +29,7 @@ export type Route =
   | 'customers'
   | 'customer'
   | 'orders'
+  | 'invoices'
   | 'order'
   | 'settings'
   | 'notifications'
@@ -113,6 +115,7 @@ const NAV: { id: Route; label: string }[] = [
   { id: 'analytics', label: 'Analytics' },
   { id: 'customers', label: 'Customers' },
   { id: 'orders', label: 'Orders' },
+  { id: 'invoices', label: 'Invoices' },
   { id: 'settings', label: 'Settings' },
 ];
 
@@ -464,6 +467,7 @@ function Shell() {
               {route === 'analytics' && <Analytics />}
               {route === 'customers' && <Customers onOpenCustomer={open} />}
               {route === 'orders' && <Orders onOpenOrder={open} />}
+              {route === 'invoices' && <Invoices onOpenOrder={open} />}
               {route === 'customer' && <CustomerDetail id={param ?? ''} onOpenOrder={open} />}
               {route === 'order' && <OrderDetail id={param ?? ''} onOpenCustomer={open} />}
               {route === 'settings' && <Settings />}
