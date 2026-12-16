@@ -22,6 +22,7 @@ export default function Kanban() {
   const [dragging, setDragging] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const [draft, setDraft] = useState<{ column: string; title: string } | null>(null);
+  const [activeCol, setActiveCol] = useState(board[0]?.id ?? 'backlog');
 
   const drop = (column: string, index: number) => {
     if (dragging) moveCard(dragging, column, index);
@@ -44,11 +45,26 @@ export default function Kanban() {
         </div>
       </div>
 
-      <div className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-3">
+      <div className="mb-2 flex flex-wrap gap-1.5 lg:hidden" role="tablist" aria-label="Board columns">
+        {board.map((col) => (
+          <button
+            key={col.id}
+            role="tab"
+            aria-selected={activeCol === col.id}
+            onClick={() => setActiveCol(col.id)}
+            style={activeCol === col.id ? { background: 'var(--ink)', color: 'var(--surface)', boxShadow: '0 2px 6px rgba(0,0,0,0.18)' } : undefined}
+            className={`border-0 rounded-full px-3 py-1 text-[12px] font-semibold transition ${activeCol === col.id ? 'bg-ink text-[var(--surface)] shadow-soft' : 'bg-surface-2 text-ink-soft hover:text-ink'}`}
+          >
+            {col.title} <span className="opacity-70">{col.cards.length}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="grid gap-3 lg:grid-cols-5">
         {board.map((col) => (
           <section
             key={col.id}
-            className={`flex w-[268px] shrink-0 snap-start flex-col rounded-card border bg-surface-2/50 p-2.5 ${over === col.id ? 'border-accent/60 ring-2 ring-accent/20' : 'border-line'}`}
+            className={`${activeCol === col.id ? 'flex' : 'hidden'} flex-col rounded-card border bg-surface-2/50 p-2.5 lg:flex ${over === col.id ? 'border-accent/60 ring-2 ring-accent/20' : 'border-line'}`}
             onDragOver={(e) => {
               e.preventDefault();
               setOver(col.id);
