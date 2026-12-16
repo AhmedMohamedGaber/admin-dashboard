@@ -19,6 +19,9 @@ import Customers from './pages/Customers';
 import CustomerDetail from './pages/CustomerDetail';
 import OrderDetail from './pages/OrderDetail';
 import Invoices from './pages/Invoices';
+import Products from './pages/Products';
+import Team from './pages/Team';
+import UiKit from './pages/UiKit';
 import Orders from './pages/Orders';
 import Settings from './pages/Settings';
 import { customers } from './data/mock';
@@ -30,6 +33,9 @@ export type Route =
   | 'customer'
   | 'orders'
   | 'invoices'
+  | 'products'
+  | 'team'
+  | 'uikit'
   | 'order'
   | 'settings'
   | 'notifications'
@@ -42,6 +48,7 @@ const SECONDARY: { id: Route; label: string }[] = [
   { id: 'notifications', label: 'Notifications' },
   { id: 'activity', label: 'Activity' },
   { id: 'profile', label: 'Profile' },
+  { id: 'uikit', label: 'UI kit' },
   { id: 'blank', label: 'Blank page' },
 ];
 
@@ -57,6 +64,33 @@ const ICONS: Record<string, JSX.Element> = {
   activity: (
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
       <path d="M3 12h4l2.5 6 4-13 2.5 7h5" />
+    </svg>
+  ),
+  invoices: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M6 3.5h9l4 4V20a.5.5 0 0 1-.5.5h-12A.5.5 0 0 1 6 20z" />
+      <path d="M14.5 3.5V8H19M9 12h6M9 15.5h6" />
+    </svg>
+  ),
+  products: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 8.5 12 4l9 4.5v7L12 20l-9-4.5z" />
+      <path d="M3 8.5 12 13l9-4.5M12 13v7" />
+    </svg>
+  ),
+  team: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+      <circle cx="9" cy="8" r="3.2" />
+      <path d="M3 19a6 6 0 0 1 12 0" />
+      <path d="M16 5.5a3 3 0 0 1 0 5.6M17.5 19a5.5 5.5 0 0 0-2-4.3" />
+    </svg>
+  ),
+  uikit: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+      <rect x="3.5" y="3.5" width="7" height="7" rx="2" />
+      <rect x="13.5" y="3.5" width="7" height="7" rx="2" />
+      <rect x="3.5" y="13.5" width="7" height="7" rx="2" />
+      <rect x="13.5" y="13.5" width="7" height="7" rx="2" />
     </svg>
   ),
   profile: (
@@ -110,12 +144,14 @@ const ICONS: Record<string, JSX.Element> = {
   ),
 };
 
-const NAV: { id: Route; label: string }[] = [
+const NAV: { id: Route; label: string; short?: string }[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'analytics', label: 'Analytics' },
   { id: 'customers', label: 'Customers' },
   { id: 'orders', label: 'Orders' },
   { id: 'invoices', label: 'Invoices' },
+  { id: 'products', label: 'Products' },
+  { id: 'team', label: 'Users and roles', short: 'Users' },
   { id: 'settings', label: 'Settings' },
 ];
 
@@ -468,6 +504,9 @@ function Shell() {
               {route === 'customers' && <Customers onOpenCustomer={open} />}
               {route === 'orders' && <Orders onOpenOrder={open} />}
               {route === 'invoices' && <Invoices onOpenOrder={open} />}
+              {route === 'products' && <Products />}
+              {route === 'team' && <Team />}
+              {route === 'uikit' && <UiKit />}
               {route === 'customer' && <CustomerDetail id={param ?? ''} onOpenOrder={open} />}
               {route === 'order' && <OrderDetail id={param ?? ''} onOpenCustomer={open} />}
               {route === 'settings' && <Settings />}
@@ -490,7 +529,7 @@ function Shell() {
             aria-current={route === n.id ? 'page' : undefined}
           >
             <span className="bottom-icon">{ICONS[n.id]}</span>
-            <span className="bottom-label">{n.label}</span>
+            <span className="bottom-label">{n.short ?? n.label}</span>
           </button>
         ))}
       </nav>
