@@ -264,12 +264,8 @@ function Shell() {
       <div className={`nav-scrim ${navOpen ? 'open' : ''}`} onClick={() => setNavOpen(false)} />
       <aside className={`sidebar ${navOpen ? 'open' : ''}`}>
         <div className="brand">
-          <div className="brand-mark">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
-              <path d="M8 16V8l9 2.5V16" />
-              <circle cx="6" cy="16" r="2" />
-              <circle cx="15" cy="16" r="2" />
-            </svg>
+          <div className="brand-mark" aria-hidden="true">
+            <span className="brand-initial">G</span>
           </div>
           <div className="brand-text">
             <div className="brand-name">GaberX</div>
