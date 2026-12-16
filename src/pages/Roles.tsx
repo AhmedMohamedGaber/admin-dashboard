@@ -1,0 +1,183 @@
+import { useMemo, useState } from 'react';
+import { useStore } from '../store';
+
+const GROUPS: { area: string; perms: { key: string; label: string }[] }[] = [
+  {
+    area: 'Orders',
+    perms: [
+      { key: 'orders.view', label: 'View orders' },
+      { key: 'orders.edit', label: 'Create and edit' },
+      { key: 'orders.delete', label: 'Delete' },
+    ],
+  },
+  {
+    area: 'Customers',
+    perms: [
+      { key: 'customers.view', label: 'View customers' },
+      { key: 'customers.edit', label: 'Edit details' },
+    ],
+  },
+  {
+    area: 'Products',
+    perms: [
+      { key: 'products.view', label: 'View catalogue' },
+      { key: 'products.edit', label: 'Edit catalogue' },
+    ],
+  },
+  {
+    area: 'Invoices',
+    perms: [
+      { key: 'invoices.view', label: 'View invoices' },
+      { key: 'invoices.refund', label: 'Issue refunds' },
+    ],
+  },
+  {
+    area: 'Team',
+    perms: [
+      { key: 'team.view', label: 'View the team' },
+      { key: 'team.edit', label: 'Invite and remove' },
+    ],
+  },
+  {
+    area: 'Settings',
+    perms: [
+      { key: 'settings.view', label: 'View settings' },
+      { key: 'settings.edit', label: 'Change settings' },
+    ],
+  },
+];
+
+const ALL_PERMS = GROUPS.flatMap((g) => g.perms.map((p) => p.key));
+
+export default function Roles() {
+  const { roles, togglePerm, addRole } = useStore();
+  const [openId, setOpenId] = useState<string>(roles[1]?.id ?? roles[0]?.id ?? '');
+  const [newName, setNewName] = useState('');
+  const [creating, setCreating] = useState(false);
+
+  const active = roles.find((r) => r.id === openId) ?? roles[0];
+  const covered = useMemo(() => new Set(roles.flatMap((r) => r.perms)), [roles]);
+
+  const submit = () => {
+    if (!newName.trim()) return;
+    addRole(newName);
+    setNewName('');
+    setCreating(false);
+  };
+
+  return (
+    <div className="page">
+      <div className="page-head">
+        <div>
+          <h1 className="page-title">Roles and permissions</h1>
+          <p className="page-sub">
+            {roles.length} roles · {roles.reduce((n, r) => n + r.members, 0)} people · {covered.size} of {ALL_PERMS.length} permissions in use · changes are saved in this browser
+          </p>
+        </div>
+        <button onClick={() => setCreating((c) => !c)} className="btn-ink rounded-full px-3 py-1.5 text-[12px] font-semibold">
+          New role
+        </button>
+      </div>
+
+      {creating && (
+        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-[14px] border border-line bg-surface p-2">
+          <input
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') submit();
+            }}
+            placeholder="Role name"
+            aria-label="Role name"
+            className="min-w-0 flex-1 rounded-full border border-line bg-surface-2 px-3 py-1.5 text-[12.5px] text-ink outline-none focus:border-accent"
+          />
+          <button onClick={submit} className="btn-ink rounded-full px-3 py-1.5 text-[12px] font-semibold">
+            Create
+          </button>
+          <button onClick={() => setCreating(false)} className="rounded-full border-0 bg-surface-2 px-3 py-1.5 text-[12px] font-semibold text-ink">
+            Cancel
+          </button>
+        </div>
+      )}
+
+      <div className="grid items-start gap-3 lg:grid-cols-[300px_1fr]">
+        <div className="min-w-0 grid gap-2">
+          {roles.map((r) => (
+            <button
+              key={r.id}
+              onClick={() => setOpenId(r.id)}
+              aria-pressed={active?.id === r.id}
+              className={`rounded-[14px] border p-2.5 text-left transition ${
+                active?.id === r.id ? 'border-accent bg-surface-2' : 'border-line bg-surface hover:border-accent-soft'
+              }`}
+            >
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-[13px] font-semibold text-ink">
+                  {r.name}
+                  {r.locked && <span className="ml-1.5 text-[10.5px] font-semibold uppercase tracking-wide text-muted">locked</span>}
+                </span>
+                <span className="shrink-0 text-[11.5px] text-muted">
+                  {r.members} {r.members === 1 ? 'person' : 'people'}
+                </span>
+              </div>
+              <div className="mt-0.5 text-[11.5px] text-muted">{r.description}</div>
+              <div className="mt-1 text-[11px] font-semibold text-accent">
+                {r.perms.length} of {ALL_PERMS.length} permissions
+              </div>
+            </button>
+          ))}
+        </div>
+
+        {active && (
+          <div className="min-w-0 rounded-[18px] border border-line bg-surface p-3">
+            <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+              <div>
+                <div className="text-[15px] font-bold text-ink">{active.name}</div>
+                <div className="text-[11.5px] text-muted">{active.description}</div>
+              </div>
+              <div className="text-[11.5px] text-muted">
+                {active.locked ? 'Locked: the owner always holds every permission' : 'Click a permission to grant or remove it'}
+              </div>
+            </div>
+
+            <div className="grid gap-2 sm:grid-cols-2">
+              {GROUPS.map((g) => (
+                <div key={g.area} className="rounded-[14px] border border-line p-2.5">
+                  <div className="mb-1.5 text-[11.5px] font-semibold uppercase tracking-wide text-muted">{g.area}</div>
+                  <div className="grid gap-1">
+                    {g.perms.map((p) => {
+                      const on = active.perms.includes(p.key);
+                      return (
+                        <label
+                          key={p.key}
+                          className={`flex items-center gap-2 rounded-[8px] px-1.5 py-1 text-[12.5px] ${
+                            active.locked ? 'cursor-default' : 'cursor-pointer hover:bg-surface-2'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={on}
+                            disabled={active.locked}
+                            onChange={() => togglePerm(active.id, p.key)}
+                            className="h-3.5 w-3.5 accent-[var(--accent)]"
+                          />
+                          <span className={on ? 'text-ink' : 'text-muted'}>{p.label}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center gap-2 rounded-[12px] bg-surface-2 p-2 text-[11.5px] text-muted">
+              <span className="font-semibold text-ink">{active.perms.length}</span> granted ·
+              <span className="font-semibold text-ink">{ALL_PERMS.length - active.perms.length}</span> withheld ·
+              {active.perms.length === 0 ? ' this role can see nothing yet' : ` covers ${new Set(active.perms.map((p) => p.split('.')[0])).size} areas`}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
