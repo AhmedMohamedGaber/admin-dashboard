@@ -983,6 +983,7 @@ tbody tr:hover {
 
   .sidebar.open {
     transform: translateX(0);
+    padding-bottom: 84px;
   }
 
   .topbar {
@@ -3354,4 +3355,28 @@ th.sortable button:hover { color: var(--ink); }
   object-fit: cover;
   border-radius: 50%;
   border: 1px solid var(--line);
+}
+
+/* sidebar: support the developer */
+.sidebar-foot a.btn { text-decoration: none; }
+.sidebar-foot a.btn:hover { text-decoration: none; }
+.sidebar-name {
+  margin: -4px 0 10px;
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.sidebar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 9px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+.sidebar-link:hover {
+  color: var(--accent);
 }
