@@ -25,6 +25,61 @@ export type Notif = {
 
 export type Session = { name: string; email: string };
 
+export type BoardCard = {
+  id: string;
+  title: string;
+  tag: 'design' | 'build' | 'copy' | 'research' | 'bug';
+  assignee: string;
+  due?: string;
+};
+
+export type BoardColumn = { id: string; title: string; cards: BoardCard[] };
+
+const seedBoard: BoardColumn[] = [
+  {
+    id: 'backlog',
+    title: 'Backlog',
+    cards: [
+      { id: 'K-101', title: 'Split settings into four sub-pages', tag: 'build', assignee: 'Noor Haddad', due: '2026-12-22' },
+      { id: 'K-102', title: 'Draft the billing empty state', tag: 'copy', assignee: 'Lena Bauer' },
+      { id: 'K-103', title: 'Interview five churned accounts', tag: 'research', assignee: 'Milo Rossi', due: '2026-12-28' },
+    ],
+  },
+  {
+    id: 'design',
+    title: 'Design',
+    cards: [
+      { id: 'K-201', title: 'Calendar week view, compact density', tag: 'design', assignee: 'Yara Ali' },
+      { id: 'K-202', title: 'Kanban card anatomy', tag: 'design', assignee: 'Yara Ali', due: '2026-12-19' },
+    ],
+  },
+  {
+    id: 'build',
+    title: 'In build',
+    cards: [
+      { id: 'K-301', title: 'Drag and drop persistence', tag: 'build', assignee: 'Noor Haddad', due: '2026-12-18' },
+      { id: 'K-302', title: 'Invoice print layout', tag: 'build', assignee: 'Owen Blake' },
+      { id: 'K-303', title: 'Fix avatar stack overflow', tag: 'bug', assignee: 'Marta Silva' },
+    ],
+  },
+  {
+    id: 'review',
+    title: 'In review',
+    cards: [
+      { id: 'K-401', title: 'Tailwind token mapping', tag: 'build', assignee: 'Deniz Aydin', due: '2026-12-17' },
+      { id: 'K-402', title: 'README routes table', tag: 'copy', assignee: 'Clara Moreau' },
+    ],
+  },
+  {
+    id: 'shipped',
+    title: 'Shipped',
+    cards: [
+      { id: 'K-501', title: 'Inbox tray for notifications', tag: 'design', assignee: 'Yara Ali' },
+      { id: 'K-502', title: 'Sign-in mark and favicon', tag: 'design', assignee: 'Noor Haddad' },
+    ],
+  },
+];
+
 export type Store = {
   status: 'loading' | 'ready' | 'error';
   retry: () => void;
@@ -38,6 +93,10 @@ export type Store = {
   unread: number;
   markRead: (id: string) => void;
   markAllRead: () => void;
+
+  board: BoardColumn[];
+  moveCard: (cardId: string, toColumn: string, index: number) => void;
+  addCard: (column: string, title: string) => void;
 
   session: Session | null;
   signIn: (email: string, password: string) => string | null;
@@ -71,7 +130,7 @@ const seedNotifs: Notif[] = [
   { id: 'n5', title: 'Two failed payments', body: 'Retry queue has 2 accounts waiting.', at: ago(2900), read: true },
 ];
 
-const KEY = { orders: 'gaberx-orders-v1', notifs: 'gaberx-notifs-v1', session: 'gaberx-session-v1' };
+const KEY = { orders: 'gaberx-orders-v1', notifs: 'gaberx-notifs-v1', session: 'gaberx-session-v1', board: 'gaberx-board-v1' };
 
 function read<T>(key: string, fallback: T): T {
   const raw = localStorage.getItem(key);
@@ -106,6 +165,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [orders, setOrders] = useState<Order[]>(seedOrders);
   const [notifs, setNotifs] = useState<Notif[]>(seedNotifs);
   const [session, setSession] = useState<Session | null>(null);
+  const [board, setBoard] = useState<BoardColumn[]>(seedBoard);
   const [attempt, setAttempt] = useState(0);
 
   // Simulated first load so skeletons and the error path are real, not decorative.
@@ -114,6 +174,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const t = setTimeout(() => {
       try {
         setOrders(read(KEY.orders, seedOrders));
+        setBoard(read(KEY.board, seedBoard));
         setNotifs(read(KEY.notifs, seedNotifs));
         setSession(read<Session | null>(KEY.session, null));
         setStatus('ready');
@@ -131,6 +192,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (status === 'ready') localStorage.setItem(KEY.notifs, JSON.stringify(notifs));
   }, [notifs, status]);
+
+  useEffect(() => {
+    if (status === 'ready') localStorage.setItem(KEY.board, JSON.stringify(board));
+  }, [board, status]);
 
   useEffect(() => {
     if (status !== 'ready') return;
@@ -179,6 +244,36 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const unread = notifs.filter((n) => !n.read).length;
 
+  const moveCard = useCallback((cardId: string, toColumn: string, index: number) => {
+    setBoard((prev) => {
+      const from = prev.find((c) => c.cards.some((k) => k.id === cardId));
+      const card = from?.cards.find((k) => k.id === cardId);
+      if (!from || !card) return prev;
+      const next = prev.map((c) => ({ ...c, cards: c.cards.filter((k) => k.id !== cardId) }));
+      const target = next.find((c) => c.id === toColumn);
+      if (!target) return prev;
+      const at = Math.max(0, Math.min(index, target.cards.length));
+      target.cards = [...target.cards.slice(0, at), card, ...target.cards.slice(at)];
+      return [...next];
+    });
+  }, []);
+
+  const addCard = useCallback((column: string, title: string) => {
+    setBoard((prev) =>
+      prev.map((c) =>
+        c.id === column
+          ? {
+              ...c,
+              cards: [
+                ...c.cards,
+                { id: `K-${Math.floor(Math.random() * 900 + 600)}`, title, tag: 'build', assignee: 'Noor Haddad' },
+              ],
+            }
+          : c,
+      ),
+    );
+  }, []);
+
   const value = useMemo<Store>(
     () => ({
       status,
@@ -191,11 +286,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
       unread,
       markRead,
       markAllRead,
+      board,
+      moveCard,
+      addCard,
       session,
       signIn,
       signOut,
     }),
-    [status, retry, orders, addOrder, updateOrder, deleteOrder, notifs, unread, markRead, markAllRead, session, signIn, signOut],
+    [status, retry, orders, addOrder, updateOrder, deleteOrder, notifs, unread, markRead, markAllRead, board, moveCard, addCard, session, signIn, signOut],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
