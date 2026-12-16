@@ -21,6 +21,9 @@ Route convention: hash routing, so every page is reachable as `#/<route>`.
 | Activity | `#/activity` | A | timeline with kind chips and a by-type summary |
 | Profile | `#/profile` | A | four tabs: Profile, Teams, Projects, Connections |
 | Blank page | `#/blank` | A | the shell and tokens with no content, a template for new pages |
+| 500 error | `#/error` | D | what broke, what to do next, reload |
+| Maintenance | `#/maintenance` | D | short holding page that says data is safe |
+| Coming soon | `#/coming-soon` | D | one-field notify form with a real submitted state |
 | Not found | any unknown hash | A | 404 with routes back into the app |
 | Sign in | `#/signin` | A | demo sign-in, validation, language switch |
 | Sign up | `#/signup` | A | name, email, password with validation |
@@ -42,4 +45,3 @@ Route convention: hash routing, so every page is reachable as `#/<route>`.
 | Files | C | grid and list with preview |
 | Forms | C | validation, layouts, wizards |
 | Charts | C | chart types beyond the current four |
-| 500, maintenance, coming soon | D | system pages |
