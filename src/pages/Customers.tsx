@@ -36,7 +36,7 @@ export default function Customers({ onOpenCustomer }: { onOpenCustomer?: (path: 
       render: (c) => <Chip tone={c.status}>{c.status.replace('_', ' ')}</Chip>,
     },
     { key: 'mrr', header: 'MRR', value: (c) => c.mrr, align: 'end', render: (c) => `$${c.mrr}` },
-    { key: 'orders', header: 'Orders', value: (c) => c.orders, align: 'end', mobileHide: true, render: (c) => c.orders.toLocaleString('en-US') },
+    { key: 'purchases', header: 'Purchases', value: (c) => c.purchases, align: 'end', mobileHide: true, render: (c) => c.purchases.toLocaleString('en-US') },
     {
       key: 'joined',
       header: 'Joined',
