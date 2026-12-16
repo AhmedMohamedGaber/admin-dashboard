@@ -172,7 +172,7 @@ export default function Notifications() {
         <div className="min-w-0 grid gap-2 rounded-[16px] border border-line bg-surface p-3">
           <div>
             <div className="text-[13px] font-semibold text-ink">How you hear about it</div>
-            <div className="text-[11.5px] text-muted">Channel choices are saved with the rest of the store</div>
+            <div className="text-[11.5px] text-muted">Channel choices are saved in this browser</div>
           </div>
           {PREFS.map((p) => (
             <div key={p.key} className="flex items-center justify-between gap-2 border-t border-line pt-2">
