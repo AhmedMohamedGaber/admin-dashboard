@@ -1,3 +1,4 @@
+import { deniedReason } from '../lib/access';
 import { useMemo, useState } from 'react';
 import { useStore } from '../store';
 
@@ -39,6 +40,10 @@ const GROUPS: { area: string; perms: { key: string; label: string }[] }[] = [
     ],
   },
   {
+    area: 'Workspace',
+    perms: [{ key: 'workspace.write', label: 'Board, files, inbox, chat and calendar' }],
+  },
+  {
     area: 'Settings',
     perms: [
       { key: 'settings.view', label: 'View settings' },
@@ -50,7 +55,8 @@ const GROUPS: { area: string; perms: { key: string; label: string }[] }[] = [
 const ALL_PERMS = GROUPS.flatMap((g) => g.perms.map((p) => p.key));
 
 export default function Roles() {
-  const { roles, togglePerm, addRole } = useStore();
+  const { roles, togglePerm, addRole, can, role } = useStore();
+  const canEdit = can('team.edit');
   const [openId, setOpenId] = useState<string>(roles[1]?.id ?? roles[0]?.id ?? '');
   const [newName, setNewName] = useState('');
   const [creating, setCreating] = useState(false);
@@ -74,7 +80,12 @@ export default function Roles() {
             {roles.length} roles · {roles.reduce((n, r) => n + r.members, 0)} people · {covered.size} of {ALL_PERMS.length} permissions in use · changes are saved in this browser
           </p>
         </div>
-        <button onClick={() => setCreating((c) => !c)} className="btn-ink rounded-full px-3 py-1.5 text-[12px] font-semibold">
+        <button
+          onClick={() => setCreating((c) => !c)}
+          disabled={!canEdit}
+          title={canEdit ? undefined : deniedReason(role, 'team.edit', 'change roles or permissions')}
+          className="btn-ink rounded-full px-3 py-1.5 text-[12px] font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+        >
           New role
         </button>
       </div>
