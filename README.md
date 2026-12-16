@@ -9,7 +9,7 @@
 
 **[Open the live demo →](https://ahmedmohamedgaber.github.io/admin-dashboard/)** &nbsp;·&nbsp; sign in with any email and a password of four characters or more.
 
-A front-end admin dashboard for GaberX, a demo music subscription product. Nineteen routes, a seeded dataset, hand-written SVG charts, light and dark themes, and no backend: React 18, TypeScript 5 and Vite 5.
+A front-end admin dashboard for GaberX, a demo music subscription product. Eighteen routes, a seeded dataset, hand-written SVG charts, light and dark themes, and no backend: React 18, TypeScript 5 and Vite 5.
 
 ---
 
