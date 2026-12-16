@@ -9,7 +9,7 @@
 
 **[Open the live demo →](https://ahmedmohamedgaber.github.io/admin-dashboard/)** &nbsp;·&nbsp; sign in with any email and a password of four characters or more.
 
-A front-end admin dashboard for GaberX, a demo online store: nineteen routes, a seeded dataset, hand-written SVG charts, light and dark themes, and no backend. React 18, TypeScript 5 and Vite 5.
+A front-end admin dashboard for GaberX, a demo online store: Nineteen routes, a seeded dataset, hand-written SVG charts, light and dark themes, and no backend: React 18, TypeScript 5 and Vite 5.
 
 ---
 
@@ -47,7 +47,7 @@ A front-end admin dashboard for GaberX, a demo online store: nineteen routes, a 
 - Vite 5 for the dev server and the build
 - framer-motion for layout, page transitions and entrance animation
 - DM Sans, self-hosted through `@fontsource-variable/dm-sans`
-- Hand-written CSS with design tokens, and charts drawn as plain SVG
+- Charts drawn as plain SVG, and CSS built on design tokens
 - No chart library, no icon package, no CSS framework, no runtime network requests
 
 ## Quick start
@@ -101,6 +101,13 @@ State that survives a reload lives in `localStorage`: `gaberx-orders-v1`, `gaber
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Issues and pull requests are welcome; the visual language and the dependency list are settled.
+
+## Support
+
+If this repository saved you time, a coffee is welcome.
+
+[![Donate with PayPal](https://img.shields.io/badge/PayPal-Donate-00457C?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.com/paypalme/elhmzay91gmailcom)
+[![Donate with Binance](https://img.shields.io/badge/Binance-Donate-FCD535?style=for-the-badge&logo=binance&logoColor=white)](https://app.binance.com/uni-qr/NH4Wo8vU)
 
 ## Licence
 
