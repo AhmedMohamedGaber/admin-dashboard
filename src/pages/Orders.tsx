@@ -1,8 +1,11 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
+import Thumb from '../components/Thumb';
+import BestSellers from '../components/BestSellers';
 import { Card, Chip, EmptyState, ErrorState, Modal, Skeleton, useToast } from '../components/ui';
 import { CountUp, EASE, FadeUp } from '../components/motion';
 import { useStore, type Order, type OrderStatus } from '../store';
+import { orders as seedOrders } from '../data/mock';
 
 const PAGE_SIZE = 8;
 const PLANS: Order['plan'][] = ['Starter', 'Studio', 'Label'];
@@ -41,6 +44,20 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const current = Math.min(page, pages);
   const rows = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+
+  const bestSellers = useMemo(() => {
+    const map = new Map<string, number>();
+    const photo = new Map<string, string | undefined>();
+    seedOrders.forEach((o) => {
+      map.set(o.item, (map.get(o.item) ?? 0) + o.amount);
+      if (o.image) photo.set(o.item, o.image);
+    });
+    return [...map.entries()]
+      .map(([name, value], i) => ({ id: `${name}-${i}`, name, value: Math.round(value * 100) / 100, image: photo.get(name) }))
+      .sort((a, b) => b.value - a.value)
+      .slice(0, 5);
+  }, []);
+  const bestTotal = Math.round(bestSellers.reduce((a, s) => a + s.value, 0) * 100) / 100;
   const revenue = filtered.filter((o) => o.status === 'paid').reduce((a, o) => a + o.amount, 0);
 
   const copy = (text: string, label: string) => {
@@ -167,6 +184,15 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
         </button>
       </div>
 
+      <BestSellers
+        title="Best sellers"
+        finding="Five products carry most of the order revenue in this view."
+        total={bestTotal}
+        totalLabel="from five products"
+        items={bestSellers}
+        tone="tone-sage"
+      />
+
       <Card lift={false}>
         <div className="table-toolbar">
           <div className="search" style={{ maxWidth: 320 }}>
@@ -250,9 +276,12 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
                       </button>
                     </td>
                     <td>
-                      <div className="cell-stack">
-                        <strong>{o.customer}</strong>
-                        <span className="muted trunc" title={o.email}>{o.email}</span>
+                      <div className="cell-with-thumb">
+                        <Thumb label={o.customer} size={34} radius={999} />
+                        <div className="cell-stack">
+                          <strong>{o.customer}</strong>
+                          <span className="muted trunc" title={o.email}>{o.email}</span>
+                        </div>
                       </div>
                     </td>
                     <td className="hide-sm">{o.plan}</td>
