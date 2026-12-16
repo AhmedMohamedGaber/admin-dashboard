@@ -1,0 +1,33 @@
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+/* The design tokens below are the single source of truth. Tailwind reads them
+ * through @theme, so utilities such as bg-surface or text-ink follow the theme
+ * without duplicating a single value. Preflight is deliberately not imported:
+ * the app keeps its own base styles. */
+@theme {
+  --color-cream: var(--cream);
+  --color-cream-soft: var(--cream-soft);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-hover: var(--sidebar-hover);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-peach: var(--peach);
+  --color-butter: var(--butter);
+  --color-sky: var(--sky);
+  --color-sage: var(--sage);
+  --color-mint: var(--mint);
+  --color-grid: var(--grid);
+  --color-line: var(--line);
+  --radius-card: var(--radius);
+  --radius-tile: var(--radius-sm);
+  --shadow-soft: var(--shadow-sm);
+  --shadow-card: var(--shadow-md);
+  --shadow-float: var(--shadow-lg);
+  --font-sans: 'DM Sans Variable', 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
