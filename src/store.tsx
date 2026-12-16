@@ -14,6 +14,8 @@ export type Order = {
   date: string;
 };
 
+export type NotifKind = 'payment' | 'account' | 'report' | 'alert';
+
 export type Notif = {
   id: string;
   title: string;
@@ -21,7 +23,10 @@ export type Notif = {
   /** ISO timestamp; the UI renders it as a relative time that keeps ticking. */
   at: string;
   read: boolean;
+  kind: NotifKind;
 };
+
+export type NotifPrefs = { email: boolean; push: boolean; digest: boolean };
 
 export type Session = { name: string; email: string };
 
@@ -164,7 +169,11 @@ export type Store = {
   notifs: Notif[];
   unread: number;
   markRead: (id: string) => void;
+  markUnread: (id: string) => void;
   markAllRead: () => void;
+  dismissNotif: (id: string) => void;
+  notifPrefs: NotifPrefs;
+  setNotifPref: (key: keyof NotifPrefs) => void;
 
   mail: Mail[];
   mailUnread: number;
@@ -216,11 +225,12 @@ const seedOrders: Order[] = [
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
 
 const seedNotifs: Notif[] = [
-  { id: 'n1', title: 'Payout completed', body: '$4,180 landed in the GaberX account.', at: ago(12), read: false },
-  { id: 'n2', title: 'New Label signup', body: 'Ravi Menon upgraded to Label.', at: ago(64), read: false },
-  { id: 'n3', title: 'Card expiring', body: 'Clara Moreau’s card ends in 4 days.', at: ago(190), read: false },
-  { id: 'n4', title: 'Cohort export ready', body: 'November retention cohort is downloadable.', at: ago(1500), read: true },
-  { id: 'n5', title: 'Two failed payments', body: 'Retry queue has 2 accounts waiting.', at: ago(2900), read: true },
+  { id: 'n1', title: 'Payout completed', body: '$4,180 landed in the GaberX account.', at: ago(12), read: false, kind: 'payment' },
+  { id: 'n2', title: 'New Label signup', body: 'Ravi Menon upgraded to Label.', at: ago(64), read: false, kind: 'account' },
+  { id: 'n3', title: 'Card expiring', body: 'Clara Moreau’s card ends in 4 days.', at: ago(190), read: false, kind: 'alert' },
+  { id: 'n4', title: 'Cohort export ready', body: 'November retention cohort is downloadable.', at: ago(1500), read: true, kind: 'report' },
+  { id: 'n5', title: 'Two failed payments', body: 'Retry queue has 2 accounts waiting.', at: ago(2900), read: true, kind: 'alert' },
+  { id: 'n6', title: 'Weekly summary sent', body: 'Revenue up 12% against last week.', at: ago(4300), read: true, kind: 'report' },
 ];
 
 export type ChatMessage = { id: string; from: 'them' | 'me'; text: string; time: string };
@@ -340,7 +350,7 @@ const seedRoles: Role[] = [
   },
 ];
 
-const KEY = { orders: 'gaberx-orders-v1', notifs: 'gaberx-notifs-v1', session: 'gaberx-session-v1', board: 'gaberx-board-v1', mail: 'gaberx-mail-v1', chat: 'gaberx-chat-v1', files: 'gaberx-files-v1', billing: 'gaberx-billing-v1', roles: 'gaberx-roles-v1' };
+const KEY = { orders: 'gaberx-orders-v1', notifs: 'gaberx-notifs-v1', session: 'gaberx-session-v1', board: 'gaberx-board-v1', mail: 'gaberx-mail-v1', chat: 'gaberx-chat-v1', files: 'gaberx-files-v1', billing: 'gaberx-billing-v1', roles: 'gaberx-roles-v1', notifPrefs: 'gaberx-notif-prefs-v1' };
 
 function read<T>(key: string, fallback: T): T {
   const raw = localStorage.getItem(key);
@@ -381,6 +391,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [files, setFiles] = useState<FileItem[]>(seedFiles);
   const [billing, setBillingState] = useState<Billing>(seedBilling);
   const [roles, setRoles] = useState<Role[]>(seedRoles);
+  const [notifPrefs, setNotifPrefs] = useState<NotifPrefs>({ email: true, push: false, digest: true });
   const [attempt, setAttempt] = useState(0);
 
   // Simulated first load so skeletons and the error path are real, not decorative.
@@ -395,6 +406,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setFiles(read(KEY.files, seedFiles));
         setBillingState(read(KEY.billing, seedBilling));
         setRoles(read(KEY.roles, seedRoles));
+        setNotifPrefs(read(KEY.notifPrefs, { email: true, push: false, digest: true }));
         setNotifs(read(KEY.notifs, seedNotifs));
         setSession(read<Session | null>(KEY.session, null));
         setStatus('ready');
@@ -438,6 +450,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [roles, status]);
 
   useEffect(() => {
+    if (status === 'ready') localStorage.setItem(KEY.notifPrefs, JSON.stringify(notifPrefs));
+  }, [notifPrefs, status]);
+
+  useEffect(() => {
     if (status !== 'ready') return;
     if (session) localStorage.setItem(KEY.session, JSON.stringify(session));
     else localStorage.removeItem(KEY.session);
@@ -466,6 +482,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const markRead = useCallback((id: string) => {
     setNotifs((list) => list.map((n) => (n.id === id ? { ...n, read: true } : n)));
+  }, []);
+
+  const markUnread = useCallback((id: string) => {
+    setNotifs((prev) => prev.map((n) => (n.id === id ? { ...n, read: false } : n)));
+  }, []);
+
+  const dismissNotif = useCallback((id: string) => {
+    setNotifs((prev) => prev.filter((n) => n.id !== id));
+  }, []);
+
+  const setNotifPref = useCallback((key: keyof NotifPrefs) => {
+    setNotifPrefs((prev) => ({ ...prev, [key]: !prev[key] }));
   }, []);
 
   const markAllRead = useCallback(() => {
@@ -594,7 +622,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
       notifs,
       unread,
       markRead,
+      markUnread,
       markAllRead,
+      dismissNotif,
+      notifPrefs,
+      setNotifPref,
       mail,
       mailUnread: mail.filter((m) => m.unread).length,
       markMailRead,
@@ -618,7 +650,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       signIn,
       signOut,
     }),
-    [status, retry, orders, addOrder, updateOrder, deleteOrder, notifs, unread, markRead, markAllRead, mail, markMailRead, toggleStar, chat, sendChat, markChatRead, files, addFolder, deleteFile, billing, setBilling, roles, togglePerm, addRole, board, moveCard, addCard, session, signIn, signOut],
+    [status, retry, orders, addOrder, updateOrder, deleteOrder, notifs, unread, markRead, markUnread, markAllRead, dismissNotif, notifPrefs, setNotifPref, mail, markMailRead, toggleStar, chat, sendChat, markChatRead, files, addFolder, deleteFile, billing, setBilling, roles, togglePerm, addRole, board, moveCard, addCard, session, signIn, signOut],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
