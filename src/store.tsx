@@ -4,12 +4,25 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 
 export type OrderStatus = 'paid' | 'pending' | 'refunded';
 
+export type ProductStatus = 'active' | 'draft' | 'archived';
+
+export type Product = {
+  id: string;
+  name: string;
+  image?: string;
+  category: string;
+  price: number;
+  stock: number;
+  status: ProductStatus;
+};
+
 export type Order = {
   id: string;
   customer: string;
   email: string;
-  /* What was sold, so the best-seller tiles and the invoice describe the same sale. */
-  product: string;
+  /* The catalogue id of what was sold. A renamed product follows through to every
+   * order and invoice that references it, because the name is read from the catalogue. */
+  productId: string;
   plan: 'Starter' | 'Growth' | 'Business';
   amount: number;
   status: OrderStatus;
@@ -221,6 +234,11 @@ export type Store = {
   settings: Settings;
   saveSettings: (patch: Partial<Settings>) => void;
 
+  products: Product[];
+  addProduct: (p: Omit<Product, 'id'>) => void;
+  updateProduct: (id: string, patch: Partial<Omit<Product, 'id'>>) => void;
+  deleteProduct: (id: string) => void;
+
   mail: Mail[];
   mailUnread: number;
   markMailRead: (id: string) => void;
@@ -257,18 +275,18 @@ export type Store = {
 /* ------------------------------------------------------------------ seed */
 
 const seedOrders: Order[] = [
-  { id: 'ORD-2041', customer: 'Clara Moreau', email: 'clara.moreau@gmail.com', product: 'Ridge Daypack', plan: 'Growth', amount: 24, status: 'paid', date: '2026-12-11' },
-  { id: 'ORD-2040', customer: 'Yusuf Karim', email: 'yusuf.karim@outlook.com', product: 'Terra Runner Sneakers', plan: 'Starter', amount: 9, status: 'paid', date: '2026-12-11' },
-  { id: 'ORD-2039', customer: 'Marta Silva', email: 'marta.silva@proton.me', product: 'Lumen Compact Camera', plan: 'Business', amount: 79, status: 'pending', date: '2026-12-10' },
-  { id: 'ORD-2038', customer: 'Deniz Aydin', email: 'deniz.aydin@gmail.com', product: 'Meridian Watch', plan: 'Growth', amount: 24, status: 'paid', date: '2026-12-10' },
-  { id: 'ORD-2037', customer: 'Owen Blake', email: 'owen.blake@hey.com', product: 'Aurora Headphones', plan: 'Starter', amount: 9, status: 'refunded', date: '2026-12-09' },
-  { id: 'ORD-2036', customer: 'Amara Nwosu', email: 'amara.nwosu@gmail.com', product: 'Arc Desk Lamp', plan: 'Growth', amount: 24, status: 'paid', date: '2026-12-09' },
-  { id: 'ORD-2035', customer: 'Lars Berg', email: 'lars.berg@icloud.com', product: 'Stoneware Mug', plan: 'Business', amount: 79, status: 'paid', date: '2026-12-08' },
-  { id: 'ORD-2034', customer: 'Sofia Rossi', email: 'sofia.rossi@gmail.com', product: 'Fern Planter', plan: 'Starter', amount: 9, status: 'pending', date: '2026-12-08' },
-  { id: 'ORD-2033', customer: 'Hana Sato', email: 'hana.sato@outlook.jp', product: 'Slate Lounge Chair', plan: 'Growth', amount: 24, status: 'paid', date: '2026-12-07' },
-  { id: 'ORD-2032', customer: 'Tomas Vega', email: 'tomas.vega@gmail.com', product: 'Tactile Keyboard', plan: 'Starter', amount: 9, status: 'paid', date: '2026-12-06' },
-  { id: 'ORD-2031', customer: 'Ines Costa', email: 'ines.costa@proton.me', product: 'Beacon Speaker', plan: 'Growth', amount: 24, status: 'refunded', date: '2026-12-05' },
-  { id: 'ORD-2030', customer: 'Ravi Menon', email: 'ravi.menon@gmail.com', product: 'Field Jacket', plan: 'Business', amount: 79, status: 'paid', date: '2026-12-04' },
+  { id: 'ORD-2041', customer: 'Clara Moreau', email: 'clara.moreau@gmail.com', productId: 'PRD-2105', plan: 'Growth', amount: 24, status: 'paid', date: '2026-12-11' },
+  { id: 'ORD-2040', customer: 'Yusuf Karim', email: 'yusuf.karim@outlook.com', productId: 'PRD-2102', plan: 'Starter', amount: 9, status: 'paid', date: '2026-12-11' },
+  { id: 'ORD-2039', customer: 'Marta Silva', email: 'marta.silva@proton.me', productId: 'PRD-2103', plan: 'Business', amount: 79, status: 'pending', date: '2026-12-10' },
+  { id: 'ORD-2038', customer: 'Deniz Aydin', email: 'deniz.aydin@gmail.com', productId: 'PRD-2104', plan: 'Growth', amount: 24, status: 'paid', date: '2026-12-10' },
+  { id: 'ORD-2037', customer: 'Owen Blake', email: 'owen.blake@hey.com', productId: 'PRD-2101', plan: 'Starter', amount: 9, status: 'refunded', date: '2026-12-09' },
+  { id: 'ORD-2036', customer: 'Amara Nwosu', email: 'amara.nwosu@gmail.com', productId: 'PRD-2106', plan: 'Growth', amount: 24, status: 'paid', date: '2026-12-09' },
+  { id: 'ORD-2035', customer: 'Lars Berg', email: 'lars.berg@icloud.com', productId: 'PRD-2107', plan: 'Business', amount: 79, status: 'paid', date: '2026-12-08' },
+  { id: 'ORD-2034', customer: 'Sofia Rossi', email: 'sofia.rossi@gmail.com', productId: 'PRD-2108', plan: 'Starter', amount: 9, status: 'pending', date: '2026-12-08' },
+  { id: 'ORD-2033', customer: 'Hana Sato', email: 'hana.sato@outlook.jp', productId: 'PRD-2109', plan: 'Growth', amount: 24, status: 'paid', date: '2026-12-07' },
+  { id: 'ORD-2032', customer: 'Tomas Vega', email: 'tomas.vega@gmail.com', productId: 'PRD-2110', plan: 'Starter', amount: 9, status: 'paid', date: '2026-12-06' },
+  { id: 'ORD-2031', customer: 'Ines Costa', email: 'ines.costa@proton.me', productId: 'PRD-2111', plan: 'Growth', amount: 24, status: 'refunded', date: '2026-12-05' },
+  { id: 'ORD-2030', customer: 'Ravi Menon', email: 'ravi.menon@gmail.com', productId: 'PRD-2112', plan: 'Business', amount: 79, status: 'paid', date: '2026-12-04' },
 ];
 
 /* One order book for the whole dashboard: the twelve above, then a generated tail so
@@ -278,7 +296,6 @@ const seedOrders: Order[] = [
 const ORDER_FIRST = ['Noor', 'Amara', 'Kofi', 'Lena', 'Milo', 'Yara', 'Theo', 'Ines', 'Ravi', 'Sofia', 'Omar', 'Nia', 'Elio', 'Maya', 'Jonas', 'Aisha', 'Piet', 'Hana', 'Tomas', 'Zara', 'Idris', 'Clara', 'Felix', 'Nadia', 'Samir', 'Iris', 'Bruno', 'Leila', 'Marco', 'Ava'];
 const ORDER_LAST = ['Haddad', 'Mensah', 'Okafor', 'Bauer', 'Rossi', 'Nakamura', 'Silva', 'Novak', 'Fischer', 'Duarte', 'Khan', 'Ali', 'Costa', 'Weber', 'Lindqvist', 'Moreau', 'Petrov', 'Yilmaz'];
 const ORDER_DOMAINS = ['gmail.com', 'outlook.com', 'proton.me', 'hey.com'];
-const ORDER_PRODUCTS = ['Aurora Headphones', 'Terra Runner Sneakers', 'Lumen Compact Camera', 'Meridian Watch', 'Ridge Daypack', 'Arc Desk Lamp', 'Stoneware Mug', 'Fern Planter', 'Slate Lounge Chair', 'Tactile Keyboard', 'Beacon Speaker', 'Field Jacket'];
 
 const orderRand = (() => {
   let s = 20261216;
@@ -301,7 +318,7 @@ const generatedOrders: Order[] = Array.from({ length: 128 }, (_, i) => {
     id: `ORD-${2029 - i}`,
     customer: `${fn} ${ln}`,
     email: `${fn.toLowerCase()}.${ln.toLowerCase()}@${ORDER_DOMAINS[i % ORDER_DOMAINS.length]}`,
-    product: ORDER_PRODUCTS[i % ORDER_PRODUCTS.length],
+    productId: `PRD-${2101 + (i % 12)}`,
     plan,
     amount: plan === 'Starter' ? 9 : plan === 'Growth' ? 24 : 79,
     status,
@@ -310,6 +327,18 @@ const generatedOrders: Order[] = Array.from({ length: 128 }, (_, i) => {
 });
 
 const seedOrderBook: Order[] = [...seedOrders, ...generatedOrders];
+
+/* The catalogue, seeded from the product list that already ships with the template.
+ * Products writes it, Orders and the invoices read it, and nothing holds a copy of a name. */
+const seedProducts: Product[] = mockProducts.map((p) => ({
+  id: p.id,
+  name: p.name,
+  image: p.image,
+  category: p.category,
+  price: p.price,
+  stock: p.stock,
+  status: p.status,
+}));
 
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
 
@@ -397,6 +426,7 @@ const seedFiles: FileItem[] = [
 
 export type { PlanId } from './data/plans';
 import type { PlanId } from './data/plans';
+import { products as mockProducts } from './data/mock';
 
 export type Billing = {
   plan: PlanId;
@@ -439,7 +469,7 @@ const seedRoles: Role[] = [
   },
 ];
 
-const KEY = { orders: 'gaberx-orders-v2', notifs: 'gaberx-notifs-v1', session: 'gaberx-session-v1', board: 'gaberx-board-v1', mail: 'gaberx-mail-v1', chat: 'gaberx-chat-v1', files: 'gaberx-files-v1', billing: 'gaberx-billing-v1', roles: 'gaberx-roles-v1', notifPrefs: 'gaberx-notif-prefs-v1', settings: 'gaberx-settings-v1' };
+const KEY = { orders: 'gaberx-orders-v2', notifs: 'gaberx-notifs-v1', session: 'gaberx-session-v1', board: 'gaberx-board-v1', mail: 'gaberx-mail-v1', chat: 'gaberx-chat-v1', files: 'gaberx-files-v1', billing: 'gaberx-billing-v1', roles: 'gaberx-roles-v1', notifPrefs: 'gaberx-notif-prefs-v1', settings: 'gaberx-settings-v1', products: 'gaberx-products-v1' };
 
 function read<T>(key: string, fallback: T): T {
   const raw = localStorage.getItem(key);
@@ -482,6 +512,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [billing, setBillingState] = useState<Billing>(seedBilling);
   const [roles, setRoles] = useState<Role[]>(seedRoles);
   const [notifPrefs, setNotifPrefs] = useState<NotifPrefs>({ email: true, push: false, digest: true });
+  const [products, setProducts] = useState<Product[]>(seedProducts);
   const [settings, setSettings] = useState<Settings>(seedSettings);
   const [attempt, setAttempt] = useState(0);
 
@@ -499,6 +530,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setRoles(read(KEY.roles, seedRoles));
         setNotifPrefs(read(KEY.notifPrefs, { email: true, push: false, digest: true }));
         setSettings(read(KEY.settings, seedSettings));
+        setProducts(read(KEY.products, seedProducts));
         setNotifs(read(KEY.notifs, seedNotifs));
         const kept = localStorage.getItem(KEY.session) ?? sessionStorage.getItem(KEY.session);
         setSession(kept ? (JSON.parse(kept) as Session) : null);
@@ -550,6 +582,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (status === 'ready') localStorage.setItem(KEY.settings, JSON.stringify(settings));
   }, [settings, status]);
+
+  useEffect(() => {
+    if (status === 'ready') localStorage.setItem(KEY.products, JSON.stringify(products));
+  }, [products, status]);
 
   useEffect(() => {
     if (status !== 'ready') return;
@@ -609,6 +645,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const saveSettings = useCallback((patch: Partial<Settings>) => {
     setSettings((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  const addProduct = useCallback((p: Omit<Product, 'id'>) => {
+    setProducts((list) => {
+      const next = 2101 + list.length + 1;
+      return [{ ...p, id: `PRD-${next}` }, ...list];
+    });
+  }, []);
+
+  const updateProduct = useCallback((id: string, patch: Partial<Omit<Product, 'id'>>) => {
+    setProducts((list) => list.map((p) => (p.id === id ? { ...p, ...patch } : p)));
+  }, []);
+
+  const deleteProduct = useCallback((id: string) => {
+    setProducts((list) => list.filter((p) => p.id !== id));
   }, []);
 
   const signIn = useCallback((email: string, password: string, remember = true) => {
@@ -765,6 +816,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setNotifPref,
       settings,
       saveSettings,
+      products,
+      addProduct,
+      updateProduct,
+      deleteProduct,
       mail,
       mailUnread: mail.filter((m) => m.unread).length,
       markMailRead,
@@ -791,7 +846,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       signOut,
       rememberMe,
     }),
-    [status, retry, orders, addOrder, updateOrder, deleteOrder, notifs, unread, markRead, markUnread, markAllRead, dismissNotif, notifPrefs, setNotifPref, settings, saveSettings, mail, markMailRead, toggleStar, chat, sendChat, markChatRead, files, addFolder, deleteFile, billing, setBilling, roles, togglePerm, addRole, board, moveCard, addCard, session, signIn, signUp, completeSignUp, signOut, rememberMe],
+    [status, retry, orders, addOrder, updateOrder, deleteOrder, notifs, unread, markRead, markUnread, markAllRead, dismissNotif, notifPrefs, setNotifPref, settings, saveSettings, products, addProduct, updateProduct, deleteProduct, mail, markMailRead, toggleStar, chat, sendChat, markChatRead, files, addFolder, deleteFile, billing, setBilling, roles, togglePerm, addRole, board, moveCard, addCard, session, signIn, signUp, completeSignUp, signOut, rememberMe],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
