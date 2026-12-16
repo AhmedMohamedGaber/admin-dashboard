@@ -37,10 +37,15 @@ const KIND: Record<Kind, { label: string; dot: string; chip: string }> = {
 
 
 export default function Calendar({ onNavigate }: { onNavigate?: (r: Route) => void } = {}) {
-  const { orders } = useStore();
+  const { orders, events: storedEvents, addEvent } = useStore();
   const today = useMemo(() => new Date(), []);
   const [view, setView] = useState<'month' | 'week'>('month');
   const [anchor, setAnchor] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
+  const [creating, setCreating] = useState(false);
+  const [eventTitle, setEventTitle] = useState('');
+  const [day, setDay] = useState(() => iso(new Date()));
+  const [time, setTime] = useState('10:00');
+  const [error, setError] = useState('');
 
   const events = useMemo<Event[]>(() => {
     const out: Event[] = [];
@@ -66,8 +71,25 @@ export default function Calendar({ onNavigate }: { onNavigate?: (r: Route) => vo
       });
     });
     calendarSeed.forEach((e) => out.push({ ...e }));
+    storedEvents.forEach((e) => out.push({ ...e }));
     return out.sort((a, b) => (a.day + a.time).localeCompare(b.day + b.time));
-  }, [orders, today]);
+  }, [orders, today, storedEvents]);
+
+  const add = () => {
+    if (eventTitle.trim().length < 2) {
+      setError('Give the event a name.');
+      return;
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) {
+      setError('Use a date like 2026-12-20.');
+      return;
+    }
+    addEvent({ day, time, label: eventTitle.trim(), kind: 'team' });
+    setAnchor(new Date(`${day}T00:00:00`));
+    setEventTitle('');
+    setError('');
+    setCreating(false);
+  };
 
   const byDay = useMemo(() => {
     const map = new Map<string, Event[]>();
@@ -127,9 +149,12 @@ export default function Calendar({ onNavigate }: { onNavigate?: (r: Route) => vo
       <div className="page-head">
         <div>
           <h1 className="page-title">Calendar</h1>
-          <p className="page-sub">Payments, deliveries and the weekly standup, built from the orders in the store</p>
+          <p className="page-sub">Payments and deliveries built from the orders, plus the events you add here, saved in this browser</p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
+          <button onClick={() => { setCreating((c) => !c); setError(''); }} className="btn-ink rounded-full px-3 py-1.5 text-[12px] font-semibold">
+            {creating ? 'Close' : 'New event'}
+          </button>
           <div className="flex items-center gap-1 rounded-full bg-surface-2 p-1">
             {(['month', 'week'] as const).map((v) => (
               <button
@@ -149,6 +174,40 @@ export default function Calendar({ onNavigate }: { onNavigate?: (r: Route) => vo
           </div>
         </div>
       </div>
+
+      {creating && (
+        <div className="mb-3 flex flex-wrap items-end gap-2 rounded-card border border-line bg-surface p-3 shadow-card">
+          <label className="flex min-w-[200px] flex-1 flex-col gap-1 text-[11px] font-semibold uppercase tracking-wide text-muted">
+            Event
+            <input
+              value={eventTitle}
+              onChange={(e) => setEventTitle(e.target.value)}
+              placeholder="Design review"
+              className="rounded-full border border-line bg-surface-2 px-3 py-1.5 text-[12.5px] font-normal normal-case tracking-normal text-ink outline-none focus:border-accent"
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-[11px] font-semibold uppercase tracking-wide text-muted">
+            Date
+            <input
+              value={day}
+              onChange={(e) => setDay(e.target.value)}
+              placeholder="2026-12-20"
+              className="rounded-full border border-line bg-surface-2 px-3 py-1.5 text-[12.5px] font-normal normal-case tracking-normal text-ink outline-none focus:border-accent"
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-[11px] font-semibold uppercase tracking-wide text-muted">
+            Time
+            <input
+              value={time}
+              onChange={(e) => setTime(e.target.value)}
+              placeholder="10:00"
+              className="w-[90px] rounded-full border border-line bg-surface-2 px-3 py-1.5 text-[12.5px] font-normal normal-case tracking-normal text-ink outline-none focus:border-accent"
+            />
+          </label>
+          <button onClick={add} className="btn-ink rounded-full px-3 py-1.5 text-[12px] font-semibold">Add event</button>
+          {error && <span className="text-[12px] font-semibold text-accent">{error}</span>}
+        </div>
+      )}
 
       <div className="mb-4 grid gap-4 sm:grid-cols-3">
         <div className="rounded-card border border-line bg-surface p-4 shadow-soft">
