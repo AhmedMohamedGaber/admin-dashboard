@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useStore } from '../store';
 import { PLANS } from '../data/plans';
+import { money } from '../lib/money';
 
 const INVOICES = [
   { id: 'INV-2041', day: '2026-12-01', amount: 432, status: 'paid' },
@@ -11,7 +12,6 @@ const INVOICES = [
   { id: 'INV-2036', day: '2026-07-01', amount: 336, status: 'paid' },
 ];
 
-const money = (n: number) => `$${n.toLocaleString('en-US')}`;
 
 export default function Billing() {
   const { billing, setBilling } = useStore();
