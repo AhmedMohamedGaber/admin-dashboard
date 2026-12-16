@@ -18,7 +18,8 @@ export type Notif = {
   id: string;
   title: string;
   body: string;
-  when: string;
+  /** ISO timestamp; the UI renders it as a relative time that keeps ticking. */
+  at: string;
   read: boolean;
 };
 
@@ -60,15 +61,17 @@ const seedOrders: Order[] = [
   { id: 'ORD-2030', customer: 'Ravi Menon', email: 'ravi.menon@gmail.com', plan: 'Label', amount: 79, status: 'paid', date: '2026-12-04' },
 ];
 
+const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+
 const seedNotifs: Notif[] = [
-  { id: 'n1', title: 'Payout completed', body: '$4,180 landed in the Lufo account.', when: '12m ago', read: false },
-  { id: 'n2', title: 'New Label signup', body: 'Ravi Menon upgraded to Label.', when: '1h ago', read: false },
-  { id: 'n3', title: 'Card expiring', body: 'Clara Moreau’s card ends in 4 days.', when: '3h ago', read: false },
-  { id: 'n4', title: 'Cohort export ready', body: 'November retention cohort is downloadable.', when: 'Yesterday', read: true },
-  { id: 'n5', title: 'Two failed payments', body: 'Retry queue has 2 accounts waiting.', when: '2d ago', read: true },
+  { id: 'n1', title: 'Payout completed', body: '$4,180 landed in the GaberX account.', at: ago(12), read: false },
+  { id: 'n2', title: 'New Label signup', body: 'Ravi Menon upgraded to Label.', at: ago(64), read: false },
+  { id: 'n3', title: 'Card expiring', body: 'Clara Moreau’s card ends in 4 days.', at: ago(190), read: false },
+  { id: 'n4', title: 'Cohort export ready', body: 'November retention cohort is downloadable.', at: ago(1500), read: true },
+  { id: 'n5', title: 'Two failed payments', body: 'Retry queue has 2 accounts waiting.', at: ago(2900), read: true },
 ];
 
-const KEY = { orders: 'lufo-orders-v1', notifs: 'lufo-notifs-v1', session: 'lufo-session-v1' };
+const KEY = { orders: 'gaberx-orders-v1', notifs: 'gaberx-notifs-v1', session: 'gaberx-session-v1' };
 
 function read<T>(key: string, fallback: T): T {
   const raw = localStorage.getItem(key);
@@ -79,13 +82,13 @@ function read<T>(key: string, fallback: T): T {
 }
 
 function nameFromEmail(email: string): string {
-  if (email.toLowerCase() === 'noor@lufo.app') return 'Noor Haddad';
+  if (email.toLowerCase() === 'noor@gaberx.app') return 'Noor Haddad';
   const local = email.split('@')[0].replace(/[._-]+/g, ' ').trim();
   return local
     .split(' ')
     .filter(Boolean)
     .map((w) => w[0].toUpperCase() + w.slice(1))
-    .join(' ') || 'Lufo admin';
+    .join(' ') || 'GaberX admin';
 }
 
 /* ------------------------------------------------------------------ context */
