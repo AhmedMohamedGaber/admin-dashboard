@@ -20,6 +20,7 @@ import Inbox from './pages/Inbox';
 import Chat from './pages/Chat';
 import Files from './pages/Files';
 import Billing from './pages/Billing';
+import Reports from './pages/Reports';
 import Customers from './pages/Customers';
 import CustomerDetail from './pages/CustomerDetail';
 import OrderDetail from './pages/OrderDetail';
@@ -41,6 +42,7 @@ export type Route =
   | 'chat'
   | 'files'
   | 'billing'
+  | 'reports'
   | 'customers'
   | 'customer'
   | 'orders'
@@ -88,6 +90,12 @@ const ICONS: Record<string, JSX.Element> = {
       <rect x="3" y="4" width="5" height="16" rx="1.6" />
       <rect x="10" y="4" width="5" height="11" rx="1.6" />
       <rect x="17" y="4" width="4" height="7" rx="1.6" />
+    </svg>
+  ),
+  reports: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 3v18h18" />
+      <path d="M7 15l4-5 3 3 5-7" />
     </svg>
   ),
   billing: (
@@ -199,6 +207,7 @@ const NAV: { id: Route; label: string; short?: string }[] = [
   { id: 'chat', label: 'Chat' },
   { id: 'files', label: 'Files' },
   { id: 'billing', label: 'Billing' },
+  { id: 'reports', label: 'Reports' },
   { id: 'customers', label: 'Customers' },
   { id: 'orders', label: 'Orders' },
   { id: 'invoices', label: 'Invoices' },
@@ -579,6 +588,7 @@ function Shell() {
               {route === 'chat' && <Chat />}
               {route === 'files' && <Files />}
               {route === 'billing' && <Billing />}
+              {route === 'reports' && <Reports />}
               {route === 'settings' && <Settings />}
               {route === 'notifications' && <Notifications />}
               {route === 'activity' && <Activity />}
