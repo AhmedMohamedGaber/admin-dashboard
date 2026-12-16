@@ -117,7 +117,7 @@ export function ProfileMenu({ open, onClose }: { open: boolean; onClose: () => v
             <div className="profile-meta">
               <div>
                 <span>Plan</span>
-                <strong>Studio</strong>
+                <strong>Pro</strong>
               </div>
               <div>
                 <span>Seats</span>
