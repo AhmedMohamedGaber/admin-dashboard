@@ -118,11 +118,11 @@ export const daily: DayPoint[] = Array.from({ length: 120 }, (_, i) => {
 });
 
 export const traffic: { label: string; value: number; color: string }[] = [
-  { label: 'Organic', value: 41, color: '#7d9a7a' },
-  { label: 'Referral', value: 23, color: '#e8734a' },
-  { label: 'Social', value: 18, color: '#e8c07a' },
-  { label: 'Email', value: 12, color: '#8fa8c8' },
-  { label: 'Paid', value: 6, color: '#c9a8c0' },
+  { label: 'Organic', value: 41, color: 'var(--chart-1)' },
+  { label: 'Referral', value: 23, color: 'var(--chart-2)' },
+  { label: 'Social', value: 18, color: 'var(--chart-3)' },
+  { label: 'Email', value: 12, color: 'var(--chart-4)' },
+  { label: 'Paid', value: 6, color: 'var(--chart-5)' },
 ];
 
 export const funnel = [
@@ -153,7 +153,7 @@ export const cohorts = [
 ];
 
 export const plansBreakdown = [
-  { label: 'Plus', value: 612, color: '#7d9a7a' },
-  { label: 'Studio', value: 248, color: '#e8734a' },
-  { label: 'Free', value: 1380, color: '#e3d5c0' },
+  { label: 'Plus', value: 612, color: 'var(--chart-1)' },
+  { label: 'Studio', value: 248, color: 'var(--chart-2)' },
+  { label: 'Free', value: 1380, color: 'var(--chart-6)' },
 ];
