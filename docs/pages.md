@@ -11,7 +11,11 @@ Route convention: hash routing, so every page is reachable as `#/<route>`.
 | Overview | `#/overview` | base | KPI cards with sparklines and a 7/30/90 range, revenue chart with hover, traffic and plan donuts, activity feed |
 | Analytics | `#/analytics` | base | range and metric switches, line chart, bars, funnel, channel mix, retention cohorts |
 | Customers | `#/customers` | base + B | 96 seeded accounts on the shared data table: search, status filter, sortable columns, column visibility, density, CSV export, row selection, pagination; rows open the customer profile |
+| Products | `#/products` | B | catalogue on the shared data table: search, status filter, low-stock and out-of-stock totals, bulk move to draft |
 | Orders | `#/orders` | base + B | create, edit, delete with validation and confirm, search, filter, pagination, loading, empty and error states; rows open the order detail with a printable invoice |
+| Users and roles | `#/team` | B | team table with role filter, seats and invite counts, and a role summary card per role |
+| Invoices | `#/invoices` | B | 140 invoices derived from orders, collected / awaiting / refunded totals, opens the order and its printable invoice |
+| UI kit | `#/uikit` | C | buttons, chips, stat cards, tabs, form fields, table, empty state and loading, built from the shared primitives |
 | Settings | `#/settings` | A | five tabs: Account, Security, Billing, Notifications, Connections |
 | Notifications | `#/notifications` | A | all / unread / read, mark all read, relative timestamps |
 | Activity | `#/activity` | A | timeline with kind chips and a by-type summary |
@@ -28,12 +32,7 @@ Route convention: hash routing, so every page is reachable as `#/<route>`.
 
 | Page | Stage | Notes |
 | --- | --- | --- |
-| Customer detail | `#/customer/<id>` | B | live | header with plan and status, four stat cards, tabs: overview, orders, billing, notes with notes saved locally |
-| Order detail | `#/order/<id>` | B | live | status progress, invoice with subtotal, 5% tax and total, print and email actions, customer and payment cards |
-| Order detail and invoice | B | printable invoice layout |
-| Products, categories | B | list, detail, category tree |
-| Invoices | B | list, preview, edit, add |
-| Users and roles | B | list, role matrix, permissions |
+| Product detail | B | images, variants, category tree |
 | Reports | B | sales, performance, top products |
 | Inbox | C | three-pane email |
 | Chat | C | conversation list and thread |
@@ -41,8 +40,6 @@ Route convention: hash routing, so every page is reachable as `#/<route>`.
 | Kanban | C | columns with drag and drop |
 | Tickets | C | queue and detail |
 | Files | C | grid and list with preview |
-| UI kit | C | every component in one page |
 | Forms | C | validation, layouts, wizards |
 | Charts | C | chart types beyond the current four |
-| Tables advanced | B | column visibility, CSV export, row selection |
 | 500, maintenance, coming soon | D | system pages |
