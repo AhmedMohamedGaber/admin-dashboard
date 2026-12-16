@@ -1,5 +1,21 @@
+# dependencies
 node_modules/
+
+# build output (the site is built and deployed by the Pages workflow)
 dist/
-tsconfig.tsbuildinfo
+*.tsbuildinfo
+
+# local environment
+.env
+.env.*
+!.env.example
+
+# editor and OS files
 .DS_Store
-.shots.mjs
+Thumbs.db
+.idea/
+.vscode/
+
+# local scratch scripts used while checking the UI
+*.shots.mjs
+*.local.mjs
