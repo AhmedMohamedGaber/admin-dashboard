@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import { EASE } from './motion';
 
 /* ---------- card ---------- */
@@ -246,6 +246,7 @@ export function Segmented<T extends string>({
   value: T;
   onChange: (v: T) => void;
 }) {
+  const pillId = useId();
   return (
     <div className="segmented" role="tablist">
       {options.map((o) => (
@@ -257,7 +258,7 @@ export function Segmented<T extends string>({
           onClick={() => onChange(o.value)}
         >
           {o.value === value && (
-            <motion.span className="seg-pill" layoutId="seg-pill" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />
+            <motion.span className="seg-pill" layoutId={`seg-pill-${pillId}`} transition={{ type: 'spring', stiffness: 420, damping: 36 }} />
           )}
           <span className="seg-label">{o.label}</span>
         </button>
