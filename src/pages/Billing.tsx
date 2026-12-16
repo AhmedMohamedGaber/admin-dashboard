@@ -1,11 +1,6 @@
 import { useMemo } from 'react';
-import { useStore, type PlanId } from '../store';
-
-const PLANS: { id: PlanId; name: string; seat: number; blurb: string; perks: string[] }[] = [
-  { id: 'starter', name: 'Starter', seat: 9, blurb: 'For one shop finding its feet', perks: ['1 store', '10k orders a month', 'Email support'] },
-  { id: 'growth', name: 'Growth', seat: 24, blurb: 'For a team shipping weekly', perks: ['3 stores', '100k orders a month', 'Priority support', 'Custom reports'] },
-  { id: 'business', name: 'Business', seat: 79, blurb: 'For a group running several brands', perks: ['Unlimited stores', '1M orders a month', 'Dedicated manager', 'SSO and audit log'] },
-];
+import { useStore } from '../store';
+import { PLANS } from '../data/plans';
 
 const INVOICES = [
   { id: 'INV-2041', day: '2026-12-01', amount: 432, status: 'paid' },
