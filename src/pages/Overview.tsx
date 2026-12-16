@@ -5,6 +5,7 @@ import StoryHero from '../components/StoryHero';
 import { Donut, LineChart } from '../components/charts';
 import { activity, customers, daily, orders, plansBreakdown, traffic } from '../data/mock';
 import type { Route } from '../App';
+import { money, moneyCompact } from '../lib/money';
 
 const RANGES = [
   { value: '7', label: '7d' },
@@ -12,8 +13,6 @@ const RANGES = [
   { value: '90', label: '90d' },
 ] as const;
 
-const money = (n: number) =>
-  n >= 1000 ? `$${(n / 1000).toFixed(1)}k` : `$${n.toFixed(0)}`;
 
 export default function Overview({ onNavigate }: { onNavigate: (r: Route) => void }) {
   const [range, setRange] = useState<'7' | '30' | '90'>('30');
@@ -52,7 +51,7 @@ export default function Overview({ onNavigate }: { onNavigate: (r: Route) => voi
   const bars = last7.map((d) => ({
     label: new Date(d.date).toLocaleDateString('en-US', { weekday: 'short' }),
     value: d.revenue,
-    display: money(d.revenue),
+    display: moneyCompact(d.revenue),
   }));
   const pct = (a: number, b: number) => `${(b === 0 ? 0 : ((a - b) / b) * 100).toFixed(1)}%`;
 
@@ -77,7 +76,7 @@ export default function Overview({ onNavigate }: { onNavigate: (r: Route) => voi
     points: window.map((d) => ({ date: d.date, value: d.revenue })),
     facts: [
       { label: 'Paid orders', value: Math.round(revenue / (avgOrder || 1)).toLocaleString('en-US') },
-      { label: 'Average order', value: `$${avgOrder.toFixed(2)}` },
+      { label: 'Average order', value: money(avgOrder) },
       { label: 'Best day', value: `${bestLabel} · ${money(bestDay.revenue)}` },
       { label: 'Against target', value: `${Math.round((revenue / target) * 100)}%` },
     ],
