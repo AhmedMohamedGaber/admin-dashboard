@@ -2747,3 +2747,20 @@ th.sortable button:hover { color: var(--ink); }
 .sidebar { overflow-y: auto; scrollbar-width: none; }
 .sidebar::-webkit-scrollbar { display: none; }
 .sidebar .nav { flex: 0 0 auto; }
+
+/* RTL: keep LTR data (dates, counts, money, ids) reading left to right inside an Arabic page */
+[dir='rtl'] td,
+[dir='rtl'] th,
+[dir='rtl'] dd,
+[dir='rtl'] .stat-value,
+[dir='rtl'] .stat-label,
+[dir='rtl'] .dt-foot span,
+[dir='rtl'] .dt-empty,
+[dir='rtl'] .mini-amount,
+[dir='rtl'] .pager,
+[dir='rtl'] input,
+[dir='rtl'] textarea,
+[dir='rtl'] .mono,
+[dir='rtl'] .crumb-current {
+  unicode-bidi: plaintext;
+}
