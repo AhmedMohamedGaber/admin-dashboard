@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Card, Chip, Stat, useToast } from '../components/ui';
 import DataTable, { type Column } from '../components/DataTable';
+import Thumb from '../components/Thumb';
 import { team, type TeamUser } from '../data/mock';
 
 const ROLES = ['all', 'Owner', 'Admin', 'Editor', 'Viewer'] as const;
@@ -28,9 +29,12 @@ export default function Team() {
       header: 'Person',
       value: (u) => u.name,
       render: (u) => (
-        <span className="cell-stack">
-          <strong>{u.name}</strong>
-          <small className="muted trunc" title={u.email}>{u.email}</small>
+        <span className="cell-with-thumb">
+          <Thumb src={u.image} label={u.name} size={34} radius={999} />
+          <span className="cell-stack">
+            <strong>{u.name}</strong>
+            <small className="muted trunc" title={u.email}>{u.email}</small>
+          </span>
         </span>
       ),
     },
@@ -82,7 +86,10 @@ export default function Team() {
         {ROLE_NOTES.map((r) => (
           <Card key={r.role} title={r.role}>
             <p className="muted-note">{r.can}</p>
-            <p className="role-count">{team.filter((u) => u.role === r.role).length} people</p>
+            <p className="role-count">
+              {team.filter((u) => u.role === r.role).length}{' '}
+              {team.filter((u) => u.role === r.role).length === 1 ? 'person' : 'people'}
+            </p>
           </Card>
         ))}
       </div>
