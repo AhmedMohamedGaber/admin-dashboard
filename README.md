@@ -11,6 +11,7 @@ A front-end admin dashboard for GaberX, a demo music subscription product: five 
 ![GaberX Admin in use: counting KPI figures, the command palette, table filtering and the theme switch](docs/demo.gif)
 
 **Live demo:** https://ahmedmohamedgaber.github.io/admin-dashboard/
+
 **Documentation:** [architecture](docs/architecture.md) · [setup](docs/setup.md)
 
 ---
