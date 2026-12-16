@@ -53,7 +53,6 @@ const SECONDARY: { id: Route; label: string }[] = [
   { id: 'activity', label: 'Activity' },
   { id: 'profile', label: 'Profile' },
   { id: 'uikit', label: 'UI kit' },
-  { id: 'blank', label: 'Blank page' },
 ];
 
 const SYSTEM_ROUTES: Route[] = ['error', 'maintenance', 'coming-soon'];
@@ -63,9 +62,8 @@ const AUTH_MODES: AuthMode[] = ['signin', 'signup', 'forgot', 'reset', 'verify']
 
 const ICONS: Record<string, JSX.Element> = {
   notifications: (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
-      <path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7" />
-      <path d="M10.5 19a1.8 1.8 0 0 0 3 0" />
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M20.5 14.7A8.6 8.6 0 1 1 9.3 3.5a6.9 6.9 0 0 0 11.2 11.2Z" />
     </svg>
   ),
   activity: (
@@ -436,9 +434,8 @@ function Shell() {
                   setProfileOpen(false);
                 }}
               >
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
-                  <path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7" />
-                  <path d="M10.5 19a1.8 1.8 0 0 0 3 0" />
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M20.5 14.7A8.6 8.6 0 1 1 9.3 3.5a6.9 6.9 0 0 0 11.2 11.2Z" />
                 </svg>
                 <AnimatePresence>
                   {unread > 0 && (
