@@ -1,3 +1,4 @@
+import { deniedReason } from '../lib/access';
 import { useMemo, useState } from 'react';
 import { useStore } from '../store';
 import { calendarSeed } from '../data/mock';
@@ -37,7 +38,8 @@ const KIND: Record<Kind, { label: string; dot: string; chip: string }> = {
 
 
 export default function Calendar({ onNavigate }: { onNavigate?: (r: Route) => void } = {}) {
-  const { orders, events: storedEvents, addEvent } = useStore();
+  const { orders, events: storedEvents, addEvent, can, role } = useStore();
+  const canWrite = can('workspace.write');
   const today = useMemo(() => new Date(), []);
   const [view, setView] = useState<'month' | 'week'>('month');
   const [anchor, setAnchor] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
@@ -152,7 +154,12 @@ export default function Calendar({ onNavigate }: { onNavigate?: (r: Route) => vo
           <p className="page-sub">Payments and deliveries built from the orders, plus the events you add here, saved in this browser</p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
-          <button onClick={() => { setCreating((c) => !c); setError(''); }} className="btn-ink rounded-full px-3 py-1.5 text-[12px] font-semibold">
+          <button
+            onClick={() => { setCreating((c) => !c); setError(''); }}
+            disabled={!canWrite}
+            title={canWrite ? undefined : deniedReason(role, 'workspace.write', 'add events')}
+            className="btn-ink rounded-full px-3 py-1.5 text-[12px] font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+          >
             {creating ? 'Close' : 'New event'}
           </button>
           <div className="flex items-center gap-1 rounded-full bg-surface-2 p-1">
