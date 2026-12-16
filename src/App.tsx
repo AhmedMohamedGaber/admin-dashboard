@@ -16,6 +16,8 @@ import { EASE } from './components/motion';
 import Overview from './pages/Overview';
 import Analytics from './pages/Analytics';
 import Customers from './pages/Customers';
+import CustomerDetail from './pages/CustomerDetail';
+import OrderDetail from './pages/OrderDetail';
 import Orders from './pages/Orders';
 import Settings from './pages/Settings';
 import { customers } from './data/mock';
@@ -24,7 +26,9 @@ export type Route =
   | 'overview'
   | 'analytics'
   | 'customers'
+  | 'customer'
   | 'orders'
+  | 'order'
   | 'settings'
   | 'notifications'
   | 'activity'
@@ -41,7 +45,7 @@ const SECONDARY: { id: Route; label: string }[] = [
 
 const AUTH_MODES: AuthMode[] = ['signin', 'signup', 'forgot', 'reset', 'verify'];
 
-const ICONS: Record<Route, JSX.Element> = {
+const ICONS: Record<string, JSX.Element> = {
   notifications: (
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
       <path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7" />
@@ -112,9 +116,14 @@ const NAV: { id: Route; label: string }[] = [
   { id: 'settings', label: 'Settings' },
 ];
 
-function readRoute(): Route {
-  const h = window.location.hash.replace('#/', '') as Route;
-  return [...NAV, ...SECONDARY].some((n) => n.id === h) ? h : h ? 'notfound' : 'overview';
+function parseHash(): { route: Route; param: string | null } {
+  const h = window.location.hash.replace('#/', '');
+  const [head, ...rest] = h.split('/');
+  const param = rest.join('/') || null;
+  if (head === 'customer' && param) return { route: 'customer', param };
+  if (head === 'order' && param) return { route: 'order', param };
+  const known = [...NAV, ...SECONDARY].some((n) => n.id === head);
+  return { route: known ? (head as Route) : head ? 'notfound' : 'overview', param: null };
 }
 
 function readAuthMode(): AuthMode {
@@ -125,7 +134,7 @@ function readAuthMode(): AuthMode {
 function Shell() {
   const { status, session, unread } = useStore();
   const { t, lang, setLang } = useI18n();
-  const [route, setRoute] = useState<Route>(readRoute);
+  const [{ route, param }, setLoc] = useState(parseHash);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => (localStorage.getItem('gaberx-theme') as 'light' | 'dark') ?? 'light');
   const [collapsed, setCollapsed] = useState<boolean>(() => localStorage.getItem('gaberx-sidebar') === 'collapsed');
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -158,7 +167,7 @@ function Shell() {
   }, []);
 
   useEffect(() => {
-    const onHash = () => setRoute(readRoute());
+    const onHash = () => setLoc(parseHash());
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -169,7 +178,7 @@ function Shell() {
     setNotifOpen(false);
     setProfileOpen(false);
     window.scrollTo({ top: 0 });
-  }, [route]);
+  }, [route, param]);
 
   const toggleTheme = () => {
     if (wipe) return;
@@ -178,8 +187,12 @@ function Shell() {
   };
 
   const go = (r: Route) => {
-    setRoute(r);
+    setLoc({ route: r, param: null });
     window.location.hash = `#/${r}`;
+  };
+
+  const open = (path: string) => {
+    window.location.hash = `#/${path}`;
   };
 
   const matches = useMemo(() => {
@@ -419,15 +432,29 @@ function Shell() {
 
         <main>
           <Breadcrumbs
-            trail={[
-              { label: t('breadcrumb.home'), route: 'overview' },
-              { label: route === 'notfound' ? '404' : [...NAV, ...SECONDARY].find((n) => n.id === route)?.label ?? route },
-            ]}
+            trail={
+              route === 'customer'
+                ? [
+                    { label: t('breadcrumb.home'), route: 'overview' as Route },
+                    { label: 'Customers', route: 'customers' as Route },
+                    { label: param ?? '' },
+                  ]
+                : route === 'order'
+                  ? [
+                      { label: t('breadcrumb.home'), route: 'overview' as Route },
+                      { label: 'Orders', route: 'orders' as Route },
+                      { label: param ?? '' },
+                    ]
+                  : [
+                      { label: t('breadcrumb.home'), route: 'overview' as Route },
+                      { label: route === 'notfound' ? '404' : [...NAV, ...SECONDARY].find((n) => n.id === route)?.label ?? route },
+                    ]
+            }
             onNavigate={go}
           />
           <AnimatePresence mode="wait">
             <motion.div
-              key={route}
+              key={route + (param ?? '')}
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
@@ -435,8 +462,10 @@ function Shell() {
             >
               {route === 'overview' && <Overview onNavigate={go} />}
               {route === 'analytics' && <Analytics />}
-              {route === 'customers' && <Customers />}
-              {route === 'orders' && <Orders />}
+              {route === 'customers' && <Customers onOpenCustomer={open} />}
+              {route === 'orders' && <Orders onOpenOrder={open} />}
+              {route === 'customer' && <CustomerDetail id={param ?? ''} onOpenOrder={open} />}
+              {route === 'order' && <OrderDetail id={param ?? ''} onOpenCustomer={open} />}
               {route === 'settings' && <Settings />}
               {route === 'notifications' && <Notifications />}
               {route === 'activity' && <Activity />}
