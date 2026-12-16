@@ -9,7 +9,7 @@
 
 **[Open the live demo →](https://ahmedmohamedgaber.github.io/admin-dashboard/)**  ·  sign in with any email and a password of four characters or more.
 
-A front-end admin dashboard for GaberX, a demo online store: Twenty-six routes, a seeded dataset, hand-written SVG charts, light and dark themes, and no backend: React 18, TypeScript 5 and Vite 5.
+A front-end admin dashboard for GaberX, a demo online store: Twenty-seven routes, a seeded dataset, hand-written SVG charts, light and dark themes, and no backend: React 18, TypeScript 5 and Vite 5.
 
 ---
 
@@ -80,7 +80,7 @@ flowchart TD
 
 ## Routes
 
-Twenty-six routes, all client-side. There is no server and no router package: the hash is the router.
+Twenty-seven routes, all client-side. There is no server and no router package: the hash is the router.
 
 | Route | Page | What it shows |
 | --- | --- | --- |
@@ -94,6 +94,7 @@ Twenty-six routes, all client-side. There is no server and no router package: th
 | `#billing` | Billing | Plans, a seat stepper, annual pricing, auto-pay and invoices you can download |
 | `#reports` | Reports | Range filters, four metrics, a daily revenue chart, plan split and CSV export, all computed from the orders |
 | `#roles` | Roles and permissions | Five roles, a grant matrix you can toggle, a locked owner role and a role you can create |
+| `#pricing` | Pricing and plans | Three plans with a monthly or annual switch, a comparison table, and a switch that changes the plan Billing sees |
 | `#customers` | Customers | 96 seeded accounts: search, filter, sort, column visibility, CSV export and pagination |
 | `#customers/:id` | Customer profile | One account with four stat cards, its orders and its activity |
 | `#orders` | Orders | Create, edit and delete through a validated modal, with changes that survive a reload |
