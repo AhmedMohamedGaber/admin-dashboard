@@ -2,8 +2,6 @@
 
 **[Live demo: https://ahmedmohamedgaber.github.io/admin-dashboard/](https://ahmedmohamedgaber.github.io/admin-dashboard/)**
 
-![GaberX Admin: an admin dashboard built with React, TypeScript and Vite](docs/img/banner.svg)
-
 [![React 18](https://img.shields.io/badge/React-18-1f6f8b?style=flat-square&logo=react&logoColor=white)](package.json)
 [![TypeScript 5](https://img.shields.io/badge/TypeScript-5-2f6f9f?style=flat-square&logo=typescript&logoColor=white)](package.json)
 [![Vite 5](https://img.shields.io/badge/Vite-5-5b4bb7?style=flat-square&logo=vite&logoColor=white)](package.json)
