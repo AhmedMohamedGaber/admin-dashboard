@@ -8,7 +8,6 @@ import AuthScreen, { type AuthMode } from './pages/auth/AuthScreen';
 import Profile from './pages/Profile';
 import Notifications from './pages/Notifications';
 import Activity from './pages/Activity';
-import Blank from './pages/Blank';
 import NotFound from './pages/NotFound';
 import { I18nProvider, useI18n } from './i18n';
 import { NotificationsPanel, ProfileMenu } from './components/panels';
@@ -45,7 +44,6 @@ export type Route =
   | 'notifications'
   | 'activity'
   | 'profile'
-  | 'blank'
   | 'notfound';
 
 const SECONDARY: { id: Route; label: string }[] = [
@@ -102,11 +100,6 @@ const ICONS: Record<string, JSX.Element> = {
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
       <circle cx="12" cy="8" r="3.4" />
       <path d="M5 20a7 7 0 0 1 14 0" />
-    </svg>
-  ),
-  blank: (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
-      <rect x="4" y="4" width="16" height="16" rx="3" />
     </svg>
   ),
   notfound: (
@@ -520,7 +513,6 @@ function Shell() {
               {route === 'notifications' && <Notifications />}
               {route === 'activity' && <Activity />}
               {route === 'profile' && <Profile />}
-              {route === 'blank' && <Blank />}
               {route === 'notfound' && <NotFound onNavigate={go} />}
             </motion.div>
           </AnimatePresence>
