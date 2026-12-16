@@ -118,10 +118,10 @@ export default function Analytics() {
         />
         <SegmentedCard
           title="Retention"
-          info="Listeners who came back this month, split by how recently they joined."
+          info="Customers who came back this month, split by how recently they joined."
           icon={HeroIcons.users}
           value="820"
-          qualifier="returning listeners · 68% of the base"
+          qualifier="returning customers · 68% of the base"
           segments={[5, 3, 2]}
           people={customers.slice(0, 5).map((c) => ({ label: c.name, image: c.image }))}
           link="See the cohorts"

@@ -183,7 +183,7 @@ export default function Overview({ onNavigate }: { onNavigate: (r: Route) => voi
           </div>
         </Card>
 
-        <Card title="Where listeners come from" subtitle="Share of sessions">
+        <Card title="Where customers come from" subtitle="Share of sessions">
           <div style={{ display: 'grid', placeItems: 'center', padding: '6px 0 2px' }}>
             <Donut
               slices={traffic}
