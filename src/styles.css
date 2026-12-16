@@ -2707,7 +2707,7 @@ th.sortable button:hover { color: var(--ink); }
   .bottom-nav::-webkit-scrollbar { display: none; }
   /* Six items must share one row at 390: flex-basis 0 and min-width 0 stop the
    * last tab being clipped off the right edge. */
-  .bottom-item { flex: 1 1 calc(16.666% - 4px); min-width: 0; font-size: 9px; padding-inline: 1px; }
+  .bottom-item { flex: 1 1 calc(14.28% - 4px); min-width: 0; font-size: 8.5px; padding-inline: 1px; }
   .bottom-item span { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 
@@ -3396,4 +3396,15 @@ th.sortable button:hover { color: var(--ink); }
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1;
+}
+
+/* Solid ink button: the arbitrary-value colour utilities do not resolve the
+ * theme variable, so the label went invisible on these. One class, no doubt. */
+.btn-ink { background: var(--ink); color: var(--surface); border: 0; }
+.btn-ink:hover { background: var(--ink-soft); }
+
+/* The phone tab bar is fixed, so the page has to leave room for it or the last
+ * card sits under the bar. Two rows of tabs plus the safe area. */
+@media (max-width: 860px) {
+  .page { padding-bottom: calc(140px + env(safe-area-inset-bottom)); }
 }
