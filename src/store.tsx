@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { team as seedTeam, type Role as TeamRole, type TeamUser } from './data/mock';
 
 /* ------------------------------------------------------------------ types */
 
@@ -112,6 +113,19 @@ export type Mail = {
   unread: boolean;
   starred: boolean;
   folder: 'inbox' | 'sent' | 'archive';
+  /** Set on mail this browser sent, so the Sent folder shows who it went to. */
+  to?: string;
+};
+
+export type CalEventKind = 'payment' | 'delivery' | 'refund' | 'team' | 'review' | 'launch' | 'call';
+
+export type CalEvent = {
+  id: string;
+  /** yyyy-mm-dd */
+  day: string;
+  time: string;
+  label: string;
+  kind: CalEventKind;
 };
 
 const seedMail: Mail[] = [
@@ -243,6 +257,14 @@ export type Store = {
   mailUnread: number;
   markMailRead: (id: string) => void;
   toggleStar: (id: string) => void;
+  /** Returns the id of the mail it filed under Sent. */
+  sendMail: (draft: { to: string; subject: string; body: string }) => string;
+
+  events: CalEvent[];
+  addEvent: (e: Omit<CalEvent, 'id'>) => void;
+
+  team: TeamUser[];
+  inviteMember: (m: { email: string; role: TeamRole }) => void;
 
   chat: ChatThread[];
   chatUnread: number;
@@ -469,7 +491,7 @@ const seedRoles: Role[] = [
   },
 ];
 
-const KEY = { orders: 'gaberx-orders-v2', notifs: 'gaberx-notifs-v1', session: 'gaberx-session-v1', board: 'gaberx-board-v1', mail: 'gaberx-mail-v1', chat: 'gaberx-chat-v1', files: 'gaberx-files-v1', billing: 'gaberx-billing-v1', roles: 'gaberx-roles-v1', notifPrefs: 'gaberx-notif-prefs-v1', settings: 'gaberx-settings-v1', products: 'gaberx-products-v1' };
+const KEY = { orders: 'gaberx-orders-v2', notifs: 'gaberx-notifs-v1', session: 'gaberx-session-v1', board: 'gaberx-board-v1', mail: 'gaberx-mail-v1', chat: 'gaberx-chat-v1', files: 'gaberx-files-v1', billing: 'gaberx-billing-v1', roles: 'gaberx-roles-v1', notifPrefs: 'gaberx-notif-prefs-v1', settings: 'gaberx-settings-v1', products: 'gaberx-products-v1', events: 'gaberx-events-v1', team: 'gaberx-team-v1' };
 
 function read<T>(key: string, fallback: T): T {
   const raw = localStorage.getItem(key);
@@ -514,6 +536,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [notifPrefs, setNotifPrefs] = useState<NotifPrefs>({ email: true, push: false, digest: true });
   const [products, setProducts] = useState<Product[]>(seedProducts);
   const [settings, setSettings] = useState<Settings>(seedSettings);
+  const [events, setEvents] = useState<CalEvent[]>([]);
+  const [team, setTeam] = useState<TeamUser[]>(seedTeam);
   const [attempt, setAttempt] = useState(0);
 
   // Simulated first load so skeletons and the error path are real, not decorative.
@@ -531,6 +555,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setNotifPrefs(read(KEY.notifPrefs, { email: true, push: false, digest: true }));
         setSettings(read(KEY.settings, seedSettings));
         setProducts(read(KEY.products, seedProducts));
+        setEvents(read(KEY.events, [] as CalEvent[]));
+        setTeam(read(KEY.team, seedTeam));
         setNotifs(read(KEY.notifs, seedNotifs));
         const kept = localStorage.getItem(KEY.session) ?? sessionStorage.getItem(KEY.session);
         setSession(kept ? (JSON.parse(kept) as Session) : null);
@@ -558,6 +584,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (status === 'ready') localStorage.setItem(KEY.mail, JSON.stringify(mail));
   }, [mail, status]);
+
+  useEffect(() => {
+    if (status === 'ready') localStorage.setItem(KEY.events, JSON.stringify(events));
+  }, [events, status]);
+
+  useEffect(() => {
+    if (status === 'ready') localStorage.setItem(KEY.team, JSON.stringify(team));
+  }, [team, status]);
 
   useEffect(() => {
     if (status === 'ready') localStorage.setItem(KEY.chat, JSON.stringify(chat));
@@ -768,6 +802,44 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setMail((prev) => prev.map((m) => (m.id === id ? { ...m, starred: !m.starred } : m)));
   }, []);
 
+  const sendMail = useCallback((draft: { to: string; subject: string; body: string }) => {
+    const now = new Date();
+    const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const id = `M-${now.getTime()}`;
+    const body = draft.body.trim();
+    setMail((prev) => [
+      {
+        id,
+        from: settings.name || 'You',
+        email: settings.email || 'you@gaberx.app',
+        to: draft.to.trim(),
+        subject: draft.subject.trim() || '(no subject)',
+        preview: body.slice(0, 90),
+        body: body.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean),
+        day,
+        time,
+        unread: false,
+        starred: false,
+        folder: 'sent' as const,
+      },
+      ...prev,
+    ]);
+    return id;
+  }, [settings.name, settings.email]);
+
+  const addEvent = useCallback((e: Omit<CalEvent, 'id'>) => {
+    setEvents((prev) => [...prev, { ...e, id: `EV-${Date.now()}` }]);
+  }, []);
+
+  const inviteMember = useCallback((m: { email: string; role: TeamRole }) => {
+    const email = m.email.trim().toLowerCase();
+    setTeam((prev) => [
+      ...prev,
+      { id: `USR-${Date.now()}`, name: nameFromEmail(email), email, role: m.role, status: 'invited' as const, lastActive: '' },
+    ]);
+  }, []);
+
   const moveCard = useCallback((cardId: string, toColumn: string, index: number) => {
     setBoard((prev) => {
       const from = prev.find((c) => c.cards.some((k) => k.id === cardId));
@@ -824,6 +896,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
       mailUnread: mail.filter((m) => m.unread).length,
       markMailRead,
       toggleStar,
+      sendMail,
+      events,
+      addEvent,
+      team,
+      inviteMember,
       chat,
       chatUnread: chat.reduce((n, th) => n + th.unread, 0),
       sendChat,
@@ -846,7 +923,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       signOut,
       rememberMe,
     }),
-    [status, retry, orders, addOrder, updateOrder, deleteOrder, notifs, unread, markRead, markUnread, markAllRead, dismissNotif, notifPrefs, setNotifPref, settings, saveSettings, products, addProduct, updateProduct, deleteProduct, mail, markMailRead, toggleStar, chat, sendChat, markChatRead, files, addFolder, deleteFile, billing, setBilling, roles, togglePerm, addRole, board, moveCard, addCard, session, signIn, signUp, completeSignUp, signOut, rememberMe],
+    [status, retry, orders, addOrder, updateOrder, deleteOrder, notifs, unread, markRead, markUnread, markAllRead, dismissNotif, notifPrefs, setNotifPref, settings, saveSettings, products, addProduct, updateProduct, deleteProduct, mail, markMailRead, toggleStar, sendMail, events, addEvent, team, inviteMember, chat, sendChat, markChatRead, files, addFolder, deleteFile, billing, setBilling, roles, togglePerm, addRole, board, moveCard, addCard, session, signIn, signUp, completeSignUp, signOut, rememberMe],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
