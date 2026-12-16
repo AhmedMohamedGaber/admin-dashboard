@@ -179,6 +179,8 @@ export type Settings = {
   credential: string;
   /* Null until someone actually changes it, so the open demo login keeps working. */
   passwordChangedAt: string | null;
+  /* Set when the verify screen is completed, so the state survives a reload. */
+  verified: boolean;
   revokedSessions: string[];
   connections: string[];
 };
@@ -191,6 +193,7 @@ const seedSettings: Settings = {
   currency: 'USD',
   credential: hashPassword(DEMO_PASSWORD),
   passwordChangedAt: null,
+  verified: false,
   revokedSessions: [],
   connections: ['stripe', 'slack'],
 };
@@ -242,8 +245,11 @@ export type Store = {
   addCard: (column: string, title: string) => void;
 
   session: Session | null;
-  signIn: (email: string, password: string) => string | null;
+  signIn: (email: string, password: string, remember?: boolean) => string | null;
+  signUp: (name: string, email: string, password: string) => string | null;
+  completeSignUp: (name: string, email: string) => void;
   signOut: () => void;
+  rememberMe: boolean;
 };
 
 /* ------------------------------------------------------------------ seed */
@@ -426,6 +432,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [orders, setOrders] = useState<Order[]>(seedOrders);
   const [notifs, setNotifs] = useState<Notif[]>(seedNotifs);
   const [session, setSession] = useState<Session | null>(null);
+  const [rememberMe, setRememberMe] = useState(true);
   const [board, setBoard] = useState<BoardColumn[]>(seedBoard);
   const [mail, setMail] = useState<Mail[]>(seedMail);
   const [chat, setChat] = useState<ChatThread[]>(seedChat);
@@ -451,7 +458,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setNotifPrefs(read(KEY.notifPrefs, { email: true, push: false, digest: true }));
         setSettings(read(KEY.settings, seedSettings));
         setNotifs(read(KEY.notifs, seedNotifs));
-        setSession(read<Session | null>(KEY.session, null));
+        const kept = localStorage.getItem(KEY.session) ?? sessionStorage.getItem(KEY.session);
+        setSession(kept ? (JSON.parse(kept) as Session) : null);
+        setRememberMe(localStorage.getItem(KEY.session) !== null);
         setStatus('ready');
       } catch {
         setStatus('error');
@@ -502,9 +511,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (status !== 'ready') return;
-    if (session) localStorage.setItem(KEY.session, JSON.stringify(session));
-    else localStorage.removeItem(KEY.session);
-  }, [session, status]);
+    if (session) {
+      /* "Keep me signed in" decides which storage holds the session, so the choice is real:
+       * off means the session lives in sessionStorage and dies with the tab. */
+      const keep = rememberMe ? localStorage : sessionStorage;
+      const drop = rememberMe ? sessionStorage : localStorage;
+      keep.setItem(KEY.session, JSON.stringify(session));
+      drop.removeItem(KEY.session);
+    } else {
+      localStorage.removeItem(KEY.session);
+      sessionStorage.removeItem(KEY.session);
+    }
+  }, [session, rememberMe, status]);
 
   const retry = useCallback(() => {
     localStorage.removeItem(KEY.orders);
@@ -551,16 +569,38 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setSettings((prev) => ({ ...prev, ...patch }));
   }, []);
 
-  const signIn = useCallback((email: string, password: string) => {
+  const signIn = useCallback((email: string, password: string, remember = true) => {
     const trimmed = email.trim();
     if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(trimmed)) return 'Enter a valid email address.';
     if (password.length < 4) return 'Password needs at least 4 characters.';
     if (settings.passwordChangedAt && hashPassword(password) !== settings.credential) {
       return 'That is not the password set in this browser. Use the demo password link to get back in.';
     }
-    setSession({ name: nameFromEmail(trimmed), email: trimmed });
+    setRememberMe(remember);
+    setSession({ name: settings.verified ? settings.name : nameFromEmail(trimmed), email: trimmed });
     return null;
-  }, [settings.credential, settings.passwordChangedAt]);
+  }, [settings.credential, settings.passwordChangedAt, settings.name, settings.verified]);
+
+  const signUp = useCallback((name: string, email: string, password: string) => {
+    const trimmed = email.trim();
+    if (name.trim().length < 2) return 'Tell us your name.';
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(trimmed)) return 'Enter a valid email address.';
+    if (password.length < 8) return 'Password needs at least 8 characters.';
+    saveSettings({
+      name: name.trim(),
+      email: trimmed,
+      credential: hashPassword(password),
+      passwordChangedAt: new Date().toISOString(),
+      verified: false,
+    });
+    return null;
+  }, [saveSettings]);
+
+  const completeSignUp = useCallback((name: string, email: string) => {
+    saveSettings({ verified: true, name: name.trim(), email: email.trim() });
+    setRememberMe(true);
+    setSession({ name: name.trim(), email: email.trim() });
+  }, [saveSettings]);
 
   const signOut = useCallback(() => setSession(null), []);
 
@@ -704,9 +744,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       addCard,
       session,
       signIn,
+      signUp,
+      completeSignUp,
       signOut,
+      rememberMe,
     }),
-    [status, retry, orders, addOrder, updateOrder, deleteOrder, notifs, unread, markRead, markUnread, markAllRead, dismissNotif, notifPrefs, setNotifPref, settings, saveSettings, mail, markMailRead, toggleStar, chat, sendChat, markChatRead, files, addFolder, deleteFile, billing, setBilling, roles, togglePerm, addRole, board, moveCard, addCard, session, signIn, signOut],
+    [status, retry, orders, addOrder, updateOrder, deleteOrder, notifs, unread, markRead, markUnread, markAllRead, dismissNotif, notifPrefs, setNotifPref, settings, saveSettings, mail, markMailRead, toggleStar, chat, sendChat, markChatRead, files, addFolder, deleteFile, billing, setBilling, roles, togglePerm, addRole, board, moveCard, addCard, session, signIn, signUp, completeSignUp, signOut, rememberMe],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
