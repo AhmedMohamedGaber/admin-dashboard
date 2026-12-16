@@ -13,7 +13,7 @@ type Draft = { customer: string; email: string; plan: Order['plan']; amount: num
 
 const emptyDraft: Draft = { customer: '', email: '', plan: 'Studio', amount: 24, status: 'paid', date: new Date().toISOString().slice(0, 10) };
 
-export default function Orders() {
+export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) => void } = {}) {
   const { orders, addOrder, updateOrder, deleteOrder, status, retry } = useStore();
   const toast = useToast();
 
@@ -263,6 +263,9 @@ export default function Orders() {
                     <td className="muted hide-sm">{o.date}</td>
                     <td>
                       <div className="row-actions">
+                        <button className="link-btn" onClick={() => onOpenOrder?.(`order/${o.id}`)}>
+                          View
+                        </button>
                         <button className="link-btn" onClick={() => openEdit(o)}>
                           Edit
                         </button>
