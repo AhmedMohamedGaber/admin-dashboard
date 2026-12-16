@@ -1,0 +1,177 @@
+import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { customers } from '../data/mock';
+import { useStore } from '../store';
+import type { Route } from '../App';
+import { DUR, EASE } from './motion';
+
+type Item = { id: string; label: string; hint?: string; group: string; run: () => void };
+
+export default function CommandPalette({
+  open,
+  onClose,
+  onNavigate,
+  onToggleTheme,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onNavigate: (r: Route) => void;
+  onToggleTheme: () => void;
+}) {
+  const { orders, signOut } = useStore();
+  const [query, setQuery] = useState('');
+  const [active, setActive] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setQuery('');
+    setActive(0);
+    const t = setTimeout(() => inputRef.current?.focus(), 40);
+    return () => clearTimeout(t);
+  }, [open]);
+
+  const items = useMemo<Item[]>(() => {
+    const pages: Item[] = [
+      { id: 'go-overview', label: 'Overview', group: 'Go to', run: () => onNavigate('overview') },
+      { id: 'go-analytics', label: 'Analytics', group: 'Go to', run: () => onNavigate('analytics') },
+      { id: 'go-customers', label: 'Customers', group: 'Go to', run: () => onNavigate('customers') },
+      { id: 'go-orders', label: 'Orders', group: 'Go to', run: () => onNavigate('orders') },
+      { id: 'go-settings', label: 'Settings', group: 'Go to', run: () => onNavigate('settings') },
+    ];
+    const actions: Item[] = [
+      { id: 'do-theme', label: 'Toggle light and dark theme', group: 'Actions', run: onToggleTheme },
+      { id: 'do-order', label: 'Open orders to create one', hint: 'New order', group: 'Actions', run: () => onNavigate('orders') },
+      { id: 'do-signout', label: 'Sign out', group: 'Actions', run: signOut },
+    ];
+    const people: Item[] = customers.map((c) => ({
+      id: c.id,
+      label: c.name,
+      hint: `${c.email} · ${c.plan}`,
+      group: 'Customers',
+      run: () => onNavigate('customers'),
+    }));
+    const orderItems: Item[] = orders.map((o) => ({
+      id: o.id,
+      label: `${o.id} · ${o.customer}`,
+      hint: `${o.plan} · $${o.amount} · ${o.status}`,
+      group: 'Orders',
+      run: () => onNavigate('orders'),
+    }));
+
+    const needle = query.trim().toLowerCase();
+    if (!needle) return [...pages, ...actions, ...people.slice(0, 4), ...orderItems.slice(0, 4)];
+    return [...pages, ...actions, ...people, ...orderItems]
+      .filter((i) => `${i.label} ${i.hint ?? ''} ${i.group}`.toLowerCase().includes(needle))
+      .slice(0, 10);
+  }, [query, orders, onNavigate, onToggleTheme, signOut]);
+
+  useEffect(() => {
+    setActive(0);
+  }, [query]);
+
+  const commit = (item: Item | undefined) => {
+    if (!item) return;
+    item.run();
+    onClose();
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActive((a) => (items.length ? (a + 1) % items.length : 0));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActive((a) => (items.length ? (a - 1 + items.length) % items.length : 0));
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      commit(items[active]);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      onClose();
+    }
+  };
+
+  let lastGroup = '';
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          className="cmdk-scrim"
+          onClick={onClose}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: DUR.fast }}
+        >
+          <motion.div
+            className="cmdk"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Command palette"
+            onClick={(e) => e.stopPropagation()}
+            initial={{ opacity: 0, y: -10, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.99 }}
+            transition={{ duration: DUR.base, ease: EASE }}
+            onKeyDown={onKeyDown}
+          >
+            <div className="cmdk-input">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+                <circle cx="11" cy="11" r="6.5" />
+                <path d="m16 16 4 4" />
+              </svg>
+              <input
+                ref={inputRef}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Jump to a page, find a customer or an order, run an action"
+                aria-label="Command palette search"
+                role="combobox"
+                aria-expanded="true"
+                aria-controls="cmdk-list"
+                aria-activedescendant={items[active]?.id}
+              />
+              <kbd>esc</kbd>
+            </div>
+
+            <div className="cmdk-list" id="cmdk-list" role="listbox">
+              {items.length === 0 && <p className="cmdk-empty">Nothing matches that.</p>}
+              {items.map((item, i) => {
+                const header = item.group !== lastGroup ? item.group : '';
+                lastGroup = item.group;
+                return (
+                  <div key={item.id}>
+                    {header && <div className="cmdk-group">{header}</div>}
+                    <button
+                      id={item.id}
+                      role="option"
+                      aria-selected={i === active}
+                      className={`cmdk-item ${i === active ? 'on' : ''}`}
+                      onMouseEnter={() => setActive(i)}
+                      onClick={() => commit(item)}
+                    >
+                      <span className="cmdk-label">{item.label}</span>
+                      {item.hint && <span className="cmdk-hint">{item.hint}</span>}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="cmdk-foot">
+              <span>
+                <kbd>↑</kbd>
+                <kbd>↓</kbd> to move
+              </span>
+              <span>
+                <kbd>↵</kbd> to select
+              </span>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
