@@ -111,8 +111,20 @@ export default function Files() {
           >
             New folder
           </button>
+          <button
+            disabled
+            aria-disabled="true"
+            title="Upload is not wired: this demo has no file storage behind it"
+            className="cursor-not-allowed rounded-full border border-line bg-surface-2 px-3 py-1.5 text-[12px] font-semibold text-muted"
+          >
+            Upload
+          </button>
         </div>
       </div>
+
+      <p className="mb-3 text-[11.5px] text-muted">
+        Upload is not wired. Everything here lives in this browser, so a file would have nowhere to go until the demo is given real storage.
+      </p>
 
       {creating && (
         <div className="mb-3 flex flex-wrap items-center gap-2 rounded-[14px] border border-line bg-surface p-2">
