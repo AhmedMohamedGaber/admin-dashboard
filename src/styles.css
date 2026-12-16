@@ -2696,6 +2696,33 @@ th.sortable button:hover { color: var(--ink); }
 
 /* bottom nav: any number of items shares one row */
 @media (max-width: 860px) {
-  .bottom-nav { display: flex; align-items: stretch; }
-  .bottom-item { flex: 1 1 0; min-width: 0; font-size: 9px; padding-inline: 0; }
+  .bottom-nav { display: flex; align-items: stretch; overflow-x: auto; scrollbar-width: none; }
+  .bottom-nav::-webkit-scrollbar { display: none; }
+  .bottom-item { flex: 1 0 auto; min-width: 66px; font-size: 9.5px; padding-inline: 2px; }
 }
+
+/* ---------- stage B: products, team, ui kit ---------- */
+
+.stock-out { color: #b2553a; font-weight: 600; font-size: 12.5px; }
+.role-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.role-count { margin: 10px 0 0; font-size: 12px; color: var(--ink-soft); font-weight: 600; }
+.kit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.kit-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.kit-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.kit-form { display: grid; gap: 12px; }
+@media (max-width: 900px) {
+  .role-grid, .kit-grid, .kit-stats { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* extra chip tones: roles and product states */
+.chip-owner { background: var(--accent-soft); color: #8a3a1e; }
+.chip-admin { background: color-mix(in srgb, var(--mint) 70%, var(--surface)); color: #3d5c43; }
+.chip-editor { background: var(--sky); color: #2c4a6b; }
+.chip-viewer, .chip-archived { background: var(--surface-2); color: var(--muted); }
+.chip-draft { background: var(--butter); color: #7a5a20; }
+.chip-invited { background: var(--sky); color: #2c4a6b; }
+.chip-suspended { background: var(--accent-soft); color: #8a3a1e; }
+[data-theme='dark'] .chip-owner, [data-theme='dark'] .chip-suspended { color: #f3c3ad; }
+[data-theme='dark'] .chip-admin { color: #b9d8bd; }
+[data-theme='dark'] .chip-editor, [data-theme='dark'] .chip-invited { color: #b9cbe4; }
+[data-theme='dark'] .chip-draft { color: #e8cfa4; }
