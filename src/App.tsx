@@ -27,11 +27,13 @@ import Customers from './pages/Customers';
 import CustomerDetail from './pages/CustomerDetail';
 import OrderDetail from './pages/OrderDetail';
 import RouteGuard from './components/RouteGuard';
+import { canOpen, visibleNav } from './lib/access';
 import Invoices from './pages/Invoices';
 import Products from './pages/Products';
 import Team from './pages/Team';
 import UiKit from './pages/UiKit';
 import { ServerError, Maintenance, ComingSoon } from './pages/SystemPages';
+import mark from './assets/gaberx-mark.svg';
 import Orders from './pages/Orders';
 import Settings from './pages/Settings';
 import { customers } from './data/mock';
@@ -301,7 +303,7 @@ function readAuthMode(): AuthMode {
 }
 
 function Shell() {
-  const { status, session, unread } = useStore();
+  const { status, session, unread, role, roles, setRole } = useStore();
   const { t } = useI18n();
   const [{ route, param }, setLoc] = useState(parseHash);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => (localStorage.getItem('gaberx-theme') as 'light' | 'dark') ?? 'light');
@@ -396,9 +398,7 @@ function Shell() {
       <div className={`nav-scrim ${navOpen ? 'open' : ''}`} onClick={() => setNavOpen(false)} />
       <aside className={`sidebar ${navOpen ? 'open' : ''}`}>
         <div className="brand">
-          <div className="brand-mark" aria-hidden="true">
-            <span className="brand-initial">G</span>
-          </div>
+          <img className="brand-mark brand-mark-img" src={mark} alt="GaberX" width={38} height={38} />
           <div className="brand-text">
             <div className="brand-name">GaberX</div>
             <div className="brand-sub">Admin console</div>
@@ -423,7 +423,7 @@ function Shell() {
 
         <div className="nav-label">{t('nav.workspace')}</div>
         <nav className="nav">
-          {NAV.map((n) => (
+          {visibleNav(roles, role, NAV).map((n) => (
             <button
               key={n.id}
               className={`nav-item ${route === n.id ? 'active' : ''}`}
@@ -531,6 +531,26 @@ function Shell() {
           </div>
 
           <div className="topbar-actions">
+            <label
+              className="role-switch"
+              title="This demo signs you in as one role at a time. Switch it to see what that role can reach."
+            >
+              <span className="role-switch-dot" aria-hidden="true" />
+              <span className="role-switch-label">Signed in as</span>
+              <span className="role-switch-field">
+                <select value={role} onChange={(e) => setRole(e.target.value)} aria-label="Signed in as">
+                  {roles.map((r) => (
+                    <option key={r.id} value={r.name}>
+                      {r.name}
+                    </option>
+                  ))}
+                </select>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </span>
+            </label>
+
             <motion.button
               className="icon-btn"
               onClick={toggleTheme}
@@ -681,7 +701,7 @@ function Shell() {
       </div>
 
       <nav className={`bottom-nav ${navOpen ? 'is-open' : ''}`} aria-label="Primary">
-        {PHONE_SLOTS.map((slot) => {
+        {PHONE_SLOTS.filter((slot) => slot.id === 'more' || canOpen(roles, role, slot.route)).map((slot) => {
           const active = slot.matches.includes(route);
           return (
             <button

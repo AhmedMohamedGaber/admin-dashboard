@@ -2,24 +2,24 @@
  * sidebar, peach/butter/sky accents, generous radii, soft shadows. */
 
 :root {
-  --cream: #f7e8d7;
-  --cream-soft: #fbf1e4;
-  --surface: #fdf7ee;
-  --surface-2: #f6ecdd;
-  --sidebar: #c2cab9;
-  --sidebar-hover: #b7c1ad;
-  --ink: #241d14;
-  --ink-soft: #4d4133;
-  --muted: #8d8172;
-  --accent: #e8734a;
-  --accent-soft: #f7c9b4;
-  --peach: #facab3;
-  --butter: #fae0b4;
-  --sky: #cfd8ea;
-  --sage: #d8e0cd;
-  --mint: #cfe0d2;
-  --grid: #e2d2bd;
-  --line: rgba(70, 52, 32, 0.1);
+  --cream: #f2e8d5;
+  --cream-soft: #f8f0e1;
+  --surface: #fbf4e8;
+  --surface-2: #f2e8d6;
+  --sidebar: #c6cebb;
+  --sidebar-hover: #b9c3ad;
+  --ink: #0e2a22;
+  --ink-soft: #33473d;
+  --muted: #7d8275;
+  --accent: #c4623c;
+  --accent-soft: #edc9b6;
+  --peach: #f4c9b4;
+  --butter: #f7dfb4;
+  --sky: #ccd7e6;
+  --sage: #d6e0cb;
+  --mint: #cfe0d3;
+  --grid: #ded2bd;
+  --line: rgba(14, 42, 34, 0.1);
   --shadow-sm: 0 1px 2px rgba(60, 40, 20, 0.07);
   --shadow-md: 0 6px 18px rgba(60, 40, 20, 0.09);
   --shadow-lg: 0 18px 40px rgba(50, 32, 16, 0.16);
@@ -28,24 +28,24 @@
 }
 
 [data-theme='dark'] {
-  --cream: #17120f;
-  --cream-soft: #1d1713;
-  --surface: #221b16;
-  --surface-2: #2a221c;
-  --sidebar: #1f1915;
-  --sidebar-hover: #2a221c;
-  --ink: #f7ecdd;
-  --ink-soft: #e2d3c1;
-  --muted: #9c8e7d;
-  --accent: #f0805a;
-  --accent-soft: #7a3b28;
-  --peach: #3a251d;
-  --butter: #3a3122;
-  --sky: #23293a;
-  --sage: #262d24;
-  --mint: #22302a;
-  --grid: #3a302a;
-  --line: rgba(255, 240, 220, 0.09);
+  --cream: #101d18;
+  --cream-soft: #14231c;
+  --surface: #182820;
+  --surface-2: #1f3128;
+  --sidebar: #14211b;
+  --sidebar-hover: #1f3128;
+  --ink: #f2e8d5;
+  --ink-soft: #ded2be;
+  --muted: #96a093;
+  --accent: #e0815a;
+  --accent-soft: #6e3726;
+  --peach: #33221b;
+  --butter: #342c1e;
+  --sky: #1e2635;
+  --sage: #232c22;
+  --mint: #1e2c26;
+  --grid: #2c3a32;
+  --line: rgba(242, 232, 213, 0.1);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 8px 22px rgba(0, 0, 0, 0.45);
   --shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.6);
@@ -113,6 +113,14 @@ select {
   display: grid;
   place-items: center;
   box-shadow: var(--shadow-sm);
+}
+
+/* The app icon carries its own rounded-square ground, so the plate behind it
+ * would show as a second square around it. */
+.brand-mark-img {
+  background: none;
+  box-shadow: none;
+  object-fit: contain;
 }
 
 .brand-name {
@@ -267,6 +275,64 @@ select {
 .icon-btn:hover {
   transform: translateY(-1px);
   background: var(--surface-2);
+}
+
+/* Role switcher: the demo's permission model, one click from anywhere. */
+.role-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 11px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+
+.role-switch:hover {
+  background: var(--surface-2);
+}
+
+.role-switch-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.role-switch-label {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.role-switch-field {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.role-switch-field select {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  padding: 0 15px 0 0;
+  cursor: pointer;
+}
+
+.role-switch-field svg {
+  position: absolute;
+  right: 0;
+  pointer-events: none;
+  color: var(--muted);
 }
 
 .avatar {
@@ -1013,7 +1079,25 @@ tbody tr:hover {
   }
 }
 
+@media (max-width: 860px) {
+  .role-switch-label {
+    display: none;
+  }
+
+  .role-switch {
+    height: 34px;
+    font-size: 11.5px;
+  }
+}
+
 @media (max-width: 560px) {
+  .role-switch-dot {
+    display: none;
+  }
+
+  .role-switch {
+    padding: 0 9px;
+  }
   .stat-grid {
     grid-template-columns: 1fr;
   }
@@ -1389,7 +1473,7 @@ tbody tr:hover { transform: translateX(2px); }
 
   /* chart palette, shared by every series and legend */
   --chart-1: #7d9a7a;
-  --chart-2: #e8734a;
+  --chart-2: #c4623c;
   --chart-3: #e8c07a;
   --chart-4: #8fa8c8;
   --chart-5: #c9a8c0;
@@ -1398,7 +1482,7 @@ tbody tr:hover { transform: translateX(2px); }
 
 [data-theme='dark'] {
   --chart-1: #9dbb98;
-  --chart-2: #f0805a;
+  --chart-2: #e0815a;
   --chart-3: #e8c07a;
   --chart-4: #9db4d4;
   --chart-5: #d3b3ca;

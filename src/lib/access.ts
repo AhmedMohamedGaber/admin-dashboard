@@ -31,6 +31,13 @@ export function canOpen(roles: Role[], roleName: string, route: string): boolean
   return permsOf(roles, roleName).includes(cap);
 }
 
+/** The same check the guard makes, applied to a list, so navigation only offers
+ *  what a role can actually open. Sidebar, phone tabs and the command palette all
+ *  read from this one function. */
+export function visibleNav<T extends { id: string }>(roles: Role[], roleName: string, items: T[]): T[] {
+  return items.filter((item) => canOpen(roles, roleName, item.id));
+}
+
 export function routeLabel(route: string): string {
   const labels: Record<string, string> = {
     orders: 'Orders',

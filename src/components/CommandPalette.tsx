@@ -3,9 +3,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { customers } from '../data/mock';
 import { useStore } from '../store';
 import type { Route } from '../App';
+import { canOpen } from '../lib/access';
 import { DUR, EASE } from './motion';
 
-type Item = { id: string; label: string; hint?: string; group: string; run: () => void };
+type Item = { id: string; label: string; hint?: string; group: string; cap?: string; run: () => void };
 
 export default function CommandPalette({
   open,
@@ -18,7 +19,7 @@ export default function CommandPalette({
   onNavigate: (r: Route) => void;
   onToggleTheme: () => void;
 }) {
-  const { orders, signOut } = useStore();
+  const { orders, signOut, role, roles } = useStore();
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -32,16 +33,17 @@ export default function CommandPalette({
   }, [open]);
 
   const items = useMemo<Item[]>(() => {
+    const reachable = (item: Item) => !item.cap || canOpen(roles, role, item.cap);
     const pages: Item[] = [
       { id: 'go-overview', label: 'Overview', group: 'Go to', run: () => onNavigate('overview') },
       { id: 'go-analytics', label: 'Analytics', group: 'Go to', run: () => onNavigate('analytics') },
-      { id: 'go-customers', label: 'Customers', group: 'Go to', run: () => onNavigate('customers') },
-      { id: 'go-orders', label: 'Orders', group: 'Go to', run: () => onNavigate('orders') },
+      { id: 'go-customers', label: 'Customers', group: 'Go to', cap: 'customers', run: () => onNavigate('customers') },
+      { id: 'go-orders', label: 'Orders', group: 'Go to', cap: 'orders', run: () => onNavigate('orders') },
       { id: 'go-settings', label: 'Settings', group: 'Go to', run: () => onNavigate('settings') },
     ];
     const actions: Item[] = [
       { id: 'do-theme', label: 'Toggle light and dark theme', group: 'Actions', run: onToggleTheme },
-      { id: 'do-order', label: 'Open orders to create one', hint: 'New order', group: 'Actions', run: () => onNavigate('orders') },
+      { id: 'do-order', label: 'Open orders to create one', hint: 'New order', group: 'Actions', cap: 'orders', run: () => onNavigate('orders') },
       { id: 'do-signout', label: 'Sign out', group: 'Actions', run: signOut },
     ];
     const people: Item[] = customers.map((c) => ({
@@ -49,6 +51,7 @@ export default function CommandPalette({
       label: c.name,
       hint: `${c.email} · ${c.plan}`,
       group: 'Customers',
+      cap: 'customers',
       run: () => onNavigate('customers'),
     }));
     const orderItems: Item[] = orders.map((o) => ({
@@ -56,15 +59,21 @@ export default function CommandPalette({
       label: `${o.id} · ${o.customer}`,
       hint: `${o.plan} · $${o.amount} · ${o.status}`,
       group: 'Orders',
+      cap: 'orders',
       run: () => onNavigate('orders'),
     }));
 
+    const pages_ = pages.filter(reachable);
+    const actions_ = actions.filter(reachable);
+    const people_ = people.filter(reachable);
+    const orderItems_ = orderItems.filter(reachable);
+
     const needle = query.trim().toLowerCase();
-    if (!needle) return [...pages, ...actions, ...people.slice(0, 4), ...orderItems.slice(0, 4)];
-    return [...pages, ...actions, ...people, ...orderItems]
+    if (!needle) return [...pages_, ...actions_, ...people_.slice(0, 4), ...orderItems_.slice(0, 4)];
+    return [...pages_, ...actions_, ...people_, ...orderItems_]
       .filter((i) => `${i.label} ${i.hint ?? ''} ${i.group}`.toLowerCase().includes(needle))
       .slice(0, 10);
-  }, [query, orders, onNavigate, onToggleTheme, signOut]);
+  }, [query, orders, onNavigate, onToggleTheme, signOut, role, roles]);
 
   useEffect(() => {
     setActive(0);

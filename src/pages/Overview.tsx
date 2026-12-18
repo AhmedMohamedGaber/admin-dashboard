@@ -5,6 +5,7 @@ import StoryHero from '../components/StoryHero';
 import { Donut, LineChart } from '../components/charts';
 import { activity, customers, daily, orders, plansBreakdown, traffic } from '../data/mock';
 import type { Route } from '../App';
+import { useStore } from '../store';
 import { money, moneyCompact } from '../lib/money';
 
 const RANGES = [
@@ -17,6 +18,7 @@ const RANGES = [
 export default function Overview({ onNavigate }: { onNavigate: (r: Route) => void }) {
   const [range, setRange] = useState<'7' | '30' | '90'>('30');
   const toast = useToast();
+  const { can } = useStore();
 
   const window = useMemo(() => daily.slice(-Number(range)), [range]);
 
@@ -157,8 +159,8 @@ export default function Overview({ onNavigate }: { onNavigate: (r: Route) => voi
             const c = customers.find((x) => x.id === o.customerId);
             return { label: c?.name ?? o.customer, image: c?.image };
           })}
-          link="Open invoices"
-          onOpen={() => onNavigate('invoices')}
+          link={can('invoices.view') ? 'Open invoices' : undefined}
+          onOpen={can('invoices.view') ? () => onNavigate('invoices') : undefined}
           tone="tone-sky"
         />
       </div>

@@ -245,7 +245,7 @@ export function SegmentedCard({
   qualifier: string;
   segments: number[];
   people: { label: string; image?: string }[];
-  link: string;
+  link?: string;
   onOpen?: () => void;
   tone?: string;
 }) {
@@ -274,12 +274,14 @@ export function SegmentedCard({
         {people.length > 4 && <span className="hero-avatar more">+{people.length - 4}</span>}
       </div>
 
-      <button className="hero-link" onClick={onOpen} type="button">
-        {link}
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M5 12h13M13 6l6 6-6 6" />
-        </svg>
-      </button>
+      {link && (
+        <button className="hero-link" onClick={onOpen} type="button">
+          {link}
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 12h13M13 6l6 6-6 6" />
+          </svg>
+        </button>
+      )}
     </article>
   );
 }

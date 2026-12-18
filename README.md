@@ -1,4 +1,4 @@
-![GaberX admin dashboard: the overview page of the live demo](docs/banner.png)
+![GaberX Admin: the app icon and the dashboard overview page](docs/banner.png)
 
 **[Live demo: https://ahmedmohamedgaber.github.io/admin-dashboard/](https://ahmedmohamedgaber.github.io/admin-dashboard/)**
 
@@ -33,7 +33,7 @@ This is the section most templates leave out. Here it is in full, so you know wh
 | Inbox | **Real, in this browser.** Folders, search, open a message, mark it read, star it, and compose. Sending files the mail under Sent with the time you sent it, and it survives a reload. Nothing leaves the browser. |
 | Chat | **Real, in this browser.** Send a message into a thread. Nothing is delivered anywhere. |
 | Files | **Real, in this browser.** Create a folder, delete a file, search, switch grid and list. Upload is shown disabled, with a line saying why: the demo has no storage behind it, so a file would have nowhere to go. |
-| Permissions | **Real, in this browser.** The role you are signed in as decides which pages open and which actions run. One guard checks every route, and the store refuses a write the role has no permission for, so a link in the address bar and a disabled button end in the same place. Switch the role in Settings to try it; edit what each role may do on the Permissions page. |
+| Permissions | **Real, in this browser.** The role you are signed in as decides which pages open and which actions run. One guard checks every route, and the store refuses a write the role has no permission for, so a link in the address bar and a disabled button end in the same place. The sidebar, the phone tab bar and the command palette are built from the same check, so a role is never offered a page it cannot open. Switch the role from the topbar or in Settings to try it; edit what each role may do on the Permissions page. |
 | Users and roles | **Real, in this browser.** Inviting a person adds them to the list as pending, and the seats and invites-pending figures follow. Add a role and toggle its permissions. No invitation email is sent; the invite lives in this browser. |
 | Calendar | **Real, in this browser.** Payments and deliveries are computed from the orders. An event you add is stored under `gaberx-events-v1` and survives a reload. |
 | Customers, reports | **Seeded, or derived from the orders.** The customer list comes from `src/data/mock.ts`; report totals are computed from the orders and Export CSV downloads the rows in view. The actions on the customers screen (tag, email, change plan) show a toast and change nothing. |
@@ -210,7 +210,9 @@ src/
  components/ charts, command palette, data table, ui primitives, panels
  pages/ Overview, Analytics, Customers, Orders, Invoices, Products,
  Team, Settings, Profile, Activity, UiKit, auth, system pages
+public/ the GaberX app icon (favicon, apple touch icon) and the social card
 docs/ architecture, setup, pages, screenshots
+scripts/brand.mjs renders the README banner and the social card from the icon
 .github/workflows/ the GitHub Pages deploy workflow
 ```
 
@@ -225,6 +227,10 @@ State that survives a reload lives in `localStorage`: `gaberx-orders-v2`, `gaber
 - [Architecture](docs/architecture.md): how state, routing and data flow work in this codebase.
 - [Setup](docs/setup.md): requirements, scripts, stored state, deployment.
 - [Pages](docs/pages.md): every route and what it demonstrates.
+
+## Brand
+
+The app icon is `public/gaberx-icon.svg`, with a PNG at `public/gaberx-icon.png` for the apple touch icon. It is a deep green ground (`#0E2A22`), a cream `G` (`#F2E8D5`) and a terracotta block (`#C4623C`); those three are the tokens `--ink`, `--cream` and `--accent` in `src/styles.css`. The README banner and the social card are rendered from that icon by `node scripts/brand.mjs` against a running preview build, so they never carry a hand-drawn mark.
 
 ## Roadmap
 
