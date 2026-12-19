@@ -29,6 +29,18 @@ Build: `npx tsc -b` clean, `npm run build` ok. Nothing pushed.
   serve `dist` under `/tmp/serve/admin-dashboard` on :4173 because vite base is
   `/admin-dashboard/`. `BASE=... ONLY=overview,orders OUT=/downloads/shots node scripts/shots.cjs`.
 
+## Verified at 02:42, 2026-12-20
+
+- `npx tsc -b` clean, `npm run build` clean.
+- Language switch end to end: loaded in English, clicked the topbar switch, page reloaded with
+  `dir=rtl`, `lang=ar`, `gaberx-lang=ar` persisted, and the page title, nav and subtitle all
+  render Arabic.
+- Phone width (390px) in Arabic: all 21 routes report no horizontal overflow.
+- Reports at phone width now fits (it was 651px wide in both languages; the daily bar row was
+  the cause and it now scrolls inside its own row).
+- Seeded mail, chat and notifications now follow the switch: the three stores are dropped on a
+  language change and reseed in the new language.
+
 ## Remaining
 
 1. Pages still mostly English: Analytics, Reports, Calendar, Billing, Roles, Team, Inbox,
