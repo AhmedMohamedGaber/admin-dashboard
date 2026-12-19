@@ -76,7 +76,7 @@ export default function Reports() {
         <div>
           <h1 className="page-title">{t('Reports')}</h1>
           <p className="page-sub">
-            {tp('{n} orders to {date} · every number here is computed from the seeded orders, not typed in', {
+            {tp(t('{n} orders to {date} · every number here is computed from the seeded orders, not typed in'), {
               n: num(inRange.length),
               date: asOf,
             })}
@@ -103,8 +103,8 @@ export default function Reports() {
         {[
           { label: t('Revenue'), value: money(revenue), note: `${paid.length} ${paid.length === 1 ? t('paid order') : t('paid orders')}` },
           { label: t('Average order'), value: money(aov), note: t('paid orders only') },
-          { label: t('Refunded'), value: money(refundedValue), note: tp('{n} refunds', { n: num(refunded.length) }) },
-          { label: t('Orders'), value: String(inRange.length), note: tp('{n} pending', { n: num(inRange.length - paid.length - refunded.length) }) },
+          { label: t('Refunded'), value: money(refundedValue), note: tp(t('{n} refunds'), { n: num(refunded.length) }) },
+          { label: t('Orders'), value: String(inRange.length), note: tp(t('{n} pending'), { n: num(inRange.length - paid.length - refunded.length) }) },
         ].map((c) => (
           <div key={c.label} className="rounded-[16px] border border-line bg-surface p-3">
             <div className="text-[11.5px] font-semibold uppercase tracking-wide text-muted">{c.label}</div>
@@ -118,7 +118,7 @@ export default function Reports() {
         <div className="min-w-0 rounded-[18px] border border-line bg-surface p-3">
           <div className="mb-2 flex items-baseline justify-between gap-2">
             <div className="text-[13px] font-semibold text-ink">{t('Revenue by day')}</div>
-            <div className="text-[11.5px] text-muted">{tp('paid orders, {n} days', { n: num(months.length) })}</div>
+            <div className="text-[11.5px] text-muted">{tp(t('paid orders, {n} days'), { n: num(months.length) })}</div>
           </div>
           <div className="flex h-[190px] items-end gap-2">
             {months.map(([key, value]) => (

@@ -2,6 +2,7 @@
 
 import { productPhotos } from '../assets/productPhotos';
 import { portraitList } from '../assets/portraits';
+import { t } from '../i18n';
 
 export type Plan = 'Free' | 'Plus' | 'Pro';
 export type Status = 'active' | 'trialing' | 'past_due' | 'churned';
@@ -181,11 +182,11 @@ export const traffic: { label: string; value: number; color: string }[] = [
 ];
 
 export const funnel = [
-  { label: 'Visited pricing', value: 18420 },
-  { label: 'Started trial', value: 6120 },
-  { label: 'Added a payment method', value: 2840 },
-  { label: 'Converted to Plus', value: 1490 },
-  { label: 'Upgraded to Pro', value: 412 },
+  { label: t('Visited pricing'), value: 18420 },
+  { label: t('Started trial'), value: 6120 },
+  { label: t('Added a payment method'), value: 2840 },
+  { label: t('Converted to Plus'), value: 1490 },
+  { label: t('Upgraded to Pro'), value: 412 },
 ];
 
 export const activity: ActivityItem[] = [
@@ -199,12 +200,12 @@ export const activity: ActivityItem[] = [
 
 /** Cohort retention, percent still active by month since signup. */
 export const cohorts = [
-  { cohort: 'Jun 2026', size: 1240, retention: [100, 72, 61, 55, 51, 48] },
-  { cohort: 'Jul 2026', size: 1580, retention: [100, 75, 64, 58, 53, 0] },
-  { cohort: 'Aug 2026', size: 1710, retention: [100, 78, 67, 60, 0, 0] },
-  { cohort: 'Sep 2026', size: 1930, retention: [100, 74, 63, 0, 0, 0] },
-  { cohort: 'Oct 2026', size: 2110, retention: [100, 80, 0, 0, 0, 0] },
-  { cohort: 'Nov 2026', size: 2240, retention: [100, 0, 0, 0, 0, 0] },
+  { cohort: t('Jun 2026'), size: 1240, retention: [100, 72, 61, 55, 51, 48] },
+  { cohort: t('Jul 2026'), size: 1580, retention: [100, 75, 64, 58, 53, 0] },
+  { cohort: t('Aug 2026'), size: 1710, retention: [100, 78, 67, 60, 0, 0] },
+  { cohort: t('Sep 2026'), size: 1930, retention: [100, 74, 63, 0, 0, 0] },
+  { cohort: t('Oct 2026'), size: 2110, retention: [100, 80, 0, 0, 0, 0] },
+  { cohort: t('Nov 2026'), size: 2240, retention: [100, 0, 0, 0, 0, 0] },
 ];
 
 export const plansBreakdown = [
@@ -259,7 +260,7 @@ export type CalendarSeedEvent = {
 };
 
 const CALENDAR_TITLES: { label: string; kind: CalendarSeedEvent['kind']; time: string }[] = [
-  { label: 'Weekly standup', kind: 'team', time: '09:30' },
+  { label: t('Weekly standup'), kind: 'team', time: '09:30' },
   { label: 'Growth review', kind: 'review', time: '10:00' },
   { label: 'Design critique', kind: 'review', time: '11:30' },
   { label: 'Support handover', kind: 'call', time: '13:00' },
@@ -267,8 +268,8 @@ const CALENDAR_TITLES: { label: string; kind: CalendarSeedEvent['kind']; time: s
   { label: 'Customer call · Northwind', kind: 'call', time: '15:00' },
   { label: 'Invoice run', kind: 'review', time: '16:00' },
   { label: 'Retention deep dive', kind: 'review', time: '16:30' },
-  { label: 'Product sync', kind: 'team', time: '09:00' },
-  { label: 'Onboarding session', kind: 'call', time: '11:00' },
+  { label: t('Product sync'), kind: 'team', time: '09:00' },
+  { label: t('Onboarding session'), kind: 'call', time: '11:00' },
   { label: 'Release 2.4', kind: 'launch', time: '12:00' },
   { label: 'Board prep', kind: 'review', time: '17:00' },
 ];

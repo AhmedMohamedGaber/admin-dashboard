@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { useStore } from '../store';
 import { calendarSeed } from '../data/mock';
 import type { Route } from '../App';
-import { fmtDayMonth, fmtMonthYear, fmtWeekdayShort, money, t, tp } from '../i18n';
+import { fmtDayMonth, fmtMonthYear, fmtWeekdayShort, money, num, t, tp } from '../i18n';
 
 type Kind = 'payment' | 'delivery' | 'refund' | 'team' | 'review' | 'launch' | 'call';
 
@@ -214,7 +214,9 @@ export default function Calendar({ onNavigate }: { onNavigate?: (r: Route) => vo
         <div className="rounded-card border border-line bg-surface p-4 shadow-soft">
           <div className="text-[11px] font-semibold uppercase tracking-wide text-muted">{t('Payments this month')}</div>
           <div className="mt-1 text-[26px] font-semibold tracking-tight text-ink">{money(monthValue)}</div>
-          <div className="mt-1 text-[12px] text-muted">{thisMonth.filter((e) => e.kind === 'payment').length} payments</div>
+          <div className="mt-1 text-[12px] text-muted">
+            {tp(t('{n} payments'), { n: num(thisMonth.filter((e) => e.kind === 'payment').length) })}
+          </div>
         </div>
         <div className="rounded-card border border-line bg-surface p-4 shadow-soft">
           <div className="text-[11px] font-semibold uppercase tracking-wide text-muted">{t('Deliveries')}</div>
@@ -321,7 +323,9 @@ export default function Calendar({ onNavigate }: { onNavigate?: (r: Route) => vo
           ))}
         </div>
       </div>
-      <p className="mt-3 text-[11.5px] text-muted">{view === 'week' ? weekTitle : title} · {events.length} events seeded from {orders.length} orders</p>
+      <p className="mt-3 text-[11.5px] text-muted">
+        {view === 'week' ? weekTitle : title} · {tp(t('{e} events seeded from {o} orders'), { e: num(events.length), o: num(orders.length) })}
+      </p>
     </div>
   );
 }

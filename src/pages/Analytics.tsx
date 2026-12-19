@@ -128,7 +128,7 @@ export default function Analytics() {
           qualifier={t('returning customers · 68% of the base')}
           segments={[5, 3, 2]}
           people={customers.slice(0, 5).map((c) => ({ label: c.name, image: c.image }))}
-          link="See the cohorts"
+          link={t('See the cohorts')}
           onOpen={() => document.getElementById('cohorts')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
           tone="tone-sky"
         />
@@ -137,9 +137,10 @@ export default function Analytics() {
       <div className="grid-2">
         <Card
           title={metric === 'revenue' ? t('Revenue over time') : t('Sessions over time')}
-          subtitle={`${metric === 'revenue' ? money(total) : num(total)} total · best day ${
-            fmtDayMonth(new Date(best.date))
-          }`}
+          subtitle={tp('{amount} total · best day {date}', {
+            amount: metric === 'revenue' ? money(total) : num(total),
+            date: fmtDayMonth(new Date(best.date)),
+          })}
         >
           <div style={{ height: 250 }} key={`${range}-${metric}`}>
             <LineChart
