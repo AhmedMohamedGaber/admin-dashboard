@@ -53,3 +53,19 @@ Build: `npx tsc -b` clean, `npm run build` ok. Nothing pushed.
 - Regex passes can eat `||` into `|`; grep for `|'` after any bulk pass.
 - Arabic-Indic digits were tried and looked broken at display sizes with the demo data;
   numbers now use Latin digits with Arabic month names and separators.
+
+## Push attempt, 2026-12-20 02:35 (failed)
+
+- No git credential on either box: no ~/.ssh, `gh auth status` says not logged in, no token in
+  env, no credential helper. GitHub tools are read-only (get-repo, list-issues, search-code,
+  create-issue).
+- Cloud browser config-h is signed in as AhmedMohamedGaber and the repo pages load.
+- Tried the web upload page (/upload/main) with `file-attachment` + a synthetic DataTransfer
+  drop, the same shape the previous agent used on 2026-12-18:
+  `input.files = dt.files` takes (length 1) but GitHub's handler resets it to 0 and the
+  manifest stays empty, and dispatching dragenter/dragover/drop on `file-attachment` does
+  nothing visible. `--script-file` is capped at 262144 bytes, so large files need batching
+  anyway (package-lock.json alone is 300KB).
+- Not attempted further, per main's instruction not to improvise a third route.
+- Fallback that works: `git format-patch 92f90cf --stdout > arabic-rtl.patch` from this
+  branch (commits a086978, 2329e8f, 54e543d, plus the UI kit and reports commits).
