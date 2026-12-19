@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Card, Chip, EmptyState, Segmented, Skeleton, Stat } from '../components/ui';
-import { t } from '../i18n';
+import { num, t } from '../i18n';
 
 const TONES = ['active', 'trialing', 'past_due', 'churned', 'paid', 'pending', 'refunded', 'failed'];
 
@@ -62,7 +62,7 @@ export default function UiKit() {
               ]}
             />
           </div>
-          <p className="muted-note">Selected: {tab} · {range} days</p>
+          <p className="muted-note">{t('Selected:')} {t(tab)} · {num(Number(range))} {t('days')}</p>
         </Card>
 
         <Card title={t('Form fields')}>
@@ -81,7 +81,7 @@ export default function UiKit() {
             </label>
             <label className="field">
               <span>{t('Note')}</span>
-              <textarea rows={2} defaultValue="Renewal agreed for January." />
+              <textarea rows={2} defaultValue={t('Renewal agreed for January.')} />
             </label>
             <label className="field">
               <span>{t('Email')}</span>
@@ -112,7 +112,7 @@ export default function UiKit() {
         </Card>
 
         <Card title={t('Empty state')}>
-          <EmptyState title={t('Nothing here yet')} body="Empty states say what happened and what to do next, never just a blank panel." action={<button className="btn">{t('Create the first one')}</button>} />
+          <EmptyState title={t('Nothing here yet')} body={t('Empty states say what happened and what to do next, never just a blank panel.')} action={<button className="btn">{t('Create the first one')}</button>} />
         </Card>
 
         <Card title={t('System pages')}>
