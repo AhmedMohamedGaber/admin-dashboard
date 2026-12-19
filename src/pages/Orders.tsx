@@ -6,7 +6,7 @@ import BestSellers from '../components/BestSellers';
 import { Card, Chip, EmptyState, ErrorState, Modal, Skeleton, useToast } from '../components/ui';
 import { CountUp, EASE, FadeUp } from '../components/motion';
 import { useStore, type Order, type OrderStatus } from '../store';
-import { money, t, tp } from '../i18n';
+import { money, num, t, tp } from '../i18n';
 
 
 const PAGE_SIZE = 8;
@@ -192,7 +192,10 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
         <div>
           <h1 className="page-title">{t('Orders')}</h1>
           <p className="page-sub">
-            {filtered.length} orders · <CountUp value={revenue} format={(n) => money(n)} /> collected
+            {tp('{n} orders · {amount} collected', {
+              n: num(filtered.length),
+              amount: money(revenue),
+            })}
           </p>
         </div>
         <button
@@ -205,9 +208,9 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
 
       <BestSellers
         title={t('Best sellers')}
-        finding="Five products carry most of the order revenue in this view."
+        finding={t('Five products carry most of the order revenue in this view.')}
         total={bestTotal}
-        totalLabel="from five products"
+        totalLabel={t('from five products')}
         items={bestSellers}
         tone="tone-sage"
       />

@@ -804,4 +804,7 @@ export const AR: Record<string, string> = {
   'Revoke {device}': 'إلغاء {device}',
   '{action} {app}': '{action} {app}',
   'Invite a teammate to see them here.': 'ادعُ زميلاً لتراهم هنا.',
+  'Five products carry most of the order revenue in this view.': 'خمسة منتجات تحمل معظم إيراد الطلبات في هذا العرض.',
+  'from five products': 'من خمسة منتجات',
+  '{n} orders · {amount} collected': '{n} طلباً · {amount} محصّل',
 };
