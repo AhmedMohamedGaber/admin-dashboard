@@ -87,7 +87,7 @@ export default function CommandPalette({
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === t('ArrowDown')) {
+    if (e.key === 'ArrowDown') {
       e.preventDefault();
       setActive((a) => (items.length ? (a + 1) % items.length : 0));
     } else if (e.key === 'ArrowUp') {

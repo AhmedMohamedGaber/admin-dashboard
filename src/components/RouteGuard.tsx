@@ -33,8 +33,9 @@ export default function RouteGuard({
       </div>
       <div className="rounded-card border border-line bg-surface p-4 shadow-soft">
         <p className="text-[13px] text-ink-soft">
-          Permissions are edited on the Permissions page by a role that has <code>{t('team.edit')}</code>. Switch the
-          signed-in role in Settings to try another one.
+          {t(
+            'Permissions are edited on the Permissions page by a role that has team.edit. Switch the signed-in role in Settings to try another one.',
+          )}
         </p>
       </div>
     </div>

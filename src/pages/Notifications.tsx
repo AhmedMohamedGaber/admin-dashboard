@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useStore, type Notif, type NotifKind, type NotifPrefs } from '../store';
-import { num, t, tp } from '../i18n';
+import { num, t, timeAgo, tp } from '../i18n';
 
 const TABS = ['All', 'Unread', 'Read'] as const;
 
@@ -25,17 +25,6 @@ const PREFS: { key: keyof NotifPrefs; label: string; note: string }[] = [
   { key: 'digest', label: t('Weekly digest'), note: t('One summary every Monday morning') },
 ];
 
-const when = (iso: string) => {
-  const diff = Date.now() - new Date(iso).getTime();
-  const mins = Math.round(diff / 60000);
-  if (mins < 1) return t('just now');
-  if (mins < 60) return tp('{n}m ago', { n: num(mins) });
-  const hours = Math.round(mins / 60);
-  if (hours < 24) return tp('{n}h ago', { n: num(hours) });
-  const days = Math.round(hours / 24);
-  return tp('{n}d ago', { n: num(days) });
-};
-
 const bucket = (iso: string) => {
   const age = Date.now() - new Date(iso).getTime();
   if (age < 86_400_000) return t('Today');
@@ -50,8 +39,8 @@ export default function Notifications() {
 
   const rows = useMemo(() => {
     let list = [...notifs].sort((a, b) => b.at.localeCompare(a.at));
-    if (tab === t('Unread')) list = list.filter((n) => !n.read);
-    if (tab === t('Read')) list = list.filter((n) => n.read);
+    if (tab === 'Unread') list = list.filter((n) => !n.read);
+    if (tab === 'Read') list = list.filter((n) => n.read);
     if (kind !== 'all') list = list.filter((n) => n.kind === kind);
     return list;
   }, [notifs, tab, kind]);
@@ -139,13 +128,13 @@ export default function Notifications() {
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-baseline gap-1.5">
-                          <span className="text-[12.5px] font-semibold text-ink">{n.title}</span>
+                          <span className="notif-title text-[12.5px] font-semibold text-ink">{n.title}</span>
                           <span className="rounded-full px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-ink" style={{ background: style.bg }}>
-                            {style.label}
+                            {t(style.label)}
                           </span>
-                          <span className="text-[11px] text-muted">{when(n.at)}</span>
+                          <span className="text-[11px] text-muted">{timeAgo(n.at)}</span>
                         </div>
-                        <div className="text-[12px] text-muted">{n.body}</div>
+                        <div className="notif-body text-[12px] text-muted">{n.body}</div>
                       </div>
                       <div className="flex shrink-0 items-center gap-1">
                         <button

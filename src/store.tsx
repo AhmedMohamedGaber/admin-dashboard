@@ -132,19 +132,19 @@ export type CalEvent = {
 const seedMail: Mail[] = [
   {
     id: 'M-01', from: t('Clara Moreau'), email: 'clara.moreau@gmail.com',
-    subject: t(t('Invoice INV-2041 arrived')), day: '2026-12-16', time: '09:12', unread: true, starred: true, folder: 'inbox',
-    preview: t(t('The invoice for the Growth plan landed this morning.')),
+    subject: t('Invoice INV-2041 arrived'), day: '2026-12-16', time: '09:12', unread: true, starred: true, folder: 'inbox',
+    preview: t('The invoice for the Growth plan landed this morning.'),
     body: [
       t('Hi team,'),
       t('The invoice for December just came through and it matches the number in the dashboard to the cent. Nothing to fix on our side.'),
-      t(t('One question: can the receipt show the VAT number? Our finance team asks for it every quarter.')),
+      t('One question: can the receipt show the VAT number? Our finance team asks for it every quarter.'),
       'Clara',
     ],
   },
   {
     id: 'M-02', from: 'Yusuf Karim', email: 'yusuf.karim@outlook.com',
-    subject: t(t('Upgrade question before Friday')), day: '2026-12-16', time: '08:40', unread: true, starred: false, folder: 'inbox',
-    preview: t(t('We are four seats over the Starter limit.')),
+    subject: t('Upgrade question before Friday'), day: '2026-12-16', time: '08:40', unread: true, starred: false, folder: 'inbox',
+    preview: t('We are four seats over the Starter limit.'),
     body: [
       t('Hello,'),
       t('We are four seats over the Starter limit and I would rather move now than after the renewal. What does Growth cost for eleven seats?'),
@@ -153,37 +153,37 @@ const seedMail: Mail[] = [
   },
   {
     id: 'M-03', from: 'Marta Silva', email: 'marta.silva@proton.me',
-    subject: t(t('Refund processed, thank you')), day: '2026-12-15', time: '17:22', unread: false, starred: false, folder: 'inbox',
-    preview: t(t('The refund showed up on our statement today.')),
-    body: [t(t('Thanks for turning that around so quickly.')), 'Marta'],
+    subject: t('Refund processed, thank you'), day: '2026-12-15', time: '17:22', unread: false, starred: false, folder: 'inbox',
+    preview: t('The refund showed up on our statement today.'),
+    body: [t('Thanks for turning that around so quickly.'), 'Marta'],
   },
   {
     id: 'M-04', from: 'Owen Blake', email: 'owen.blake@hey.com',
-    subject: t(t('Export is missing two columns')), day: '2026-12-15', time: '11:05', unread: false, starred: true, folder: 'inbox',
-    preview: t(t('The CSV drops plan and country.')),
+    subject: t('Export is missing two columns'), day: '2026-12-15', time: '11:05', unread: false, starred: true, folder: 'inbox',
+    preview: t('The CSV drops plan and country.'),
     body: [
       t('When I export the customer table the CSV is missing the plan and country columns, even though both are visible on screen.'),
-      t(t('Reproduce: filter to Growth, export, open in Numbers.')),
+      t('Reproduce: filter to Growth, export, open in Numbers.'),
       'Owen',
     ],
   },
   {
     id: 'M-05', from: 'Amara Nwosu', email: 'amara.nwosu@gmail.com',
-    subject: t(t('Renewal call notes')), day: '2026-12-14', time: '16:48', unread: false, starred: false, folder: 'inbox',
-    preview: t(t('Short version: they stay, they want SSO.')),
-    body: [t(t('They stay for another year and asked about SSO on the Business plan.')), t(t('I said we would come back with a date.')), 'Amara'],
+    subject: t('Renewal call notes'), day: '2026-12-14', time: '16:48', unread: false, starred: false, folder: 'inbox',
+    preview: t('Short version: they stay, they want SSO.'),
+    body: [t('They stay for another year and asked about SSO on the Business plan.'), t('I said we would come back with a date.'), 'Amara'],
   },
   {
     id: 'M-06', from: 'Lars Berg', email: 'lars.berg@icloud.com',
-    subject: t(t('Delivery address change')), day: '2026-12-14', time: '09:30', unread: false, starred: false, folder: 'archive',
-    preview: t(t('Please send the next order to the office.')),
-    body: [t(t('Please send the next one to the office address, not the old flat.')), 'Lars'],
+    subject: t('Delivery address change'), day: '2026-12-14', time: '09:30', unread: false, starred: false, folder: 'archive',
+    preview: t('Please send the next order to the office.'),
+    body: [t('Please send the next one to the office address, not the old flat.'), 'Lars'],
   },
   {
     id: 'M-07', from: 'Hana Sato', email: 'hana.sato@outlook.jp',
-    subject: t(t('Thanks for the quick fix')), day: '2026-12-13', time: '13:15', unread: false, starred: false, folder: 'sent',
-    preview: t(t('You shipped the avatar fix the same day.')),
-    body: [t(t('You shipped the avatar fix the same day we reported it. Appreciated.')), 'Hana'],
+    subject: t('Thanks for the quick fix'), day: '2026-12-13', time: '13:15', unread: false, starred: false, folder: 'sent',
+    preview: t('You shipped the avatar fix the same day.'),
+    body: [t('You shipped the avatar fix the same day we reported it. Appreciated.'), 'Hana'],
   },
 ];
 
@@ -376,7 +376,7 @@ const seedProducts: Product[] = mockProducts.map((p) => ({
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
 
 const seedNotifs: Notif[] = [
-  { id: 'n1', title: 'Payout completed', body: t('$4,180 landed in the GaberX account.'), at: ago(12), read: false, kind: 'payment' },
+  { id: 'n1', title: t('Payout completed'), body: t('$4,180 landed in the GaberX account.'), at: ago(12), read: false, kind: 'payment' },
   { id: 'n2', title: t('New Label signup'), body: t('Ravi Menon upgraded to Label.'), at: ago(64), read: false, kind: 'account' },
   { id: 'n3', title: t('Card expiring'), body: t('Clara Moreau’s card ends in 4 days.'), at: ago(190), read: false, kind: 'alert' },
   { id: 'n4', title: t('Cohort export ready'), body: t('November retention cohort is downloadable.'), at: ago(1500), read: true, kind: 'report' },

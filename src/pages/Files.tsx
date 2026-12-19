@@ -1,7 +1,7 @@
 import { deniedReason } from '../lib/access';
 import { useMemo, useState } from 'react';
 import { useStore, type FileItem, type FileKind } from '../store';
-import { num, t, tp } from '../i18n';
+import { count, fmtDay, t, tp } from '../i18n';
 
 const ICON: Record<FileKind, string> = {
   folder: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
@@ -23,10 +23,15 @@ const TINT: Record<FileKind, string> = {
 
 const size = (bytes: number) => {
   if (!bytes) return '—';
-  if (bytes >= 1_000_000) return `${(bytes / 1_000_000).toFixed(1)} MB`;
-  if (bytes >= 1000) return `${Math.round(bytes / 1000)} KB`;
-  return `${bytes} B`;
+  const say = (n: number, unit: string) => `\u2066${n} ${unit}\u2069`;
+  if (bytes >= 1_000_000) return say(Number((bytes / 1_000_000).toFixed(1)), 'MB');
+  if (bytes >= 1000) return say(Math.round(bytes / 1000), 'KB');
+  return say(bytes, 'B');
 };
+
+const FILE_NOUN = { en: ['file', 'files'], ar: ['ملف', 'ملفان', 'ملفات', 'ملفاً'] } as const;
+const FOLDER_NOUN = { en: ['folder', 'folders'], ar: ['مجلد', 'مجلدان', 'مجلدات', 'مجلداً'] } as const;
+const ITEM_NOUN = { en: ['item', 'items'], ar: ['عنصر', 'عنصران', 'عناصر', 'عنصراً'] } as const;
 
 export default function Files() {
   const { files, addFolder, deleteFile, can, role } = useStore();
@@ -85,9 +90,9 @@ export default function Files() {
         <div>
           <h1 className="page-title">{t('File manager')}</h1>
           <p className="page-sub">
-            {tp('{f} files in {d} folders · {size} used · what you add is saved in this browser', {
-              f: num(files.filter((f) => f.kind !== 'folder').length),
-              d: num(files.filter((f) => f.kind === 'folder').length),
+            {tp('{f} in {d} · {size} used · what you add is saved in this browser', {
+              f: count(files.filter((f) => f.kind !== 'folder').length, FILE_NOUN),
+              d: count(files.filter((f) => f.kind === 'folder').length, FOLDER_NOUN),
               size: size(totalSize),
             })}
           </p>
@@ -156,7 +161,7 @@ export default function Files() {
             </button>
           </span>
         ))}
-        <span className="ml-2 text-[11.5px]">{tp('{n} in this folder', { n: num(visible.length) })}</span>
+        <span className="ml-2 text-[11.5px]">{tp('{n} in this folder', { n: count(visible.length, ITEM_NOUN) })}</span>
       </div>
 
       <div className="grid gap-3 lg:grid-cols-[1fr_280px]">
@@ -178,9 +183,9 @@ export default function Files() {
                 <span className="w-full truncate text-[12.5px] font-semibold text-ink">{f.name}</span>
                 <span className="text-[11px] text-muted">
                   {f.kind === 'folder'
-                    ? tp('{n} items', { n: num(files.filter((x) => x.parent === f.id).length) })
+                    ? tp('{n}', { n: count(files.filter((x) => x.parent === f.id).length, ITEM_NOUN) })
                     : size(f.size)}{' '}
-                  · {f.modified}
+                  · {fmtDay(new Date(f.modified))}
                 </span>
               </button>
             ))}
@@ -201,8 +206,8 @@ export default function Files() {
                   </svg>
                 </span>
                 <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-ink">{f.name}</span>
-                <span className="shrink-0 text-[11px] text-muted">{f.kind === 'folder' ? 'folder' : size(f.size)}</span>
-                <span className="hidden shrink-0 text-[11px] text-muted sm:block">{f.modified}</span>
+                <span className="shrink-0 text-[11px] text-muted">{f.kind === 'folder' ? t('Folder') : size(f.size)}</span>
+                <span className="hidden shrink-0 text-[11px] text-muted sm:block">{fmtDay(new Date(f.modified))}</span>
               </button>
             ))}
           </div>
@@ -229,11 +234,11 @@ export default function Files() {
                 </div>
                 <div className="flex justify-between gap-2">
                   <dt className="text-muted">{t('Modified')}</dt>
-                  <dd className="m-0 font-semibold text-ink">{open.modified}</dd>
+                  <dd className="m-0 font-semibold text-ink">{fmtDay(new Date(open.modified))}</dd>
                 </div>
                 <div className="flex justify-between gap-2">
                   <dt className="text-muted">{t('Folder')}</dt>
-                  <dd className="m-0 font-semibold text-ink">{files.find((f) => f.id === open.parent)?.name ?? 'Home'}</dd>
+                  <dd className="m-0 font-semibold text-ink">{files.find((f) => f.id === open.parent)?.name ?? t('Home')}</dd>
                 </div>
               </dl>
               <button

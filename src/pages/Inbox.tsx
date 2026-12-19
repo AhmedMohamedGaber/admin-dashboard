@@ -1,7 +1,7 @@
 import { deniedReason } from '../lib/access';
 import { useMemo, useState } from 'react';
 import { useStore, type Mail } from '../store';
-import { num, t, tp } from '../i18n';
+import { fmtDay, fmtDayMonth, num, t, tp } from '../i18n';
 
 const FOLDERS = [
   { id: 'inbox', label: t('Inbox') },
@@ -162,7 +162,7 @@ export default function Inbox() {
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-2">
                       <span className={`truncate text-[12.5px] ${m.unread ? 'font-bold text-ink' : 'font-medium text-ink-soft'}`}>{m.from}</span>
-                      <span className="shrink-0 text-[10.5px] text-muted">{m.day.slice(5)} {m.time}</span>
+                      <span className="shrink-0 text-[10.5px] text-muted">{fmtDayMonth(new Date(m.day))} · {m.time}</span>
                     </span>
                     <span className={`mt-0.5 block truncate text-[12px] ${m.unread ? 'font-semibold text-ink' : 'text-ink-soft'}`}>{m.subject}</span>
                     <span className="mt-0.5 block truncate text-[11.5px] text-muted">{m.preview}</span>
@@ -195,7 +195,7 @@ export default function Inbox() {
                   <h2 className="text-[17px] font-semibold leading-snug text-ink">{open.subject}</h2>
                   <p className="mt-1 text-[12px] text-muted">
                     {open.folder === 'sent' && open.to ? tp('To {name} · ', { name: open.to }) : ''}
-                {open.from} · {open.email} · {open.day} {open.time}
+                {open.from} · {open.email} · {fmtDay(new Date(open.day))} · {open.time}
                   </p>
                 </div>
                 <button

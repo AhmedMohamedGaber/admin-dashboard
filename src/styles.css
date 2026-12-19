@@ -3656,3 +3656,19 @@ th.sortable button:hover { color: var(--ink); }
 .report-bars > * > .text-\[10\.5px\] {
   white-space: nowrap;
 }
+
+/* A sentence that happens to be Latin (a seeded message, a pasted note) sits inside an
+ * Arabic page without being Arabic. plaintext lets each paragraph take its direction from
+ * its own first strong character, so its full stop stays at the end of the sentence
+ * instead of jumping to the front of it. */
+[dir='rtl'] .notif-body,
+[dir='rtl'] .notif-title,
+[dir='rtl'] .mail-preview,
+[dir='rtl'] .mail-body,
+[dir='rtl'] .mail-subject,
+[dir='rtl'] .chat-text,
+[dir='rtl'] .msg-text,
+[dir='rtl'] .activity-what,
+[dir='rtl'] .empty p {
+  unicode-bidi: plaintext;
+}

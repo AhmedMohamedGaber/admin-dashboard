@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Card, Chip, EmptyState, useToast } from '../components/ui';
 import { useStore } from '../store';
-import { t, tp } from '../i18n';
+import { num, t, tp } from '../i18n';
 
 const TABS = ['Profile', 'Teams', 'Projects', 'Connections'] as const;
 type Tab = (typeof TABS)[number];
@@ -62,9 +62,9 @@ export default function Profile() {
         </div>
 
         <div className="segmented tabs" role="tablist">
-          {TABS.map((t) => (
-            <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
-              {t}
+          {TABS.map((key) => (
+            <button key={key} role="tab" aria-selected={tab === key} className={tab === key ? 'on' : ''} onClick={() => setTab(key)}>
+              {t(key)}
             </button>
           ))}
         </div>
@@ -79,12 +79,14 @@ export default function Profile() {
           </div>
         )}
 
-        {tab === t('Teams') && (
+        {tab === 'Teams' && (
           <div className="kv-list">
-            {TEAMS.map((t) => (
-              <div className="kv" key={t.name}>
-                <span>{t.name} · {t.members} members</span>
-                <strong>{t.role}</strong>
+            {TEAMS.map((team) => (
+              <div className="kv" key={team.name}>
+                <span>
+                  {team.name} · {tp('{n} members', { n: num(team.members) })}
+                </span>
+                <strong>{t(team.role)}</strong>
               </div>
             ))}
           </div>

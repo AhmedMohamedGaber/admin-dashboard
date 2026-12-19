@@ -1,7 +1,7 @@
 import { deniedReason } from '../lib/access';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore, type ChatThread } from '../store';
-import { num, t, tp } from '../i18n';
+import { count, num, t, tp } from '../i18n';
 
 const initials = (name: string) =>
   name
@@ -10,6 +10,8 @@ const initials = (name: string) =>
     .slice(0, 2)
     .join('')
     .toUpperCase();
+
+const CONVERSATION_NOUN = { en: ['conversation', 'conversations'], ar: ['محادثة', 'محادثتان', 'محادثات', 'محادثة'] } as const;
 
 export default function Chat() {
   const { chat, sendChat, markChatRead, can, role } = useStore();
@@ -51,8 +53,8 @@ export default function Chat() {
         <div>
           <h1 className="page-title">{t('Chat')}</h1>
           <p className="page-sub">
-            {tp('{n} conversations · {u} unread · messages you send are saved in this browser', {
-              n: num(threads.length),
+            {tp('{n} · {u} unread · messages you send are saved in this browser', {
+              n: count(threads.length, CONVERSATION_NOUN),
               u: num(unread),
             })}
           </p>

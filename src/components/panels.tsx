@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../store';
 import { EASE } from './motion';
-import { fmtDayMonth, num, t, tp } from '../i18n';
+import { t, timeAgo } from '../i18n';
 
 function useNow(intervalMs: number) {
   const [now, setNow] = useState(() => Date.now());
@@ -17,15 +17,7 @@ function useNow(intervalMs: number) {
 export function relativeTime(iso: string, now: number) {
   const at = Date.parse(iso);
   if (Number.isNaN(at)) return '';
-  const secs = Math.round((now - at) / 1000);
-  if (secs < 45) return t('just now');
-  const mins = Math.round(secs / 60);
-  if (mins < 60) return tp('{n}m ago', { n: num(mins) });
-  const hours = Math.round(mins / 60);
-  if (hours < 24) return tp('{n}h ago', { n: num(hours) });
-  const days = Math.round(hours / 24);
-  if (days < 7) return tp('{n}d ago', { n: num(days) });
-  return fmtDayMonth(new Date(at));
+  return timeAgo(iso, now);
 }
 
 function useOutside(open: boolean, close: () => void) {

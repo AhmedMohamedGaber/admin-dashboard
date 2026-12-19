@@ -27,15 +27,56 @@ export const isRTL = (): boolean => current === 'ar';
 
 /** Translate one English source string. Unknown strings fall through unchanged, so a
  *  name, a product title or a value that should stay as it is needs no entry. */
+/* An Arabic sentence that ends in a Latin word ("... إلى باقة Label.") drags its full stop
+ * into the Latin run, where it renders at the wrong end. A right-to-left mark before the
+ * closing punctuation keeps the stop with the Arabic sentence it belongs to. */
+const keepStop = (s: string): string =>
+  current === 'ar' ? s.replace(/([^\u0600-\u06FF\s])([.،؛!؟]+)$/, '$1\u200F$2') : s;
+
 export function t(text: string): string {
   if (current === 'en') return text;
-  return AR[text] ?? text;
+  return keepStop(AR[text] ?? text);
 }
 
 /** Translate a template with {placeholders}, for strings that carry a number or a name. */
 export function tp(template: string, vars: Record<string, string | number>): string {
   const base = current === 'en' ? template : AR[template] ?? template;
-  return base.replace(/\{(\w+)\}/g, (_, key: string) => (key in vars ? String(vars[key]) : `{${key}}`));
+  return keepStop(base.replace(/\{(\w+)\}/g, (_, key: string) => (key in vars ? String(vars[key]) : `{${key}}`)));
+}
+
+/** A counted noun in the shape Arabic needs: one, two, three-to-ten, eleven-to-ninety-nine.
+ *  Arabic drops the numeral for one and two ("قبل دقيقة", "قبل دقيقتين"), English does not. */
+export type CountForms = { en: readonly [string, string]; ar: readonly [string, string, string, string] };
+
+export function count(n: number, forms: CountForms): string {
+  if (current === 'en') return `${n} ${forms.en[n === 1 ? 0 : 1]}`;
+  const tens = n % 100;
+  if (n === 1) return forms.ar[0];
+  if (n === 2) return forms.ar[1];
+  if (tens >= 3 && tens <= 10) return `${num(n)} ${forms.ar[2]}`;
+  if (tens >= 11 && tens <= 99) return `${num(n)} ${forms.ar[3]}`;
+  return `${num(n)} ${forms.ar[0]}`;
+}
+
+const MINUTE: CountForms = { en: ['minute', 'minutes'], ar: ['دقيقة', 'دقيقتين', 'دقائق', 'دقيقة'] };
+const HOUR: CountForms = { en: ['hour', 'hours'], ar: ['ساعة', 'ساعتين', 'ساعات', 'ساعة'] };
+const DAY: CountForms = { en: ['day', 'days'], ar: ['يوم', 'يومين', 'أيام', 'يوماً'] };
+
+/** "12m ago" / "قبل ١٢ دقيقة", with the Arabic dual and plural handled. */
+export function timeAgo(iso: string, now: number = Date.now()): string {
+  const at = Date.parse(iso);
+  if (Number.isNaN(at)) return '';
+  const secs = Math.round((now - at) / 1000);
+  if (secs < 45) return t('just now');
+  const say = (n: number, forms: CountForms, suffix: string) =>
+    current === 'ar' ? `قبل ${count(n, forms)}` : `${n}${suffix} ago`;
+  const mins = Math.round(secs / 60);
+  if (mins < 60) return say(mins, MINUTE, 'm');
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return say(hours, HOUR, 'h');
+  const days = Math.round(hours / 24);
+  if (days < 7) return say(days, DAY, 'd');
+  return fmtDayMonth(new Date(at));
 }
 
 const locale = (): string => (current === 'ar' ? 'ar' : 'en-US');

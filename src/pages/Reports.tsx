@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import { useStore } from '../store';
-import { money, moneyCompact, num, t, tp } from '../i18n';
+import { count, fmtDay, fmtDayMonth, money, moneyCompact, num, t, tp } from '../i18n';
 
 // The seeded orders cover eight days, so the ranges are built to that span:
 // a filter that cannot change the numbers is a lie on a demo page.
+const PAID_NOUN = { en: ['paid order', 'paid orders'], ar: ['طلب مدفوع', 'طلبان مدفوعان', 'طلبات مدفوعة', 'طلباً مدفوعاً'] } as const;
+
 const RANGES = [
   { id: '3', label: t('Last 3 days'), days: 3 },
   { id: '6', label: t('Last 6 days'), days: 6 },
@@ -46,6 +48,7 @@ export default function Reports() {
     }
     return [...buckets.entries()].sort((a, b) => a[0].localeCompare(b[0]));
   }, [paid]);
+  const labelStep = Math.max(1, Math.ceil(months.length / 9));
 
   const peak = Math.max(1, ...months.map(([, v]) => v));
 
@@ -78,7 +81,7 @@ export default function Reports() {
           <p className="page-sub">
             {tp(t('{n} orders to {date} · every number here is computed from the seeded orders, not typed in'), {
               n: num(inRange.length),
-              date: asOf,
+              date: fmtDay(new Date(asOf)),
             })}
           </p>
         </div>
@@ -101,7 +104,7 @@ export default function Reports() {
 
       <div className="mb-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { label: t('Revenue'), value: money(revenue), note: `${paid.length} ${paid.length === 1 ? t('paid order') : t('paid orders')}` },
+          { label: t('Revenue'), value: money(revenue), note: count(paid.length, PAID_NOUN) },
           { label: t('Average order'), value: money(aov), note: t('paid orders only') },
           { label: t('Refunded'), value: money(refundedValue), note: tp(t('{n} refunds'), { n: num(refunded.length) }) },
           { label: t('Orders'), value: String(inRange.length), note: tp(t('{n} pending'), { n: num(inRange.length - paid.length - refunded.length) }) },
@@ -121,16 +124,16 @@ export default function Reports() {
             <div className="text-[11.5px] text-muted">{tp(t('paid orders, {n} days'), { n: num(months.length) })}</div>
           </div>
           <div className="report-bars flex h-[190px] items-end gap-2">
-            {months.map(([key, value]) => (
+            {months.map(([key, value], i) => (
               <div key={key} className="flex min-w-0 flex-1 flex-col items-center gap-1">
                 <div className="text-[10.5px] font-semibold text-muted">{moneyCompact(value)}</div>
                 <div
                   className="w-full rounded-t-[6px] bg-accent"
                   style={{ height: `${Math.max(4, (value / peak) * 140)}px` }}
                   role="img"
-                  aria-label={`${key}: ${money(value)}`}
+                  aria-label={`${fmtDayMonth(new Date(key))}: ${money(value)}`}
                 />
-                <div className="text-[10.5px] text-muted">{key.slice(5)}</div>
+                <div className="text-[10.5px] text-muted">{i % labelStep === 0 ? num(new Date(key).getDate()) : ''}</div>
               </div>
             ))}
           </div>
@@ -197,10 +200,10 @@ export default function Reports() {
                               : 'bg-surface-2 text-muted'
                         }`}
                       >
-                        {o.status}
+                        {t(o.status)}
                       </span>
                     </td>
-                    <td className="px-3 py-1.5 text-muted">{o.date}</td>
+                    <td className="px-3 py-1.5 text-muted">{fmtDay(new Date(o.date))}</td>
                   </tr>
                 ))}
             </tbody>

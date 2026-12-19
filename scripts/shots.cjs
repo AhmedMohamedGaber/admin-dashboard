@@ -40,12 +40,14 @@ const ROUTES = [
   });
   const page = await browser.newPage();
   await page.setViewport({ width: 1440, height: 1000, deviceScaleFactor: 1 });
-  await page.goto(BASE, { waitUntil: 'networkidle2' });
-  await page.evaluate((lang) => {
+  /* Set the stored language before any app script runs, so the seeded data is built in
+   * the language the screenshot is meant to show. */
+  await page.evaluateOnNewDocument((lang) => {
     localStorage.setItem('gaberx-lang', lang);
     localStorage.setItem('gaberx-session-v1', JSON.stringify({ name: 'Noor Haddad', email: 'noor@gaberx.app' }));
-    localStorage.setItem('gaberx-theme', 'light');
+    ['gaberx-mail-v1', 'gaberx-chat-v1', 'gaberx-notifs-v1'].forEach((k) => localStorage.removeItem(k));
   }, LANG);
+  await page.goto(BASE, { waitUntil: 'networkidle2' });
 
   const shots = [];
   for (const theme of ['light', 'dark']) {
@@ -71,6 +73,19 @@ const ROUTES = [
     await page.reload({ waitUntil: 'networkidle2' });
     await new Promise((r) => setTimeout(r, 1100));
     const file = `${OUT}/${LANG}-phone-${name}.png`;
+    await page.screenshot({ path: file, fullPage: false });
+    shots.push(file);
+  }
+
+  // phone width, dark
+  for (const [name, hash] of ROUTES) {
+    if (ONLY && !ONLY.includes(name)) continue;
+    if (['signin'].includes(name) && !ONLY) continue;
+    await page.evaluate(() => localStorage.setItem('gaberx-theme', 'dark'));
+    await page.goto(BASE + hash, { waitUntil: 'networkidle2' });
+    await page.reload({ waitUntil: 'networkidle2' });
+    await new Promise((r) => setTimeout(r, 1100));
+    const file = `${OUT}/${LANG}-phonedark-${name}.png`;
     await page.screenshot({ path: file, fullPage: false });
     shots.push(file);
   }
