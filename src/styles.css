@@ -3634,3 +3634,25 @@ th.sortable button:hover { color: var(--ink); }
   font-weight: 700;
   line-height: 1;
 }
+
+/* The daily bars put a figure over every column; on a phone those figures are wider
+ * than the columns, so the row scrolls instead of pushing the whole page wide. */
+.report-bars {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.report-bars > * {
+  min-width: 20px;
+}
+
+/* On a phone the figure over each column is noise; the bar height and the axis carry it. */
+@media (max-width: 560px) {
+  .report-bars > * > .text-\[10\.5px\]:first-child {
+    display: none;
+  }
+}
+
+.report-bars > * > .text-\[10\.5px\] {
+  white-space: nowrap;
+}

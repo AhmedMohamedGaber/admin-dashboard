@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useStore } from '../store';
-import { money, num, t, tp } from '../i18n';
+import { money, moneyCompact, num, t, tp } from '../i18n';
 
 // The seeded orders cover eight days, so the ranges are built to that span:
 // a filter that cannot change the numbers is a lie on a demo page.
@@ -120,10 +120,10 @@ export default function Reports() {
             <div className="text-[13px] font-semibold text-ink">{t('Revenue by day')}</div>
             <div className="text-[11.5px] text-muted">{tp(t('paid orders, {n} days'), { n: num(months.length) })}</div>
           </div>
-          <div className="flex h-[190px] items-end gap-2">
+          <div className="report-bars flex h-[190px] items-end gap-2">
             {months.map(([key, value]) => (
               <div key={key} className="flex min-w-0 flex-1 flex-col items-center gap-1">
-                <div className="text-[10.5px] font-semibold text-muted">{money(value)}</div>
+                <div className="text-[10.5px] font-semibold text-muted">{moneyCompact(value)}</div>
                 <div
                   className="w-full rounded-t-[6px] bg-accent"
                   style={{ height: `${Math.max(4, (value / peak) * 140)}px` }}
