@@ -123,14 +123,18 @@ export default function Reports() {
             <div className="text-[13px] font-semibold text-ink">{t('Revenue by day')}</div>
             <div className="text-[11.5px] text-muted">{tp(t('paid orders, {n} days'), { n: num(months.length) })}</div>
           </div>
+          <div className="flex items-baseline justify-between gap-2 text-[10.5px] text-muted">
+            <span>{tp('peak {v}', { v: moneyCompact(peak) })}</span>
+            <span>{t('hover a bar for its day')}</span>
+          </div>
           <div className="report-bars flex h-[190px] items-end gap-2">
             {months.map(([key, value], i) => (
               <div key={key} className="flex min-w-0 flex-1 flex-col items-center gap-1">
-                <div className="text-[10.5px] font-semibold text-muted">{moneyCompact(value)}</div>
                 <div
                   className="w-full rounded-t-[6px] bg-accent"
                   style={{ height: `${Math.max(4, (value / peak) * 140)}px` }}
                   role="img"
+                  title={`${fmtDayMonth(new Date(key))}: ${money(value)}`}
                   aria-label={`${fmtDayMonth(new Date(key))}: ${money(value)}`}
                 />
                 <div className="text-[10.5px] text-muted">{i % labelStep === 0 ? num(new Date(key).getDate()) : ''}</div>
