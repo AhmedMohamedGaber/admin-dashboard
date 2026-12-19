@@ -6,7 +6,7 @@ import BestSellers from '../components/BestSellers';
 import { Card, Chip, EmptyState, ErrorState, Modal, Skeleton, useToast } from '../components/ui';
 import { CountUp, EASE, FadeUp } from '../components/motion';
 import { useStore, type Order, type OrderStatus } from '../store';
-import { money } from '../lib/money';
+import { money, t, tp } from '../i18n';
 
 
 const PAGE_SIZE = 8;
@@ -58,7 +58,7 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
     return [...map.entries()]
       .map(([productId, value]) => {
         const p = products.find((x) => x.id === productId);
-        return { id: productId, name: p?.name ?? 'Removed product', value: Math.round(value * 100) / 100, image: p?.image };
+        return { id: productId, name: p?.name ?? t('Removed product'), value: Math.round(value * 100) / 100, image: p?.image };
       })
       .sort((a, b) => b.value - a.value)
       .slice(0, 5);
@@ -86,9 +86,9 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
   };
 
   const validate = (d: Draft) => {
-    if (!d.customer.trim()) return 'Customer name is required.';
-    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(d.email.trim())) return 'Enter a valid email address.';
-    if (!(d.amount > 0)) return 'Amount must be greater than zero.';
+    if (!d.customer.trim()) return t('Customer name is required.');
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(d.email.trim())) return t('Enter a valid email address.');
+    if (!(d.amount > 0)) return t('Amount must be greater than zero.');
     return null;
   };
 
@@ -119,15 +119,15 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
   const form = (
     <form onSubmit={save} noValidate className="order-form">
       <label className="field">
-        <span>Customer</span>
-        <input value={draft.customer} onChange={(e) => setDraft({ ...draft, customer: e.target.value })} placeholder="Clara Moreau" />
+        <span>{t('Customer')}</span>
+        <input value={draft.customer} onChange={(e) => setDraft({ ...draft, customer: e.target.value })} placeholder={t('Clara Moreau')} />
       </label>
       <label className="field">
-        <span>Email</span>
-        <input value={draft.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} placeholder="clara@example.com" />
+        <span>{t('Email')}</span>
+        <input value={draft.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} placeholder={t('clara@example.com')} />
       </label>
       <label className="field">
-        <span>Product</span>
+        <span>{t('Product')}</span>
         <select value={draft.productId} onChange={(e) => setDraft({ ...draft, productId: e.target.value })}>
           {products.map((p) => (
             <option key={p.id} value={p.id}>
@@ -138,7 +138,7 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
       </label>
       <div className="field-row">
         <label className="field">
-          <span>Plan</span>
+          <span>{t('Plan')}</span>
           <select
             value={draft.plan}
             onChange={(e) => {
@@ -154,7 +154,7 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
           </select>
         </label>
         <label className="field">
-          <span>Amount (USD)</span>
+          <span>{t('Amount (USD)')}</span>
           <input
             type="number"
             min={1}
@@ -165,7 +165,7 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
       </div>
       <div className="field-row">
         <label className="field">
-          <span>Status</span>
+          <span>{t('Status')}</span>
           <select value={draft.status} onChange={(e) => setDraft({ ...draft, status: e.target.value as OrderStatus })}>
             {STATUSES.map((s) => (
               <option key={s} value={s}>
@@ -175,13 +175,13 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
           </select>
         </label>
         <label className="field">
-          <span>Date</span>
+          <span>{t('Date')}</span>
           <input type="date" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} />
         </label>
       </div>
       {formError && <p className="field-error">{formError}</p>}
       <button type="submit" className="btn primary" style={{ width: '100%', marginTop: 6 }}>
-        {editing ? 'Save changes' : 'Create order'}
+        {editing ? t('Save changes') : t('Create order')}
       </button>
     </form>
   );
@@ -190,7 +190,7 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
     <div className="page">
       <div className="page-head">
         <div>
-          <h1 className="page-title">Orders</h1>
+          <h1 className="page-title">{t('Orders')}</h1>
           <p className="page-sub">
             {filtered.length} orders · <CountUp value={revenue} format={(n) => money(n)} /> collected
           </p>
@@ -200,13 +200,11 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
           onClick={openCreate}
           disabled={!canEdit}
           title={canEdit ? undefined : deniedReason(role, 'orders.edit', 'create or edit orders')}
-        >
-          New order
-        </button>
+        >{t('New order')}</button>
       </div>
 
       <BestSellers
-        title="Best sellers"
+        title={t('Best sellers')}
         finding="Five products carry most of the order revenue in this view."
         total={bestTotal}
         totalLabel="from five products"
@@ -227,8 +225,8 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
                 setQuery(e.target.value);
                 setPage(1);
               }}
-              placeholder="Search order, customer or email"
-              aria-label="Search orders"
+              placeholder={t('Search order, customer or email')}
+              aria-label={t('Search orders')}
             />
           </div>
           <div className="segmented">
@@ -241,7 +239,7 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
                   setPage(1);
                 }}
               >
-                {s === 'all' ? 'All' : s}
+                {s === 'all' ? t('All') : t(s)}
               </button>
             ))}
           </div>
@@ -250,21 +248,19 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
         {status === 'loading' && <Skeleton rows={6} />}
 
         {status === 'error' && (
-          <ErrorState message="Saved orders could not be read from this browser. You can reset them to the sample set." onRetry={retry} />
+          <ErrorState message={t('Saved orders could not be read from this browser. You can reset them to the sample set.')} onRetry={retry} />
         )}
 
         {status === 'ready' && filtered.length === 0 && (
           <EmptyState
-            title={orders.length === 0 ? 'No orders yet' : 'No orders match that filter'}
+            title={orders.length === 0 ? t('No orders yet') : t('No orders match that filter')}
             body={
               orders.length === 0
-                ? 'Create the first order and it will show up here and in the overview numbers.'
-                : 'Try a different search term or switch the status filter back to All.'
+                ? t('Create the first order and it will show up here and in the overview numbers.')
+                : t('Try a different search term or switch the status filter back to All.')
             }
             action={
-              <button className="btn primary" onClick={openCreate}>
-                New order
-              </button>
+              <button className="btn primary" onClick={openCreate}>{t('New order')}</button>
             }
           />
         )}
@@ -274,13 +270,13 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
             <table>
               <thead>
                 <tr>
-                  <th>Order</th>
-                  <th>Customer</th>
-                  <th className="hide-sm">Plan</th>
-                  <th className="num">Amount</th>
-                  <th>Status</th>
-                  <th className="hide-sm">Date</th>
-                  <th aria-label="Actions" />
+                  <th>{t('Order')}</th>
+                  <th>{t('Customer')}</th>
+                  <th className="hide-sm">{t('Plan')}</th>
+                  <th className="num">{t('Amount')}</th>
+                  <th>{t('Status')}</th>
+                  <th className="hide-sm">{t('Date')}</th>
+                  <th aria-label={t('Actions')} />
                 </tr>
               </thead>
               <tbody>
@@ -292,7 +288,7 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
                     transition={{ duration: 0.28, delay: i * 0.03, ease: EASE }}
                   >
                     <td>
-                      <button className="copy-id" onClick={() => copy(o.id, 'Order ID')} title="Click to copy the order ID">
+                      <button className="copy-id" onClick={() => copy(o.id, 'Order ID')} title={t('Click to copy the order ID')}>
                         <strong>{o.id}</strong>
                       </button>
                     </td>
@@ -308,30 +304,24 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
                     <td className="hide-sm">{o.plan}</td>
                     <td className="num">${o.amount}</td>
                     <td>
-                      <Chip tone={o.status}>{o.status}</Chip>
+                      <Chip tone={o.status}>{t(o.status)}</Chip>
                     </td>
                     <td className="muted hide-sm">{o.date}</td>
                     <td>
                       <div className="row-actions">
-                        <button className="link-btn" onClick={() => onOpenOrder?.(`order/${o.id}`)}>
-                          View
-                        </button>
+                        <button className="link-btn" onClick={() => onOpenOrder?.(`order/${o.id}`)}>{t('View')}</button>
                         <button
                           className="link-btn"
                           onClick={() => openEdit(o)}
                           disabled={!canEdit}
                           title={canEdit ? undefined : deniedReason(role, 'orders.edit', 'edit orders')}
-                        >
-                          Edit
-                        </button>
+                        >{t('Edit')}</button>
                         <button
                           className="link-btn danger"
                           onClick={() => setPendingDelete(o)}
                           disabled={!canDelete}
                           title={canDelete ? undefined : deniedReason(role, 'orders.delete', 'delete orders')}
-                        >
-                          Delete
-                        </button>
+                        >{t('Delete')}</button>
                       </div>
                     </td>
                   </motion.tr>
@@ -343,9 +333,7 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
 
         {status === 'ready' && filtered.length > PAGE_SIZE && (
           <div className="pager">
-            <button className="btn" onClick={() => setPage(Math.max(1, current - 1))} disabled={current === 1}>
-              Previous
-            </button>
+            <button className="btn" onClick={() => setPage(Math.max(1, current - 1))} disabled={current === 1}>{t('Previous')}</button>
             <div className="pager-nums">
               {Array.from({ length: pages }).map((_, i) => (
                 <button key={i} className={`pager-num ${current === i + 1 ? 'on' : ''}`} onClick={() => setPage(i + 1)}>
@@ -353,16 +341,14 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
                 </button>
               ))}
             </div>
-            <button className="btn" onClick={() => setPage(Math.min(pages, current + 1))} disabled={current === pages}>
-              Next
-            </button>
+            <button className="btn" onClick={() => setPage(Math.min(pages, current + 1))} disabled={current === pages}>{t('Next')}</button>
           </div>
         )}
       </Card>
 
       <Modal
         open={creating || !!editing}
-        title={editing ? `Edit ${editing.id}` : 'New order'}
+        title={editing ? tp('Edit {name}', { name: editing.id }) : t('New order')}
         onClose={() => {
           setCreating(false);
           setEditing(null);
@@ -373,26 +359,22 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
 
       <Modal
         open={!!pendingDelete}
-        title="Delete this order?"
+        title={t('Delete this order?')}
         onClose={() => setPendingDelete(null)}
         footer={
           <div className="confirm-actions">
-            <button className="btn" onClick={() => setPendingDelete(null)}>
-              Cancel
-            </button>
-            <button className="btn danger" onClick={confirmDelete}>
-              Delete order
-            </button>
+            <button className="btn" onClick={() => setPendingDelete(null)}>{t('Cancel')}</button>
+            <button className="btn danger" onClick={confirmDelete}>{t('Delete order')}</button>
           </div>
         }
       >
         <p className="muted" style={{ margin: 0 }}>
-          {pendingDelete ? `${pendingDelete.id} for ${pendingDelete.customer} will be removed. This cannot be undone.` : ''}
+          {pendingDelete ? tp('{id} for {customer} will be removed. This cannot be undone.', { id: pendingDelete.id, customer: pendingDelete.customer }) : ''}
         </p>
       </Modal>
 
       <FadeUp delay={0.1}>
-        <p className="muted small-note">Orders are stored in this browser, so your edits survive a reload.</p>
+        <p className="muted small-note">{t('Orders are stored in this browser, so your edits survive a reload.')}</p>
       </FadeUp>
     </div>
   );

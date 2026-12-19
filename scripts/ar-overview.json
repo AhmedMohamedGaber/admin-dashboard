@@ -1,0 +1,20 @@
+{
+  "{day} · last {range} days": "{day} · آخر {range} يوماً",
+  "Revenue net of refunds, day by day, for the last {range} days.": "صافي الإيرادات بعد الاسترداد، يوماً بيوم، خلال آخر {range} يوماً.",
+  "on the previous {range} days": "عن {range} يوماً السابقة",
+  "Sales averaged {avg} a day and closed {pct}% {dir} the previous {range} days; {day} did the most at {best}.": "بلغ متوسط المبيعات {avg} يومياً وأغلقت {pct}٪ {dir} {range} يوماً السابقة؛ وكان {day} الأعلى بإيراد {best}.",
+  "Target is set at 118% of the last {range} days, so the arc shows how close the period is to it.": "الهدف مضبوط على ١١٨٪ من آخر {range} أيام، فالقوس يبيّن مدى قرب الفترة منه.",
+  "{amount} to collect by the end of the period": "{amount} للتحصيل حتى نهاية الفترة",
+  "{a} of {b}": "{a} من {b}",
+  "{amount} {dir} pace": "{amount} {dir} الوتيرة",
+  "Needs {amount} a day for the last {days} days.": "يحتاج {amount} يومياً في آخر {days} أيام.",
+  "{count} orders · oldest {days} days late": "{count} طلباً · أقدمها متأخر {days} يوماً",
+  "Last {range} days · net of refunds": "آخر {range} أيام · صافي الاسترداد",
+  "Revenue booked since midnight, compared with the same point yesterday.": "الإيرادات المسجلة منذ منتصف الليل، مقارنة بنفس اللحظة أمس.",
+  "Revenue per day for the last seven days. The tallest day is highlighted.": "الإيرادات اليومية لآخر سبعة أيام. أعلى يوم مميّز.",
+  "Orders that are pending. The bar splits them by age, the initials are the customers involved.": "الطلبات المعلّقة. الشريط يقسّمها حسب العمر، والحروف الأولى للعملاء المعنيين.",
+  "Details": "التفاصيل",
+  "Export report": "تصدير التقرير",
+  "Open invoices": "عرض الفواتير",
+  "Updated {time} · the range picker on the right drives every card below": "آخر تحديث {time} · مبدّل الفترة على اليمين يتحكم بكل البطاقات أدناه"
+}

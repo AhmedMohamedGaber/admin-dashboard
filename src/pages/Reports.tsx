@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import { useStore } from '../store';
-import { money } from '../lib/money';
+import { money, num, t, tp } from '../i18n';
 
 // The seeded orders cover eight days, so the ranges are built to that span:
 // a filter that cannot change the numbers is a lie on a demo page.
 const RANGES = [
-  { id: '3', label: 'Last 3 days', days: 3 },
-  { id: '6', label: 'Last 6 days', days: 6 },
-  { id: 'all', label: 'All orders', days: 0 },
+  { id: '3', label: t('Last 3 days'), days: 3 },
+  { id: '6', label: t('Last 6 days'), days: 6 },
+  { id: 'all', label: t('All orders'), days: 0 },
 ] as const;
 
 const day = (iso: string) => new Date(`${iso}T00:00:00`).getTime();
@@ -74,9 +74,12 @@ export default function Reports() {
     <div className="page">
       <div className="page-head">
         <div>
-          <h1 className="page-title">Reports</h1>
+          <h1 className="page-title">{t('Reports')}</h1>
           <p className="page-sub">
-            {inRange.length} orders to {asOf} · every number here is computed from the seeded orders, not typed in
+            {tp('{n} orders to {date} · every number here is computed from the seeded orders, not typed in', {
+              n: num(inRange.length),
+              date: asOf,
+            })}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -92,18 +95,16 @@ export default function Reports() {
               </button>
             ))}
           </div>
-          <button onClick={exportCsv} className="btn-ink rounded-full px-3 py-1.5 text-[12px] font-semibold">
-            Export CSV
-          </button>
+          <button onClick={exportCsv} className="btn-ink rounded-full px-3 py-1.5 text-[12px] font-semibold">{t('Export CSV')}</button>
         </div>
       </div>
 
       <div className="mb-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { label: 'Revenue', value: money(revenue), note: `${paid.length} ${paid.length === 1 ? 'paid order' : 'paid orders'}` },
-          { label: 'Average order', value: money(aov), note: 'paid orders only' },
-          { label: 'Refunded', value: money(refundedValue), note: `${refunded.length} ${refunded.length === 1 ? 'refund' : 'refunds'}` },
-          { label: 'Orders', value: String(inRange.length), note: `${inRange.length - paid.length - refunded.length} pending` },
+          { label: t('Revenue'), value: money(revenue), note: `${paid.length} ${paid.length === 1 ? t('paid order') : t('paid orders')}` },
+          { label: t('Average order'), value: money(aov), note: t('paid orders only') },
+          { label: t('Refunded'), value: money(refundedValue), note: tp('{n} refunds', { n: num(refunded.length) }) },
+          { label: t('Orders'), value: String(inRange.length), note: tp('{n} pending', { n: num(inRange.length - paid.length - refunded.length) }) },
         ].map((c) => (
           <div key={c.label} className="rounded-[16px] border border-line bg-surface p-3">
             <div className="text-[11.5px] font-semibold uppercase tracking-wide text-muted">{c.label}</div>
@@ -116,8 +117,8 @@ export default function Reports() {
       <div className="grid items-start gap-3 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0 rounded-[18px] border border-line bg-surface p-3">
           <div className="mb-2 flex items-baseline justify-between gap-2">
-            <div className="text-[13px] font-semibold text-ink">Revenue by day</div>
-            <div className="text-[11.5px] text-muted">paid orders, {months.length} {months.length === 1 ? 'day' : 'days'}</div>
+            <div className="text-[13px] font-semibold text-ink">{t('Revenue by day')}</div>
+            <div className="text-[11.5px] text-muted">{tp('paid orders, {n} days', { n: num(months.length) })}</div>
           </div>
           <div className="flex h-[190px] items-end gap-2">
             {months.map(([key, value]) => (
@@ -136,7 +137,7 @@ export default function Reports() {
         </div>
 
         <div className="min-w-0 rounded-[18px] border border-line bg-surface p-3">
-          <div className="mb-2 text-[13px] font-semibold text-ink">Revenue by plan</div>
+          <div className="mb-2 text-[13px] font-semibold text-ink">{t('Revenue by plan')}</div>
           <div className="grid gap-2">
             {byPlan.map(([plan, v]) => {
               const share = revenue ? Math.round((v.revenue / revenue) * 100) : 0;
@@ -155,26 +156,26 @@ export default function Reports() {
                 </div>
               );
             })}
-            {byPlan.length === 0 && <p className="m-0 text-[12px] text-muted">No paid orders in this range.</p>}
+            {byPlan.length === 0 && <p className="m-0 text-[12px] text-muted">{t('No paid orders in this range.')}</p>}
           </div>
         </div>
       </div>
 
       <div className="mt-3 overflow-hidden rounded-[18px] border border-line bg-surface">
         <div className="flex items-center justify-between px-3 py-2">
-          <div className="text-[13px] font-semibold text-ink">Orders in range</div>
-          <div className="text-[11.5px] text-muted">newest first</div>
+          <div className="text-[13px] font-semibold text-ink">{t('Orders in range')}</div>
+          <div className="text-[11.5px] text-muted">{t('newest first')}</div>
         </div>
         <div className="max-h-[280px] overflow-y-auto">
           <table className="w-full border-collapse text-[12.5px]">
             <thead>
               <tr className="text-left text-[11px] uppercase tracking-wide text-muted">
-                <th className="border-t border-line px-3 py-1.5 font-semibold">Order</th>
-                <th className="border-t border-line px-3 py-1.5 font-semibold">Customer</th>
-                <th className="border-t border-line px-3 py-1.5 font-semibold">Plan</th>
-                <th className="border-t border-line px-3 py-1.5 font-semibold">Amount</th>
-                <th className="border-t border-line px-3 py-1.5 font-semibold">Status</th>
-                <th className="border-t border-line px-3 py-1.5 font-semibold">Date</th>
+                <th className="border-t border-line px-3 py-1.5 font-semibold">{t('Order')}</th>
+                <th className="border-t border-line px-3 py-1.5 font-semibold">{t('Customer')}</th>
+                <th className="border-t border-line px-3 py-1.5 font-semibold">{t('Plan')}</th>
+                <th className="border-t border-line px-3 py-1.5 font-semibold">{t('Amount')}</th>
+                <th className="border-t border-line px-3 py-1.5 font-semibold">{t('Status')}</th>
+                <th className="border-t border-line px-3 py-1.5 font-semibold">{t('Date')}</th>
               </tr>
             </thead>
             <tbody>

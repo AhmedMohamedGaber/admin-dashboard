@@ -1,0 +1,21 @@
+{
+  "Payment": "دفعة",
+  "Delivery": "توصيل",
+  "Refund": "استرداد",
+  "add events": "إضافة الأحداث",
+  "add or move cards": "إضافة البطاقات أو تحريكها",
+  "add folders or delete files": "إضافة المجلدات أو حذف الملفات",
+  "{n} items": "{n} عنصر",
+  "{n} per quarter of the range": "{n} لكل ربع من الفترة",
+  "{range}-day window · pricing page to paid": "نافذة {range} يوماً · من صفحة الأسعار إلى الدفع",
+  "{n}k revenue in the last {range} days": "{n} ألف إيراد في آخر {range} يوماً",
+  "{n} sessions in the last {range} days": "{n} جلسة في آخر {range} يوماً",
+  "{n} payments scheduled in {month}": "{n} دفعة مجدولة في {month}",
+  "Close": "إغلاق",
+  "Monthly": "شهري",
+  "GaberX invoice {id}": "فاتورة GaberX {id}",
+  "Issued {date}": "صدرت في {date}",
+  "Plan {plan} · {seats} seats · {cycle}": "الخطة {plan} · {seats} مقعداً · {cycle}",
+  "Amount {amount}": "المبلغ {amount}",
+  "Status {status}": "الحالة {status}"
+}

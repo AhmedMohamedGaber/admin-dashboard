@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { CountUp } from './motion';
-import { money } from '../lib/money';
+import { fmtDayMonth, money, t } from '../i18n';
 
 type Pt = { x: number; y: number };
 
@@ -22,7 +22,7 @@ function smooth(points: Pt[]): string {
   return d;
 }
 
-const shortDate = (iso: string) => new Date(iso).toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
+const shortDate = (iso: string) => fmtDayMonth(new Date(iso));
 
 export type StoryFact = { label: string; value: string };
 
@@ -83,7 +83,7 @@ export default function StoryHero({
   };
 
   return (
-    <section className="story-card" aria-label="The day at a glance">
+    <section className="story-card" aria-label={t('The day at a glance')}>
       <header className="story-head">
         <p className="story-eyebrow">{eyebrow}</p>
         <p className="story-caption">{caption}</p>
@@ -164,9 +164,7 @@ export default function StoryHero({
             <div className="lc-tip story-tip" style={{ left: pct(pts[hover].x) }}>
               <span className="lc-tip-date">{shortDate(points[hover].date)}</span>
               <span className="lc-tip-row">
-                <i style={{ background: 'var(--accent)' }} />
-                Revenue
-                <strong>{formatValue(values[hover])}</strong>
+                <i style={{ background: 'var(--accent)' }} />{t('Revenue')}<strong>{formatValue(values[hover])}</strong>
               </span>
             </div>
           </>

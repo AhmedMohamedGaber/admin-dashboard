@@ -6,6 +6,7 @@
  * the pages only mirror what those two already refuse. */
 
 import type { Role } from '../store';
+import { t, tp } from '../i18n';
 
 export const ROUTE_CAP: Record<string, string> = {
   orders: 'orders.view',
@@ -51,11 +52,14 @@ export function routeLabel(route: string): string {
     billing: 'Billing',
     pricing: 'Pricing and plans',
   };
-  return labels[route] ?? route;
+  return t(labels[route] ?? route);
 }
 
 /** One sentence a page can show when a role cannot use an action, so a disabled
  *  control always says why instead of doing nothing. */
 export function deniedReason(role: string, cap: string, action: string): string {
-  return `Signed in as ${role}, which cannot ${action}. That needs the ${cap} permission, and a role that has it can grant it on the Permissions page.`;
+  return tp(
+    'Signed in as {role}, which cannot {action}. That needs the {cap} permission, and a role that has it can grant it on the Permissions page.',
+    { role, action: t(action), cap },
+  );
 }

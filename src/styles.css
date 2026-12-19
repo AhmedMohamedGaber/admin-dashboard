@@ -162,7 +162,7 @@ select {
   font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
-  text-align: left;
+  text-align: start;
   transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }
 
@@ -178,7 +178,7 @@ select {
 }
 
 .nav-badge {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: 10px;
   font-weight: 600;
   padding: 2px 7px;
@@ -256,7 +256,7 @@ select {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .icon-btn {
@@ -330,7 +330,7 @@ select {
 
 .role-switch-field svg {
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
   pointer-events: none;
   color: var(--muted);
 }
@@ -593,7 +593,7 @@ table {
 }
 
 th {
-  text-align: left;
+  text-align: start;
   font-size: 11px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -819,7 +819,7 @@ tbody tr:hover {
   content: '';
   position: absolute;
   top: 3px;
-  left: 3px;
+  inset-inline-start: 3px;
   width: 18px;
   height: 18px;
   border-radius: 999px;
@@ -861,7 +861,7 @@ tbody tr:hover {
 }
 
 .activity-when {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: 11.5px;
   color: var(--muted);
   white-space: nowrap;
@@ -887,7 +887,7 @@ tbody tr:hover {
 .drawer {
   position: fixed;
   top: 0;
-  right: 0;
+  inset-inline-end: 0;
   height: 100vh;
   width: min(440px, 100vw);
   background: var(--cream-soft);
@@ -1017,7 +1017,7 @@ tbody tr:hover {
 }
 
 .right {
-  text-align: right;
+  text-align: end;
 }
 
 /* ---------- responsive ---------- */
@@ -1134,8 +1134,7 @@ tbody tr:hover {
 .search-pop {
   position: absolute;
   top: 46px;
-  left: 0;
-  right: 0;
+  inset-inline: 0;
   background: var(--surface);
   border-radius: 16px;
   border: 1px solid var(--line);
@@ -1156,7 +1155,7 @@ tbody tr:hover {
   padding: 9px 12px;
   border-radius: 10px;
   cursor: pointer;
-  text-align: left;
+  text-align: start;
   font-size: 13px;
 }
 
@@ -1227,7 +1226,7 @@ tbody tr:hover {
 .funnel-pct {
   font-size: 12px;
   color: var(--muted);
-  text-align: right;
+  text-align: end;
 }
 
 .cohort-cell {
@@ -1276,14 +1275,14 @@ tbody tr:hover { transform: translateX(2px); }
 /* badge on the bell */
 .icon-btn { position: relative; }
 .badge {
-  position: absolute; top: 3px; right: 3px; min-width: 16px; height: 16px; padding: 0 4px;
+  position: absolute; top: 3px; inset-inline-end: 3px; min-width: 16px; height: 16px; padding: 0 4px;
   border-radius: 999px; background: var(--accent); color: #fff;
   font-size: 10px; font-weight: 700; line-height: 16px; text-align: center;
 }
 
 /* popovers */
 .pop-anchor { position: relative; }
-.pop-wrap { position: absolute; top: 44px; right: 0; z-index: 60; }
+.pop-wrap { position: absolute; top: 44px; inset-inline-end: 0; z-index: 60; }
 .pop {
   width: 340px; background: var(--surface); border: 1px solid var(--line);
   border-radius: 18px; box-shadow: var(--shadow-lg); overflow: hidden;
@@ -1292,7 +1291,7 @@ tbody tr:hover { transform: translateX(2px); }
 .pop-head h3 { margin: 0; font-size: 14px; }
 .pop-list { max-height: 340px; overflow-y: auto; }
 .notif {
-  display: flex; gap: 10px; width: 100%; text-align: left; padding: 12px 16px;
+  display: flex; gap: 10px; width: 100%; text-align: start; padding: 12px 16px;
   background: transparent; border: 0; border-bottom: 1px solid var(--line);
   cursor: pointer; align-items: flex-start;
 }
@@ -1352,7 +1351,7 @@ tbody tr:hover { transform: translateX(2px); }
 .boot-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .signin { position: relative; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--cream); overflow: hidden; }
 .signin-blob {
-  position: absolute; width: 620px; height: 620px; right: -180px; top: -220px; border-radius: 50%;
+  position: absolute; width: 620px; height: 620px; inset-inline-end: -180px; top: -220px; border-radius: 50%;
   background: radial-gradient(circle at 30% 30%, var(--peach), transparent 62%), radial-gradient(circle at 70% 70%, var(--butter), transparent 58%);
   opacity: 0.75; filter: blur(6px);
 }
@@ -1367,7 +1366,7 @@ tbody tr:hover { transform: translateX(2px); }
 
 /* layout guards */
 .shell, .main, .topbar, .page { min-width: 0; max-width: 100%; }
-.topbar-actions { margin-left: auto; flex: none; }
+.topbar-actions { margin-inline-start: auto; flex: none; }
 .topbar .search { min-width: 0; }
 
 /* search collapses to an icon on small screens */
@@ -1382,7 +1381,7 @@ tbody tr:hover { transform: translateX(2px); }
 @media (max-width: 860px) {
   .menu-btn { display: none; }
   .bottom-nav {
-    position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr);
+    position: fixed; inset-inline: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr);
     gap: 2px; padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
     background: color-mix(in srgb, var(--surface) 92%, transparent);
     backdrop-filter: blur(12px); border-top: 1px solid var(--line); z-index: 55;
@@ -1396,7 +1395,7 @@ tbody tr:hover { transform: translateX(2px); }
   .bottom-icon { display: inline-flex; }
   .main { padding-bottom: 74px; }
   .pop { width: min(340px, calc(100vw - 32px)); }
-  .pop-wrap { position: fixed; top: 62px; right: 12px; }
+  .pop-wrap { position: fixed; top: 62px; inset-inline-end: 12px; }
 }
 
 @media (max-width: 760px) {
@@ -1404,7 +1403,7 @@ tbody tr:hover { transform: translateX(2px); }
   .search-toggle { display: grid; }
   .topbar { position: relative; }
   .topbar .search.mobile-open {
-    display: flex; position: absolute; left: 12px; right: 12px; top: 10px; z-index: 58;
+    display: flex; position: absolute; inset-inline: 12px; top: 10px; z-index: 58;
     background: var(--surface); box-shadow: var(--shadow-md);
     padding: 0 12px; border-radius: 999px; height: 42px;
   }
@@ -1426,7 +1425,7 @@ tbody tr:hover { transform: translateX(2px); }
   .modal-scrim { padding: 16px; align-items: end; }
   .pager { flex-wrap: wrap; }
   .signin-card { padding: 24px 20px 20px; }
-  .signin-blob { width: 420px; height: 420px; right: -160px; top: -160px; }
+  .signin-blob { width: 420px; height: 420px; inset-inline-end: -160px; top: -160px; }
 }
 
 /* sparkline fills the card, no hard edge */
@@ -1611,7 +1610,7 @@ th {
 
 th.num,
 td.num {
-  text-align: right;
+  text-align: end;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1721,7 +1720,7 @@ tbody tr:focus-visible {
 /* selects: no native chrome, one shared chevron */
 .field select {
   appearance: none;
-  padding-right: var(--sp-9);
+  padding-inline-end: var(--sp-9);
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238d8172' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");
   background-repeat: no-repeat;
   background-position: right var(--sp-4) center;
@@ -1802,8 +1801,8 @@ tbody tr:focus-visible {
 @media (max-width: 1100px) {
   .page,
   .topbar {
-    padding-left: var(--sp-5);
-    padding-right: var(--sp-5);
+    padding-inline-start: var(--sp-5);
+    padding-inline-end: var(--sp-5);
   }
 }
 
@@ -1889,7 +1888,7 @@ tbody tr:focus-visible {
 }
 
 .collapse-btn {
-  margin-left: auto;
+  margin-inline-start: auto;
   width: 26px;
   height: 26px;
   display: grid;
@@ -1975,7 +1974,7 @@ tbody tr:focus-visible {
   background: transparent;
   cursor: pointer;
   padding: 0;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .search-kbd kbd,
@@ -2059,7 +2058,7 @@ tbody tr:focus-visible {
   align-items: baseline;
   gap: var(--sp-3);
   width: 100%;
-  text-align: left;
+  text-align: start;
   border: 0;
   background: transparent;
   border-radius: var(--control-radius);
@@ -2078,7 +2077,7 @@ tbody tr:focus-visible {
 }
 
 .cmdk-hint {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: var(--fs-meta);
   color: var(--muted);
   overflow: hidden;
@@ -2179,7 +2178,7 @@ tbody tr:focus-visible {
 }
 
 .lc-tip-row strong {
-  margin-left: var(--sp-2);
+  margin-inline-start: var(--sp-2);
   font-weight: 600;
 }
 
@@ -2315,16 +2314,16 @@ tbody tr:focus-visible {
   }
 
   .table-wrap td.num {
-    text-align: right;
+    text-align: end;
   }
 
   .table-wrap td:has(.chip) {
-    text-align: right;
+    text-align: end;
   }
 
   .table-wrap td:has(.row-actions) {
     grid-column: 1 / -1;
-    text-align: right;
+    text-align: end;
   }
 
   .table-wrap .trunc {
@@ -2587,58 +2586,17 @@ tbody tr:focus-visible {
   justify-content: center;
 }
 
-/* ---------- RTL: only the physical rules need a mirror ---------- */
-
-[dir='rtl'] .nav-item,
-[dir='rtl'] .notif,
-[dir='rtl'] .search-pop button {
-  text-align: start;
-}
-
-[dir='rtl'] .nav-badge,
-[dir='rtl'] .activity-when,
-[dir='rtl'] .notif-when {
-  margin-inline-start: auto;
-  margin-inline-end: 0;
-}
-
+/* ---------- RTL ----------
+ * The stylesheet is written in logical properties (inline-start / inline-end), so a
+ * mirrored page needs almost nothing here: only what is physical by nature, a slide
+ * that has to leave by the other edge, charts whose time axis runs the other way, and
+ * the icons that carry a direction. */
 [dir='rtl'] .drawer {
-  right: auto;
-  left: 0;
-  transform: translateX(-102%);
+  transform: translateX(102%);
 }
 
 [dir='rtl'] .drawer.open {
   transform: translateX(0);
-}
-
-[dir='rtl'] .pop-wrap {
-  right: auto;
-  left: 0;
-}
-
-[dir='rtl'] .badge {
-  right: auto;
-  left: 3px;
-}
-
-[dir='rtl'] .timeline {
-  padding-inline-start: var(--sp-4);
-  padding-inline-end: 0;
-}
-
-[dir='rtl'] .row-actions,
-[dir='rtl'] .pagination {
-  flex-direction: row-reverse;
-}
-
-[dir='rtl'] .sidebar {
-  text-align: start;
-}
-
-[dir='rtl'] .cmdk-hint {
-  margin-inline-start: auto;
-  margin-inline-end: 0;
 }
 
 /* ---------- stage B: detail pages ---------- */
@@ -3149,8 +3107,8 @@ th.sortable button:hover { color: var(--ink); }
 }
 
 /* keep the bar tooltip inside the card */
-.bar-tip { left: 50%; transform: translate(-50%, -100%); }
-.hero-bar:nth-last-child(-n + 2) .bar-tip { left: auto; right: 0; transform: translateY(-100%); }
+.bar-tip { inset-inline-start: 50%; transform: translate(-50%, -100%); }
+.hero-bar:nth-last-child(-n + 2) .bar-tip { inset-inline-start: auto; inset-inline-end: 0; transform: translateY(-100%); }
 
 /* ---------- overview: the opening story card ---------- */
 
@@ -3511,7 +3469,7 @@ th.sortable button:hover { color: var(--ink); }
     place-items: center;
     position: absolute;
     top: 10px;
-    right: 10px;
+    inset-inline-end: 10px;
     width: 30px;
     height: 30px;
     border: 0;
@@ -3531,4 +3489,117 @@ th.sortable button:hover { color: var(--ink); }
   opacity: 0.45;
   cursor: not-allowed;
   filter: saturate(0.4);
+}
+
+
+/* A drawer that hides itself off the right edge in English has to leave by the left
+ * edge in Arabic, so the slide is the one transform that flips with the language. */
+[dir='rtl'] .drawer {
+  transform: translateX(102%);
+}
+
+[dir='rtl'] .drawer.open {
+  transform: translateX(0);
+}
+
+/* Charts: time runs right to left in Arabic. The whole plot mirrors, and every label
+ * inside it flips back around its own centre so the text stays readable. */
+[dir='rtl'] .chart-svg {
+  transform: scaleX(-1);
+}
+
+[dir='rtl'] .chart-svg text,
+[dir='rtl'] .chart-svg .axis,
+[dir='rtl'] .chart-svg .bar-value {
+  transform: scaleX(-1);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Icons that point somewhere: chevrons, arrows, the external-link mark. */
+[dir='rtl'] .dir-icon,
+[dir='rtl'] .pager svg,
+[dir='rtl'] .breadcrumbs svg,
+[dir='rtl'] .collapse-btn svg,
+[dir='rtl'] .sidebar-link svg,
+[dir='rtl'] .segmented svg {
+  transform: scaleX(-1);
+}
+
+/* The scrollbar belongs on the left when the page reads right to left. */
+[dir='rtl'] html,
+[dir='rtl'] body,
+[dir='rtl'] .main,
+[dir='rtl'] .pop,
+[dir='rtl'] .drawer {
+  direction: rtl;
+}
+
+/* Arabic sets a little taller and wider than the Latin it replaces, so the places that
+ * were tuned to the pixel get room rather than a clipped word. */
+[dir='rtl'] body {
+  letter-spacing: 0;
+}
+
+[dir='rtl'] .page-title,
+[dir='rtl'] .story-figure,
+[dir='rtl'] .stat-value {
+  letter-spacing: 0;
+}
+
+[dir='rtl'] .nav-text,
+[dir='rtl'] .btn,
+[dir='rtl'] .chip {
+  letter-spacing: 0;
+}
+
+/* Monospace runs (order ids, invoice numbers) keep their Latin order inside Arabic. */
+[dir='rtl'] .mono,
+[dir='rtl'] .id-chip,
+[dir='rtl'] .nav-badge {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+[dir='rtl'] .num,
+[dir='rtl'] .stat-value,
+[dir='rtl'] td.num,
+[dir='rtl'] th.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Numbers and money inside Arabic text: the glyphs stay in their own run. */
+[dir='rtl'] .money,
+[dir='rtl'] .amount {
+  unicode-bidi: isolate;
+}
+
+
+/* ---------- Arabic type ----------
+ * DM Sans has no Arabic coverage, so an Arabic page would otherwise fall back to
+ * whatever the device happens to have. Noto Sans Arabic carries the Arabic letters and
+ * a matching Latin set, so a page in Arabic keeps one voice: headings, table figures and
+ * order ids included. */
+[dir='rtl'] body,
+[dir='rtl'] button,
+[dir='rtl'] input,
+[dir='rtl'] select,
+[dir='rtl'] textarea {
+  font-family: 'Noto Sans Arabic Variable', 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+[dir='rtl'] .page-title,
+[dir='rtl'] .story-figure,
+[dir='rtl'] .stat-value,
+[dir='rtl'] .brand-name {
+  font-family: 'Noto Sans Arabic Variable', 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0;
+  line-height: 1.25;
+}
+
+/* Arabic sits a touch smaller at the same size, and needs a little more line height. */
+[dir='rtl'] .page-sub,
+[dir='rtl'] .card-sub,
+[dir='rtl'] .muted {
+  line-height: 1.7;
 }

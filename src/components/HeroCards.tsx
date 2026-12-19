@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import Thumb from './Thumb';
+import { num } from '../i18n';
 
 /* ---------- shared bits ---------- */
 
@@ -67,7 +68,7 @@ export function GaugeCard({
       <p className="hero-sub">{sub}</p>
 
       <div className="hero-gauge">
-        <svg viewBox="0 0 160 120" className="gauge-svg" aria-hidden="true">
+        <svg viewBox="0 0 160 120" className="gauge-svg chart-svg" aria-hidden="true">
           <defs>
             <linearGradient id="gauge-grad" x1="0" y1="1" x2="1" y2="0">
               <stop offset="0%" stopColor="var(--hero-a)" />
@@ -99,7 +100,7 @@ export function GaugeCard({
           />
         </svg>
         <div className="gauge-center">
-          <strong>{Math.round(p)}%</strong>
+          <strong>{`${num(Math.round(p))}%`}</strong>
           <span>{caption}</span>
         </div>
       </div>
@@ -160,7 +161,7 @@ export function SparkCard({
       <strong className="hero-big">{value}</strong>
       <Delta value={delta.value} up={delta.up} note={delta.note} />
       <div className="hero-spark">
-        <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
+        <svg viewBox={`0 0 ${w} ${h}`} className="chart-svg" preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="var(--hero-a)" stopOpacity="0.5" />

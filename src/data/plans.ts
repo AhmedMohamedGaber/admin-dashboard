@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 export type PlanId = 'starter' | 'growth' | 'business';
 
 export type Plan = {
@@ -11,9 +12,9 @@ export type Plan = {
 /* One catalogue, used by Billing and by Pricing so the two pages can never
  * quote different prices for the same plan. */
 export const PLANS: Plan[] = [
-  { id: 'starter', name: 'Starter', seat: 9, blurb: 'For one shop finding its feet', perks: ['1 store', '10k orders a month', 'Email support'] },
-  { id: 'growth', name: 'Growth', seat: 24, blurb: 'For a team shipping weekly', perks: ['3 stores', '100k orders a month', 'Priority support', 'Custom reports'] },
-  { id: 'business', name: 'Business', seat: 79, blurb: 'For a group running several brands', perks: ['Unlimited stores', '1M orders a month', 'Dedicated manager', 'SSO and audit log'] },
+  { id: 'starter', name: t('Starter'), seat: 9, blurb: 'For one shop finding its feet', perks: ['1 store', '10k orders a month', 'Email support'] },
+  { id: 'growth', name: t('Growth'), seat: 24, blurb: 'For a team shipping weekly', perks: ['3 stores', '100k orders a month', 'Priority support', 'Custom reports'] },
+  { id: 'business', name: t('Business'), seat: 79, blurb: 'For a group running several brands', perks: ['Unlimited stores', '1M orders a month', 'Dedicated manager', 'SSO and audit log'] },
 ];
 
 export const COMPARISON: { group: string; rows: { label: string; values: [string, string, string] }[] }[] = [
@@ -26,7 +27,7 @@ export const COMPARISON: { group: string; rows: { label: string; values: [string
     ],
   },
   {
-    group: 'Team',
+    group: t('Team'),
     rows: [
       { label: 'Seats', values: ['3', '25', 'Unlimited'] },
       { label: 'Roles and permissions', values: ['—', 'Yes', 'Yes'] },

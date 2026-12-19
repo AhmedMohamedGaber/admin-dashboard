@@ -1,6 +1,7 @@
 /** Hand-rolled SVG charts. No chart library, no images. */
 
 import { useState } from 'react';
+import { isRTL, num } from '../i18n';
 
 type Pt = { x: number; y: number };
 
@@ -43,7 +44,7 @@ export function Sparkline({
   const id = `sp-${values.length}-${Math.round(max)}`;
 
   return (
-    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="spark" preserveAspectRatio="none">
+    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="spark chart-svg" preserveAspectRatio="none">
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={color} stopOpacity="0.28" />
@@ -81,7 +82,7 @@ export function LineChart({
   series,
   labels,
   height = 240,
-  format = (v: number) => Math.round(v).toLocaleString('en-US'),
+  format = (v: number) => num(Math.round(v)),
 }: {
   series: { name: string; color: string; values: number[] }[];
   labels: string[];
@@ -101,7 +102,10 @@ export function LineChart({
 
   const track = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const ratio = (e.clientX - rect.left) / rect.width;
+    const raw = (e.clientX - rect.left) / rect.width;
+    /* In Arabic the time axis runs the other way, so a pointer at the left edge is the
+     * newest point, not the oldest. */
+    const ratio = isRTL() ? 1 - raw : raw;
     const px = ratio * W;
     const i = Math.round(((px - pad.l) / (W - pad.l - pad.r)) * (count - 1));
     setHover(Math.min(count - 1, Math.max(0, i)));
@@ -109,7 +113,7 @@ export function LineChart({
 
   return (
     <div className="lc-wrap" style={{ height }} onMouseMove={track} onMouseLeave={() => setHover(null)}>
-      <svg viewBox={`0 0 ${W} ${H}`} className="line-chart" preserveAspectRatio="none" role="img" aria-label={`${series.map((s) => s.name).join(', ')} over time`}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="line-chart chart-svg" preserveAspectRatio="none" role="img" aria-label={`${series.map((s) => s.name).join(', ')} over time`}>
         <defs>
           {series.map((s, i) => (
             <linearGradient key={s.name} id={`lc${i}`} x1="0" y1="0" x2="0" y2="1">
@@ -193,7 +197,7 @@ export function Donut({
 
   return (
     <div className="donut-wrap" style={{ width: size, height: size }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="donut">
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="donut chart-svg">
         <g transform={`rotate(-90 ${size / 2} ${size / 2})`}>
           {slices.map((s) => {
             const len = (s.value / total) * c;
@@ -240,7 +244,7 @@ export function Bars({
             <div
               className="bar"
               style={{ height: `${(d.value / max) * 100}%`, background: d.color ?? 'var(--accent)' }}
-              title={`${d.label}: ${d.value.toLocaleString('en-US')}`}
+              title={`${d.label}: ${num(d.value)}`}
             />
           </div>
           <span className="bar-label">{d.label}</span>

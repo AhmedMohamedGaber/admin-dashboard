@@ -3,6 +3,7 @@ import { Card, Chip, useToast } from '../components/ui';
 import DataTable, { type Column } from '../components/DataTable';
 import Thumb from '../components/Thumb';
 import { customers, type Customer } from '../data/mock';
+import { fmtDay, money, num, t, tp } from '../i18n';
 
 const STATUSES = ['all', 'active', 'trialing', 'past_due', 'churned'] as const;
 type StatusFilter = (typeof STATUSES)[number];
@@ -13,7 +14,7 @@ export default function Customers({ onOpenCustomer }: { onOpenCustomer?: (path: 
   const inviteLink = 'https://gaberx.app/invite/gaberx';
 
   const copyToClipboard = (text: string, done: string) => {
-    const fail = `Clipboard is blocked here. Copy this link yourself: ${text}`;
+    const fail = tp('Clipboard is blocked here. Copy this link yourself: {link}', { link: text });
     if (!navigator.clipboard?.writeText) { toast(fail); return; }
     navigator.clipboard.writeText(text).then(() => toast(done)).catch(() => toast(fail));
   };
@@ -24,7 +25,7 @@ export default function Customers({ onOpenCustomer }: { onOpenCustomer?: (path: 
   const columns: Column<Customer>[] = [
     {
       key: 'name',
-      header: 'Customer',
+      header: t('Customer'),
       value: (c) => c.name,
       render: (c) => (
         <span style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
@@ -36,21 +37,21 @@ export default function Customers({ onOpenCustomer }: { onOpenCustomer?: (path: 
         </span>
       ),
     },
-    { key: 'plan', header: 'Plan', value: (c) => c.plan, mobileHide: true },
+    { key: 'plan', header: t('Plan'), value: (c) => c.plan, mobileHide: true, render: (c) => t(c.plan) },
     {
       key: 'status',
-      header: 'Status',
+      header: t('Status'),
       value: (c) => c.status,
-      render: (c) => <Chip tone={c.status}>{c.status.replace('_', ' ')}</Chip>,
+      render: (c) => <Chip tone={c.status}>{t(c.status)}</Chip>,
     },
-    { key: 'mrr', header: 'MRR', value: (c) => c.mrr, align: 'end', render: (c) => `$${c.mrr}` },
-    { key: 'purchases', header: 'Purchases', value: (c) => c.purchases, align: 'end', mobileHide: true, render: (c) => c.purchases.toLocaleString('en-US') },
+    { key: 'mrr', header: t('MRR'), value: (c) => c.mrr, align: 'end', render: (c) => money(c.mrr) },
+    { key: 'purchases', header: t('Purchases'), value: (c) => c.purchases, align: 'end', mobileHide: true, render: (c) => num(c.purchases) },
     {
       key: 'joined',
-      header: 'Joined',
+      header: t('Joined'),
       value: (c) => c.joined,
       mobileHide: true,
-      render: (c) => new Date(c.joined).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+      render: (c) => fmtDay(new Date(c.joined)),
     },
   ];
 
@@ -58,12 +59,10 @@ export default function Customers({ onOpenCustomer }: { onOpenCustomer?: (path: 
     <div className="page">
       <div className="page-head">
         <div>
-          <h1 className="page-title">Customers</h1>
+          <h1 className="page-title">{t('Customers')}</h1>
           <p className="page-sub">{rows.length} of {customers.length} accounts</p>
         </div>
-        <button className="btn primary" onClick={() => copyToClipboard(inviteLink, 'Invite link copied to your clipboard.')}>
-          Invite customer
-        </button>
+        <button className="btn primary" onClick={() => copyToClipboard(inviteLink, 'Invite link copied to your clipboard.')}>{t('Invite customer')}</button>
       </div>
 
       <Card>
@@ -72,27 +71,25 @@ export default function Customers({ onOpenCustomer }: { onOpenCustomer?: (path: 
           columns={columns}
           rowId={(c) => c.id}
           searchFields={(c) => `${c.name} ${c.email} ${c.id} ${c.plan} ${c.country}`}
-          searchPlaceholder="Search name, email, plan or ID"
+          searchPlaceholder={t('Search name, email, plan or ID')}
           pageSize={8}
           csvName="gaberx-customers.csv"
           onRowClick={(c) => onOpenCustomer?.(`customer/${c.id}`)}
-          emptyTitle="No customers match that search"
-          emptyBody="Try a different name, email or ID, or switch the status filter back to All."
+          emptyTitle={t('No customers match that search')}
+          emptyBody={t('Try a different name, email or ID, or switch the status filter back to All.')}
           toolbar={
             <div className="segmented">
               {STATUSES.map((s) => (
                 <button key={s} className={status === s ? 'on' : ''} onClick={() => setStatus(s)}>
-                  {s === 'all' ? 'All' : s.replace('_', ' ')}
+                  {s === 'all' ? t('All') : t(s).replace('_', ' ')}
                 </button>
               ))}
             </div>
           }
           bulkActions={(ids, clear) => (
             <>
-              <button className="btn small" onClick={() => { toast(`${ids.length} customers tagged for follow-up.`); clear(); }}>
-                Tag for follow-up
-              </button>
-              <button className="btn small" onClick={clear}>Clear</button>
+              <button className="btn small" onClick={() => { toast(`${ids.length} customers tagged for follow-up.`); clear(); }}>{t('Tag for follow-up')}</button>
+              <button className="btn small" onClick={clear}>{t('Clear')}</button>
             </>
           )}
         />

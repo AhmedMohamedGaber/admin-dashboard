@@ -1,4 +1,5 @@
 import type { Route } from '../App';
+import { t } from '../i18n';
 
 export default function Breadcrumbs({
   trail,
@@ -8,7 +9,7 @@ export default function Breadcrumbs({
   onNavigate: (r: Route) => void;
 }) {
   return (
-    <nav className="crumbs" aria-label="Breadcrumb">
+    <nav className="crumbs" aria-label={t('Breadcrumb')}>
       <ol>
         {trail.map((item, i) => {
           const last = i === trail.length - 1;

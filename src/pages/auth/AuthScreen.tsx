@@ -3,15 +3,15 @@ import { motion } from 'framer-motion';
 import { useStore, DEMO_PASSWORD, hashPassword } from '../../store';
 import { EASE } from '../../components/motion';
 import mark from '../../assets/gaberx-mark.svg';
-
+import { t } from '../../i18n';
 export type AuthMode = 'signin' | 'signup' | 'forgot' | 'reset' | 'verify';
 
 const COPY: Record<AuthMode, { title: string; sub: string; cta: string }> = {
-  signin: { title: 'Welcome back', sub: 'Sign in to the GaberX workspace.', cta: 'Sign in' },
-  signup: { title: 'Create your account', sub: 'Start with the demo workspace, no card needed.', cta: 'Create account' },
-  forgot: { title: 'Forgot your password?', sub: 'This demo has no mail server. Set a new password for this browser instead.', cta: 'Set a new password' },
-  reset: { title: 'Set a new password', sub: 'At least eight characters. It applies to this browser only and nothing is sent anywhere.', cta: 'Update password' },
-  verify: { title: 'Verify your email', sub: 'This demo sends no email. Enter any six digits to see the verified state.', cta: 'Verify email' },
+  signin: { title: t('Welcome back'), sub: t('Sign in to the GaberX workspace.'), cta: t('Sign in') },
+  signup: { title: t('Create your account'), sub: t('Start with the demo workspace, no card needed.'), cta: t('Create account') },
+  forgot: { title: t('Forgot your password?'), sub: t('This demo has no mail server. Set a new password for this browser instead.'), cta: t('Set a new password') },
+  reset: { title: t('Set a new password'), sub: t('At least eight characters. It applies to this browser only and nothing is sent anywhere.'), cta: t('Update password') },
+  verify: { title: t('Verify your email'), sub: t('This demo sends no email. Enter any six digits to see the verified state.'), cta: t('Verify email') },
 };
 
 const MODES: AuthMode[] = ['signin', 'signup', 'forgot', 'reset', 'verify'];
@@ -55,7 +55,7 @@ export default function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
     if (/[^A-Za-z0-9]/.test(password) || (/[A-Z]/.test(password) && /[0-9]/.test(password))) score += 1;
     return Math.min(score, 3);
   })();
-  const strengthLabel = ['Too short', 'Weak', 'Fair', 'Strong'][strength];
+  const strengthLabel = [t('Too short'), t('Weak'), t('Fair'), t('Strong')][strength];
 
   const copy = COPY[mode];
 
@@ -68,7 +68,7 @@ export default function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
 
     if (mode === 'signin') {
       if (!emailOk) return setError('Enter a valid email address.');
-      if (password.length < 4) return setError('Password needs at least 4 characters.');
+      if (password.length < 4) return setError(t('Password needs at least 4 characters.'));
       setBusy(true);
       setTimeout(() => {
         const err = signIn(email, password, remember);
@@ -96,12 +96,12 @@ export default function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
     }
 
     if (mode === 'reset') {
-      if (password.length < 8) return setError('Password needs at least 8 characters.');
-      if (password !== confirm) return setError('The two passwords do not match.');
+      if (password.length < 8) return setError(t('Password needs at least 8 characters.'));
+      if (password !== confirm) return setError(t('The two passwords do not match.'));
       saveSettings({ credential: hashPassword(password), passwordChangedAt: new Date().toISOString() });
       setPassword('');
       setConfirm('');
-      setDone('Password updated for this browser. Sign in with it.');
+      setDone(t('Password updated for this browser. Sign in with it.'));
       goMode('signin');
       return;
     }
@@ -120,8 +120,8 @@ export default function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
           <div className="brand" style={{ marginBottom: 0 }}>
             <img className="brand-mark brand-mark-img" src={mark} alt="" width={38} height={38} />
             <div>
-              <div className="brand-name">GaberX</div>
-              <div className="brand-sub">Admin console</div>
+              <div className="brand-name">{t('GaberX')}</div>
+              <div className="brand-sub">{t('Admin console')}</div>
             </div>
           </div>
         </div>
@@ -132,21 +132,21 @@ export default function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
         <form onSubmit={submit} noValidate>
           {mode === 'signup' && (
             <label className="field">
-              <span>Full name</span>
-              <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Noor Haddad" />
+              <span>{t('Full name')}</span>
+              <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder={t('Noor Haddad')} />
             </label>
           )}
 
           {mode !== 'verify' && mode !== 'reset' && (
             <label className="field">
-              <span>Email</span>
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" placeholder="you@gaberx.app" />
+              <span>{t('Email')}</span>
+              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" placeholder={t('you@gaberx.app')} />
             </label>
           )}
 
           {(mode === 'signin' || mode === 'signup' || mode === 'reset') && (
             <label className="field">
-              <span>{mode === 'reset' ? 'New password' : 'Password'}</span>
+              <span>{mode === 'reset' ? t('New password') : 'Password'}</span>
               <span style={{ position: 'relative', display: 'block', width: '100%' }}>
                 <input
                   type={showPw ? 'text' : 'password'}
@@ -160,11 +160,11 @@ export default function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
                   type="button"
                   className="link-btn"
                   onClick={() => setShowPw((v) => !v)}
-                  aria-label={showPw ? 'Hide password' : 'Show password'}
+                  aria-label={showPw ? t('Hide password') : t('Show password')}
                   aria-pressed={showPw}
                   style={{ position: 'absolute', insetInlineEnd: 12, top: '50%', transform: 'translateY(-50%)' }}
                 >
-                  {showPw ? 'Hide' : 'Show'}
+                  {showPw ? t('Hide') : t('Show')}
                 </button>
               </span>
             </label>
@@ -191,42 +191,40 @@ export default function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
 
           {mode === 'reset' && (
             <label className="field">
-              <span>Confirm new password</span>
+              <span>{t('Confirm new password')}</span>
               <input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" placeholder="••••••••" />
             </label>
           )}
 
           {mode === 'verify' && (
             <label className="field">
-              <span>Verification code</span>
+              <span>{t('Verification code')}</span>
               <input inputMode="numeric" value={code} onChange={(e) => setCode(e.target.value)} placeholder="123456" maxLength={6} />
             </label>
           )}
 
           {mode === 'signin' && (
             <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: 'var(--ink-soft)', margin: '2px 0 4px' }}>
-              <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-              Keep me signed in on this browser
-            </label>
+              <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />{t('Keep me signed in on this browser')}</label>
           )}
 
           {error && <p className="field-error" dir="auto">{error}</p>}
           {done && <p className="auth-done" dir="auto">{done}</p>}
 
           <button className="btn primary signin-btn" type="submit" disabled={busy}>
-            {busy ? 'Signing in…' : copy.cta}
+            {busy ? t('Signing in…') : copy.cta}
           </button>
         </form>
 
         <div className="auth-links">
           {mode === 'signin' && (
             <>
-              <button type="button" className="link-btn" onClick={() => goMode('forgot')}>Forgot password?</button>
-              <button type="button" className="link-btn" onClick={() => goMode('signup')}>Create an account</button>
+              <button type="button" className="link-btn" onClick={() => goMode('forgot')}>{t('Forgot password?')}</button>
+              <button type="button" className="link-btn" onClick={() => goMode('signup')}>{t('Create an account')}</button>
             </>
           )}
           {mode !== 'signin' && (
-            <button type="button" className="link-btn" onClick={() => goMode('signin')}>Back to sign in</button>
+            <button type="button" className="link-btn" onClick={() => goMode('signin')}>{t('Back to sign in')}</button>
           )}
         </div>
 
@@ -242,14 +240,12 @@ export default function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
                   saveSettings({ credential: hashPassword(DEMO_PASSWORD), passwordChangedAt: null });
                   setPassword('');
                   setError(null);
-                  setDone('The demo password is back for this browser. Any email and four characters will get you in.');
+                  setDone(t('The demo password is back for this browser. Any email and four characters will get you in.'));
                 }}
-              >
-                Use the demo password again
-              </button>
+              >{t('Use the demo password again')}</button>
             </>
           ) : (
-            'Demo workspace: any email and a 4+ character password.'
+            t('Demo workspace: any email and a 4+ character password.')
           )}
         </p>
         )}

@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import { num, t, tp } from '../i18n';
 
 export type Column<T> = {
   key: string;
@@ -35,7 +36,7 @@ export default function DataTable<T>({
   onRowClick,
   toolbar,
   csvName = 'export.csv',
-  emptyTitle = 'Nothing to show',
+  emptyTitle = t('Nothing to show'),
   emptyBody = 'Try a different search or clear the filters.',
   bulkActions,
 }: Props<T>) {
@@ -121,13 +122,11 @@ export default function DataTable<T>({
         {toolbar}
 
         <div className="dt-actions">
-          <button className="btn dt-btn" onClick={() => setDense((d) => !d)} aria-pressed={dense} title="Toggle row density">
-            {dense ? 'Comfortable' : 'Compact'}
+          <button className="btn dt-btn" onClick={() => setDense((d) => !d)} aria-pressed={dense} title={t('Toggle row density')}>
+            {dense ? t('Comfortable') : t('Compact')}
           </button>
           <div className="dt-menu-anchor">
-            <button className="btn dt-btn" onClick={() => setMenuOpen((v) => !v)} aria-expanded={menuOpen}>
-              Columns
-            </button>
+            <button className="btn dt-btn" onClick={() => setMenuOpen((v) => !v)} aria-expanded={menuOpen}>{t('Columns')}</button>
             {menuOpen && (
               <div className="dt-menu" role="menu">
                 {columns
@@ -147,7 +146,7 @@ export default function DataTable<T>({
               </div>
             )}
           </div>
-          <button className="btn dt-btn" onClick={exportCsv}>Export CSV</button>
+          <button className="btn dt-btn" onClick={exportCsv}>{t('Export CSV')}</button>
         </div>
       </div>
 
@@ -169,7 +168,7 @@ export default function DataTable<T>({
             <thead>
               <tr>
                 <th className="dt-sel">
-                  <input type="checkbox" checked={allOnPage} onChange={toggleAll} aria-label="Select all rows on this page" />
+                  <input type="checkbox" checked={allOnPage} onChange={toggleAll} aria-label={t('Select all rows on this page')} />
                 </th>
                 {visible.map((c) => (
                   <th
@@ -202,7 +201,7 @@ export default function DataTable<T>({
                         type="checkbox"
                         checked={selected.includes(id)}
                         onChange={() => toggleSelected(id)}
-                        aria-label={`Select row ${id}`}
+                        aria-label={tp('Select row {id}', { id })}
                       />
                     </td>
                     {visible.map((c) => (
@@ -220,16 +219,22 @@ export default function DataTable<T>({
 
       <div className="dt-foot">
         <span>
-          {filtered.length === 0 ? 'No rows' : `${start + 1}–${Math.min(start + pageSize, filtered.length)} of ${filtered.length}`}
+          {filtered.length === 0
+            ? t('No rows')
+            : tp('{from}–{to} of {total}', {
+                from: num(start + 1),
+                to: num(Math.min(start + pageSize, filtered.length)),
+                total: num(filtered.length),
+              })}
         </span>
         <div className="pager">
-          <button onClick={() => setPage(Math.max(1, current - 1))} disabled={current === 1} aria-label="Previous page">‹</button>
+          <button onClick={() => setPage(Math.max(1, current - 1))} disabled={current === 1} aria-label={t('Previous page')}>‹</button>
           {Array.from({ length: pages }).slice(0, 7).map((_, i) => (
             <button key={i} className={current === i + 1 ? 'on' : ''} onClick={() => setPage(i + 1)}>
               {i + 1}
             </button>
           ))}
-          <button onClick={() => setPage(Math.min(pages, current + 1))} disabled={current === pages} aria-label="Next page">›</button>
+          <button onClick={() => setPage(Math.min(pages, current + 1))} disabled={current === pages} aria-label={t('Next page')}>›</button>
         </div>
       </div>
     </div>

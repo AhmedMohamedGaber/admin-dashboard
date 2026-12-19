@@ -1,21 +1,21 @@
 import { Fragment, useState } from 'react';
 import { useStore } from '../store';
 import { PLANS, COMPARISON, type PlanId } from '../data/plans';
-import { money } from '../lib/money';
+import { money, t } from '../i18n';
 
 
 const FAQ = [
   {
-    q: 'What happens when I change plan?',
+    q: t('What happens when I change plan?'),
     a: 'The plan on this account changes immediately and Billing recalculates the next invoice from the new seat price. Nothing here takes a payment.',
   },
   {
-    q: 'How does the annual discount work?',
+    q: t('How does the annual discount work?'),
     a: 'Annual billing charges twelve months up front with twenty percent off the monthly total. The savings figure on each card is computed from the seat price, not typed in.',
   },
   {
-    q: 'Can I move back to a smaller plan?',
-    a: 'Yes. Moving down is allowed at any time; the difference is credited on the following invoice rather than refunded.',
+    q: t('Can I move back to a smaller plan?'),
+    a: t('Yes. Moving down is allowed at any time; the difference is credited on the following invoice rather than refunded.'),
   },
 ];
 
@@ -34,7 +34,7 @@ export default function Pricing() {
     <div className="page">
       <div className="page-head">
         <div>
-          <h1 className="page-title">Pricing and plans</h1>
+          <h1 className="page-title">{t('Pricing and plans')}</h1>
           <p className="page-sub">
             Three plans, one price list shared with Billing · {orders.length} orders on this account today
           </p>
@@ -47,7 +47,7 @@ export default function Pricing() {
               aria-pressed={cycle === c}
               className={`border-0 rounded-full px-3 py-1 text-[12px] font-semibold ${cycle === c ? 'bg-surface text-ink shadow-soft' : 'bg-transparent text-muted'}`}
             >
-              {c === 'monthly' ? 'Monthly' : 'Annual −20%'}
+              {c === 'monthly' ? 'Monthly' : t('Annual −20%')}
             </button>
           ))}
         </div>
@@ -65,13 +65,9 @@ export default function Pricing() {
               <div className="flex items-baseline justify-between gap-2">
                 <div className="text-[15px] font-bold text-ink">{p.name}</div>
                 {isCurrent ? (
-                  <span className="rounded-full bg-ink px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-[var(--surface)]">
-                    Current
-                  </span>
+                  <span className="rounded-full bg-ink px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-[var(--surface)]">{t('Current')}</span>
                 ) : recommended ? (
-                  <span className="rounded-full bg-accent px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-white">
-                    Recommended
-                  </span>
+                  <span className="rounded-full bg-accent px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-white">{t('Recommended')}</span>
                 ) : null}
               </div>
               <div className="mt-0.5 text-[11.5px] text-muted">{p.blurb}</div>
@@ -96,7 +92,7 @@ export default function Pricing() {
                   isCurrent ? 'cursor-default border border-line bg-surface-2 text-muted' : 'btn-ink'
                 }`}
               >
-                {isCurrent ? 'On this plan' : `Switch to ${p.name}`}
+                {isCurrent ? t('On this plan') : `Switch to ${p.name}`}
               </button>
             </div>
           );
@@ -105,13 +101,13 @@ export default function Pricing() {
 
       <div className="mt-3 overflow-hidden rounded-[18px] border border-line bg-surface">
         <div className="flex items-center justify-between px-3 py-2">
-          <div className="text-[13px] font-semibold text-ink">What each plan includes</div>
+          <div className="text-[13px] font-semibold text-ink">{t('What each plan includes')}</div>
           <div className="text-[11.5px] text-muted">{billing.seats} seats on this account</div>
         </div>
         <table className="w-full border-collapse text-[12.5px]">
           <thead>
             <tr className="text-left text-[11px] uppercase tracking-wide text-muted">
-              <th className="border-t border-line px-3 py-1.5 font-semibold">Feature</th>
+              <th className="border-t border-line px-3 py-1.5 font-semibold">{t('Feature')}</th>
               {PLANS.map((p) => (
                 <th key={p.id} className={`border-t border-line px-3 py-1.5 font-semibold ${billing.plan === p.id ? 'text-accent' : ''}`}>
                   {p.name}

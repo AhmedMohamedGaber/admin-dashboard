@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { money } from '../lib/money';
+import { money } from '../i18n';
 
 export type Seller = { id: string; name: string; value: number; image?: string };
 

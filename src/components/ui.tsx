@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import { EASE } from './motion';
+import { t } from '../i18n';
 
 /* ---------- card ---------- */
 
@@ -133,7 +134,7 @@ export function Drawer({
           >
             <header className="drawer-head">
               <h3>{title}</h3>
-              <button className="icon-btn" onClick={onClose} aria-label="Close">
+              <button className="icon-btn" onClick={onClose} aria-label={t('Close')}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
                   <path d="M6 6l12 12M18 6L6 18" />
                 </svg>
@@ -195,7 +196,7 @@ export function Modal({
           >
             <header className="modal-head">
               <h3>{title}</h3>
-              <button className="icon-btn" onClick={onClose} aria-label="Close">
+              <button className="icon-btn" onClick={onClose} aria-label={t('Close')}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
                   <path d="M6 6l12 12M18 6L6 18" />
                 </svg>
@@ -271,7 +272,7 @@ export function Segmented<T extends string>({
 
 export function Skeleton({ rows = 4, height = 18 }: { rows?: number; height?: number }) {
   return (
-    <div className="skeleton-wrap" aria-busy="true" aria-label="Loading">
+    <div className="skeleton-wrap" aria-busy="true" aria-label={t('Loading')}>
       {Array.from({ length: rows }).map((_, i) => (
         <motion.div
           key={i}
@@ -288,7 +289,7 @@ export function Skeleton({ rows = 4, height = 18 }: { rows?: number; height?: nu
 
 export function PageSkeleton({ stats = 4, rows = 6 }: { stats?: number; rows?: number }) {
   return (
-    <div className="page" aria-busy="true" aria-label="Loading">
+    <div className="page" aria-busy="true" aria-label={t('Loading')}>
       <div className="page-head">
         <div style={{ width: '100%' }}>
           <div className="skeleton sk-title" />
@@ -347,11 +348,9 @@ export function EmptyState({
 export function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
     <div className="error-state" role="alert">
-      <h3>Something did not load</h3>
+      <h3>{t('Something did not load')}</h3>
       <p>{message}</p>
-      <button className="btn primary" onClick={onRetry}>
-        Try again
-      </button>
+      <button className="btn primary" onClick={onRetry}>{t('Try again')}</button>
     </div>
   );
 }

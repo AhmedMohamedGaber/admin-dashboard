@@ -1,11 +1,12 @@
 import { deniedReason } from '../lib/access';
 import { useMemo, useState } from 'react';
 import { useStore, type Mail } from '../store';
+import { t, tp } from '../i18n';
 
 const FOLDERS = [
-  { id: 'inbox', label: 'Inbox' },
-  { id: 'sent', label: 'Sent' },
-  { id: 'archive', label: 'Archive' },
+  { id: 'inbox', label: t('Inbox') },
+  { id: 'sent', label: t('Sent') },
+  { id: 'archive', label: t('Archive') },
 ] as const;
 
 const initials = (name: string) =>
@@ -52,11 +53,11 @@ export default function Inbox() {
   const send = () => {
     const addr = to.trim();
     if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(addr)) {
-      setError('Enter the email address to send to.');
+      setError(t('Enter the email address to send to.'));
       return;
     }
     if (!draftBody.trim()) {
-      setError('Write something in the message.');
+      setError(t('Write something in the message.'));
       return;
     }
     const id = sendMail({ to: addr, subject, body: draftBody });
@@ -73,7 +74,7 @@ export default function Inbox() {
     <div className="page">
       <div className="page-head">
         <div>
-          <h1 className="page-title">Inbox</h1>
+          <h1 className="page-title">{t('Inbox')}</h1>
           <p className="page-sub">{unreadInbox} unread in the inbox · seeded mail plus what you send, all saved in this browser</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -83,7 +84,7 @@ export default function Inbox() {
             title={canWrite ? undefined : deniedReason(role, 'workspace.write', 'compose mail')}
             className="btn-ink rounded-full px-3 py-1.5 text-[12px] font-semibold disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {composing ? 'Close' : 'Compose'}
+            {composing ? t('Close') : t('Compose')}
           </button>
           <div className="flex items-center gap-1 rounded-full bg-surface-2 p-1">
             {FOLDERS.map((f) => (
@@ -100,7 +101,7 @@ export default function Inbox() {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search mail"
+            placeholder={t('Search mail')}
             className="w-[190px] rounded-full border border-line bg-surface px-3 py-1.5 text-[12px] text-ink outline-none focus:border-accent/60"
           />
         </div>
@@ -112,15 +113,15 @@ export default function Inbox() {
             <input
               value={to}
               onChange={(e) => setTo(e.target.value)}
-              placeholder="To, for example sam@acme.com"
-              aria-label="To"
+              placeholder={t('To, for example sam@acme.com')}
+              aria-label={t('To')}
               className="rounded-full border border-line bg-surface-2 px-3 py-1.5 text-[12.5px] text-ink outline-none focus:border-accent"
             />
             <input
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              placeholder="Subject"
-              aria-label="Subject"
+              placeholder={t('Subject')}
+              aria-label={t('Subject')}
               className="rounded-full border border-line bg-surface-2 px-3 py-1.5 text-[12.5px] text-ink outline-none focus:border-accent"
             />
           </div>
@@ -128,15 +129,15 @@ export default function Inbox() {
             value={draftBody}
             onChange={(e) => setDraftBody(e.target.value)}
             rows={4}
-            placeholder="Write the message. A blank line starts a new paragraph."
-            aria-label="Message"
+            placeholder={t('Write the message. A blank line starts a new paragraph.')}
+            aria-label={t('Message')}
             className="mt-2 w-full rounded-[14px] border border-line bg-surface-2 px-3 py-2 text-[12.5px] text-ink outline-none focus:border-accent"
           />
           {error && <p className="mt-1 text-[12px] font-semibold text-accent">{error}</p>}
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <button onClick={send} className="btn-ink rounded-full px-3 py-1.5 text-[12px] font-semibold">Send</button>
-            <button onClick={() => { setComposing(false); setError(''); }} className="rounded-full border-0 bg-surface-2 px-3 py-1.5 text-[12px] font-semibold text-ink">Cancel</button>
-            <span className="text-[11.5px] text-muted">Filed under Sent in this browser. Nothing leaves the page.</span>
+            <button onClick={send} className="btn-ink rounded-full px-3 py-1.5 text-[12px] font-semibold">{t('Send')}</button>
+            <button onClick={() => { setComposing(false); setError(''); }} className="rounded-full border-0 bg-surface-2 px-3 py-1.5 text-[12px] font-semibold text-ink">{t('Cancel')}</button>
+            <span className="text-[11.5px] text-muted">{t('Filed under Sent in this browser. Nothing leaves the page.')}</span>
           </div>
         </div>
       )}
@@ -163,14 +164,14 @@ export default function Inbox() {
                     <span className="mt-0.5 block truncate text-[11.5px] text-muted">{m.preview}</span>
                   </span>
                   <span className="flex shrink-0 flex-col items-center gap-1.5">
-                    {m.unread && <i className="h-2 w-2 rounded-full bg-accent" aria-label="unread" />}
+                    {m.unread && <i className="h-2 w-2 rounded-full bg-accent" aria-label={t('unread')} />}
                     <span
                       role="button"
                       tabIndex={0}
                       onClick={(e) => { e.stopPropagation(); toggleStar(m.id); }}
                       onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); toggleStar(m.id); } }}
                       className={`text-[13px] leading-none ${m.starred ? 'text-accent' : 'text-muted'}`}
-                      aria-label={m.starred ? 'Unstar' : 'Star'}
+                      aria-label={m.starred ? t('Unstar') : t('Star')}
                     >
                       {m.starred ? '★' : '☆'}
                     </span>
@@ -184,19 +185,20 @@ export default function Inbox() {
         <article className={`rounded-card border border-line bg-surface p-4 shadow-card ${openId ? '' : 'hidden lg:block'}`}>
           {open ? (
             <>
-              <button onClick={() => setOpenId(null)} className="mb-3 border-0 bg-transparent text-[12px] font-semibold text-muted lg:hidden">← Back to list</button>
+              <button onClick={() => setOpenId(null)} className="mb-3 border-0 bg-transparent text-[12px] font-semibold text-muted lg:hidden">{t('← Back to list')}</button>
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="text-[17px] font-semibold leading-snug text-ink">{open.subject}</h2>
                   <p className="mt-1 text-[12px] text-muted">
-                    {open.folder === 'sent' && open.to ? `To ${open.to} · ` : ''}{open.from} · {open.email} · {open.day} {open.time}
+                    {open.folder === 'sent' && open.to ? tp('To {name} · ', { name: open.to }) : ''}
+                {open.from} · {open.email} · {open.day} {open.time}
                   </p>
                 </div>
                 <button
                   onClick={() => toggleStar(open.id)}
                   className={`border-0 rounded-full px-2.5 py-1 text-[13px] ${open.starred ? 'bg-accent-soft/60 text-ink' : 'bg-surface-2 text-muted'}`}
                 >
-                  {open.starred ? '★ Starred' : '☆ Star'}
+                  {open.starred ? t('★ Starred') : t('☆ Star')}
                 </button>
               </div>
               <div className="mt-4 space-y-2.5">
@@ -207,15 +209,15 @@ export default function Inbox() {
               <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3">
                 <span className="rounded-full bg-surface-2 px-2.5 py-1 text-[11px] font-semibold text-muted">{open.folder}</span>
                 {open.unread ? (
-                  <span className="rounded-full bg-accent-soft/60 px-2.5 py-1 text-[11px] font-semibold text-ink">unread</span>
+                  <span className="rounded-full bg-accent-soft/60 px-2.5 py-1 text-[11px] font-semibold text-ink">{t('unread')}</span>
                 ) : (
-                  <span className="rounded-full bg-mint/60 px-2.5 py-1 text-[11px] font-semibold text-ink">read</span>
+                  <span className="rounded-full bg-mint/60 px-2.5 py-1 text-[11px] font-semibold text-ink">{t('read')}</span>
                 )}
                 <span className="text-[11px] text-muted">{open.id}</span>
               </div>
             </>
           ) : (
-            <p className="text-[12.5px] text-muted">Select a message.</p>
+            <p className="text-[12.5px] text-muted">{t('Select a message.')}</p>
           )}
         </article>
       </div>

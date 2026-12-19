@@ -1,6 +1,6 @@
 import { Card, Chip, useToast } from '../components/ui';
 import { useStore } from '../store';
-import { money } from '../lib/money';
+import { fmtDay, money, t } from '../i18n';
 
 /* One order book: the store. Orders and Invoices both link here with store ids. */
 type Detail = {
@@ -16,9 +16,9 @@ type Detail = {
 };
 
 const fmtDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  fmtDay(new Date(iso));
 
-const STEPS = ['Placed', 'Paid', 'Delivered'] as const;
+const STEPS = [t('Placed'), 'Paid', 'Delivered'] as const;
 
 export default function OrderDetail({ id }: { id: string }) {
   const { orders, products } = useStore();
@@ -32,7 +32,7 @@ export default function OrderDetail({ id }: { id: string }) {
         email: storeOrder.email,
         plan: storeOrder.plan,
         item: products.find((p) => p.id === storeOrder.productId)?.name ?? 'Removed product',
-        channel: 'Web checkout',
+        channel: t('Web checkout'),
         amount: storeOrder.amount,
         status: storeOrder.status,
         date: storeOrder.date,
@@ -44,10 +44,10 @@ export default function OrderDetail({ id }: { id: string }) {
       <div className="page">
         <div className="page-head">
           <div>
-            <h1 className="page-title">Order not found</h1>
+            <h1 className="page-title">{t('Order not found')}</h1>
             <p className="page-sub">No order matches {id}.</p>
           </div>
-          <a className="btn" href="#/orders">Back to orders</a>
+          <a className="btn" href="#/orders">{t('Back to orders')}</a>
         </div>
       </div>
     );
@@ -71,18 +71,16 @@ export default function OrderDetail({ id }: { id: string }) {
         <div>
           <div className="detail-title-row">
             <h1 className="page-title">Order {order.id}</h1>
-            <Chip tone={order.status}>{order.status}</Chip>
+            <Chip tone={order.status}>{t(order.status)}</Chip>
           </div>
           <p className="page-sub">
             {fmtDate(order.date)} · {order.item} · via {order.channel}
           </p>
         </div>
         <div className="detail-actions">
-          <a className="btn" href="#/orders">Back</a>
-          <button className="btn" onClick={() => window.print()}>Print invoice</button>
-          <button className="btn primary" onClick={() => toast(`Invoice ${invoiceNo} queued for ${order.email || 'the customer'}. Nothing leaves this demo.`)}>
-            Email invoice
-          </button>
+          <a className="btn" href="#/orders">{t('Back')}</a>
+          <button className="btn" onClick={() => window.print()}>{t('Print invoice')}</button>
+          <button className="btn primary" onClick={() => toast(`Invoice ${invoiceNo} queued for ${order.email || 'the customer'}. Nothing leaves this demo.`)}>{t('Email invoice')}</button>
         </div>
       </div>
 
@@ -108,36 +106,36 @@ export default function OrderDetail({ id }: { id: string }) {
           <div className="invoice" id="invoice">
             <header className="invoice-head">
               <div>
-                <div className="invoice-brand">GaberX</div>
-                <p>Admin dashboard billing</p>
+                <div className="invoice-brand">{t('GaberX')}</div>
+                <p>{t('Admin dashboard billing')}</p>
               </div>
               <div className="invoice-meta">
-                <div><span>Invoice</span><strong>{invoiceNo}</strong></div>
-                <div><span>Issued</span><strong>{fmtDate(order.date)}</strong></div>
-                <div><span>Order</span><strong>{order.id}</strong></div>
+                <div><span>{t('Invoice')}</span><strong>{invoiceNo}</strong></div>
+                <div><span>{t('Issued')}</span><strong>{fmtDate(order.date)}</strong></div>
+                <div><span>{t('Order')}</span><strong>{order.id}</strong></div>
               </div>
             </header>
 
             <div className="invoice-parties">
               <div>
-                <span>Billed to</span>
+                <span>{t('Billed to')}</span>
                 <strong>{order.customer}</strong>
                 <p>{order.email || '—'}</p>
               </div>
               <div>
-                <span>Payment</span>
-                <strong>Card ending 4242</strong>
-                <p>Status: {refunded ? 'paid, then refunded in full' : order.status}</p>
+                <span>{t('Payment')}</span>
+                <strong>{t('Card ending 4242')}</strong>
+                <p>Status: {refunded ? t('paid, then refunded in full') : order.status}</p>
               </div>
             </div>
 
             <table className="invoice-table">
               <thead>
                 <tr>
-                  <th>Description</th>
-                  <th className="num">Qty</th>
-                  <th className="num">Unit</th>
-                  <th className="num">Amount</th>
+                  <th>{t('Description')}</th>
+                  <th className="num">{t('Qty')}</th>
+                  <th className="num">{t('Unit')}</th>
+                  <th className="num">{t('Amount')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -151,39 +149,37 @@ export default function OrderDetail({ id }: { id: string }) {
             </table>
 
             <dl className="invoice-totals">
-              <div><dt>Subtotal</dt><dd>{money(subtotal)}</dd></div>
-              <div><dt>Tax (5%)</dt><dd>{money(tax)}</dd></div>
-              <div className="grand"><dt>Total</dt><dd>{money(total)}</dd></div>
+              <div><dt>{t('Subtotal')}</dt><dd>{money(subtotal)}</dd></div>
+              <div><dt>{t('Tax (5%)')}</dt><dd>{money(tax)}</dd></div>
+              <div className="grand"><dt>{t('Total')}</dt><dd>{money(total)}</dd></div>
             </dl>
 
-            <p className="invoice-foot">
-              Thank you for your business. Questions about this invoice go to admin@gaberx.app.
-            </p>
+            <p className="invoice-foot">{t('Thank you for your business. Questions about this invoice go to admin@gaberx.app.')}</p>
           </div>
         </Card>
 
         <div className="stack print-hide">
-          <Card title="Customer">
+          <Card title={t('Customer')}>
             <dl className="deflist">
-              <div><dt>Name</dt><dd>{order.customer}</dd></div>
-              <div><dt>Account</dt><dd>{order.email}</dd></div>
-              <div><dt>Plan</dt><dd>{order.plan}</dd></div>
+              <div><dt>{t('Name')}</dt><dd>{order.customer}</dd></div>
+              <div><dt>{t('Account')}</dt><dd>{order.email}</dd></div>
+              <div><dt>{t('Plan')}</dt><dd>{order.plan}</dd></div>
             </dl>
-            <a className="btn block" href="#/customers">Open customers</a>
+            <a className="btn block" href="#/customers">{t('Open customers')}</a>
           </Card>
-          <Card title="Payment">
+          <Card title={t('Payment')}>
             <dl className="deflist">
-              <div><dt>Method</dt><dd>Visa ending 4242</dd></div>
-              <div><dt>Channel</dt><dd>{order.channel}</dd></div>
-              <div><dt>Captured</dt><dd>{paid ? fmtDate(order.date) : 'Not yet'}</dd></div>
-              {refunded && <div><dt>Refund</dt><dd>Full, back to the card</dd></div>}
+              <div><dt>{t('Method')}</dt><dd>{t('Visa ending 4242')}</dd></div>
+              <div><dt>{t('Channel')}</dt><dd>{order.channel}</dd></div>
+              <div><dt>{t('Captured')}</dt><dd>{paid ? fmtDate(order.date) : t('Not yet')}</dd></div>
+              {refunded && <div><dt>{t('Refund')}</dt><dd>{t('Full, back to the card')}</dd></div>}
             </dl>
             <button
               className="btn block"
               disabled={refunded}
-              onClick={() => toast(order.status === 'paid' ? 'Refund request created.' : 'Nothing to refund on this order.')}
+              onClick={() => toast(order.status === 'paid' ? t('Refund request created.') : t('Nothing to refund on this order.'))}
             >
-              {refunded ? 'Refunded in full' : order.status === 'paid' ? 'Refund order' : 'Refund unavailable'}
+              {refunded ? t('Refunded in full') : order.status === 'paid' ? t('Refund order') : t('Refund unavailable')}
             </button>
           </Card>
         </div>

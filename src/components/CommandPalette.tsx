@@ -5,6 +5,7 @@ import { useStore } from '../store';
 import type { Route } from '../App';
 import { canOpen } from '../lib/access';
 import { DUR, EASE } from './motion';
+import { t } from '../i18n';
 
 type Item = { id: string; label: string; hint?: string; group: string; cap?: string; run: () => void };
 
@@ -35,16 +36,16 @@ export default function CommandPalette({
   const items = useMemo<Item[]>(() => {
     const reachable = (item: Item) => !item.cap || canOpen(roles, role, item.cap);
     const pages: Item[] = [
-      { id: 'go-overview', label: 'Overview', group: 'Go to', run: () => onNavigate('overview') },
-      { id: 'go-analytics', label: 'Analytics', group: 'Go to', run: () => onNavigate('analytics') },
-      { id: 'go-customers', label: 'Customers', group: 'Go to', cap: 'customers', run: () => onNavigate('customers') },
-      { id: 'go-orders', label: 'Orders', group: 'Go to', cap: 'orders', run: () => onNavigate('orders') },
-      { id: 'go-settings', label: 'Settings', group: 'Go to', run: () => onNavigate('settings') },
+      { id: 'go-overview', label: t('Overview'), group: t('Go to'), run: () => onNavigate('overview') },
+      { id: 'go-analytics', label: t('Analytics'), group: t('Go to'), run: () => onNavigate('analytics') },
+      { id: 'go-customers', label: t('Customers'), group: t('Go to'), cap: 'customers', run: () => onNavigate('customers') },
+      { id: 'go-orders', label: t('Orders'), group: t('Go to'), cap: 'orders', run: () => onNavigate('orders') },
+      { id: 'go-settings', label: t('Settings'), group: t('Go to'), run: () => onNavigate('settings') },
     ];
     const actions: Item[] = [
-      { id: 'do-theme', label: 'Toggle light and dark theme', group: 'Actions', run: onToggleTheme },
-      { id: 'do-order', label: 'Open orders to create one', hint: 'New order', group: 'Actions', cap: 'orders', run: () => onNavigate('orders') },
-      { id: 'do-signout', label: 'Sign out', group: 'Actions', run: signOut },
+      { id: 'do-theme', label: t('Toggle light and dark theme'), group: 'Actions', run: onToggleTheme },
+      { id: 'do-order', label: t('Open orders to create one'), hint: t('New order'), group: 'Actions', cap: 'orders', run: () => onNavigate('orders') },
+      { id: 'do-signout', label: t('Sign out'), group: 'Actions', run: signOut },
     ];
     const people: Item[] = customers.map((c) => ({
       id: c.id,
@@ -86,7 +87,7 @@ export default function CommandPalette({
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowDown') {
+    if (e.key === t('ArrowDown')) {
       e.preventDefault();
       setActive((a) => (items.length ? (a + 1) % items.length : 0));
     } else if (e.key === 'ArrowUp') {
@@ -118,7 +119,7 @@ export default function CommandPalette({
             className="cmdk"
             role="dialog"
             aria-modal="true"
-            aria-label="Command palette"
+            aria-label={t('Command palette')}
             onClick={(e) => e.stopPropagation()}
             initial={{ opacity: 0, y: -10, scale: 0.985 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -135,18 +136,18 @@ export default function CommandPalette({
                 ref={inputRef}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Jump to a page, find a customer or an order, run an action"
-                aria-label="Command palette search"
+                placeholder={t('Jump to a page, find a customer or an order, run an action')}
+                aria-label={t('Command palette search')}
                 role="combobox"
                 aria-expanded="true"
                 aria-controls="cmdk-list"
                 aria-activedescendant={items[active]?.id}
               />
-              <kbd>esc</kbd>
+              <kbd>{t('esc')}</kbd>
             </div>
 
             <div className="cmdk-list" id="cmdk-list" role="listbox">
-              {items.length === 0 && <p className="cmdk-empty">Nothing matches that.</p>}
+              {items.length === 0 && <p className="cmdk-empty">{t('Nothing matches that.')}</p>}
               {items.map((item, i) => {
                 const header = item.group !== lastGroup ? item.group : '';
                 lastGroup = item.group;

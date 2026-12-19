@@ -1,6 +1,7 @@
 import { deniedReason } from '../lib/access';
 import { useState } from 'react';
 import { useStore, type BoardCard } from '../store';
+import { num, t, tp } from '../i18n';
 
 const TAG: Record<BoardCard['tag'], string> = {
   design: 'bg-peach/70 text-ink',
@@ -38,16 +39,16 @@ export default function Kanban() {
     <div className="page">
       <div className="page-head">
         <div>
-          <h1 className="page-title">Board</h1>
-          <p className="page-sub">Drag a card between columns. The board is saved to this browser through the store</p>
+          <h1 className="page-title">{t('Board')}</h1>
+          <p className="page-sub">{t('Drag a card between columns. The board is saved to this browser through the store')}</p>
         </div>
         <div className="flex items-center gap-2 text-[12px] text-muted">
-          <span className="rounded-full bg-surface-2 px-3 py-1 font-semibold text-ink">{total} cards</span>
-          <span className="rounded-full bg-surface-2 px-3 py-1 font-semibold text-ink">{board.length} columns</span>
+          <span className="rounded-full bg-surface-2 px-3 py-1 font-semibold text-ink">{tp('{n} cards', { n: num(total) })}</span>
+          <span className="rounded-full bg-surface-2 px-3 py-1 font-semibold text-ink">{tp('{n} columns', { n: num(board.length) })}</span>
         </div>
       </div>
 
-      <div className="mb-2 flex flex-wrap gap-1.5 lg:hidden" role="tablist" aria-label="Board columns">
+      <div className="mb-2 flex flex-wrap gap-1.5 lg:hidden" role="tablist" aria-label={t('Board columns')}>
         {board.map((col) => (
           <button
             key={col.id}
@@ -57,7 +58,7 @@ export default function Kanban() {
             style={activeCol === col.id ? { background: 'var(--ink)', color: 'var(--surface)', boxShadow: '0 2px 6px rgba(0,0,0,0.18)' } : undefined}
             className={`border-0 rounded-full px-3 py-1 text-[12px] font-semibold transition ${activeCol === col.id ? 'bg-ink text-[var(--surface)] shadow-soft' : 'bg-surface-2 text-ink-soft hover:text-ink'}`}
           >
-            {col.title} <span className="opacity-70">{col.cards.length}</span>
+            {t(col.title)} <span className="opacity-70">{num(col.cards.length)}</span>
           </button>
         ))}
       </div>
@@ -130,7 +131,7 @@ export default function Kanban() {
                   value={draft.title}
                   onChange={(e) => setDraft({ column: col.id, title: e.target.value })}
                   onBlur={() => setDraft(null)}
-                  placeholder="Card title"
+                  placeholder={t('Card title')}
                   className="w-full rounded-tile border border-line bg-surface px-2 py-1.5 text-[12px] text-ink outline-none focus:border-accent/60"
                 />
               </form>

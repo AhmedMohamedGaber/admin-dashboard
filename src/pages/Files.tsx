@@ -1,6 +1,7 @@
 import { deniedReason } from '../lib/access';
 import { useMemo, useState } from 'react';
 import { useStore, type FileItem, type FileKind } from '../store';
+import { num, t, tp } from '../i18n';
 
 const ICON: Record<FileKind, string> = {
   folder: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
@@ -82,7 +83,7 @@ export default function Files() {
     <div className="page">
       <div className="page-head">
         <div>
-          <h1 className="page-title">File manager</h1>
+          <h1 className="page-title">{t('File manager')}</h1>
           <p className="page-sub">
             {files.filter((f) => f.kind !== 'folder').length} files in {files.filter((f) => f.kind === 'folder').length} folders · {size(totalSize)} used · what you add is saved in this browser
           </p>
@@ -96,15 +97,15 @@ export default function Files() {
                 aria-pressed={view === v}
                 className={`border-0 rounded-full px-3 py-1 text-[12px] font-semibold ${view === v ? 'bg-surface text-ink shadow-soft' : 'bg-transparent text-muted'}`}
               >
-                {v === 'grid' ? 'Grid' : 'List'}
+                {v === 'grid' ? t('Grid') : t('List')}
               </button>
             ))}
           </div>
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search files"
-            aria-label="Search files"
+            placeholder={t('Search files')}
+            aria-label={t('Search files')}
             className="w-[150px] rounded-full border border-line bg-surface px-3 py-1.5 text-[12.5px] text-ink outline-none focus:border-accent"
           />
           <button
@@ -112,23 +113,17 @@ export default function Files() {
             disabled={!canWrite}
             title={canWrite ? undefined : deniedReason(role, 'workspace.write', 'add folders or delete files')}
             className="btn-ink rounded-full px-3 py-1.5 text-[12px] font-semibold disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            New folder
-          </button>
+          >{t('New folder')}</button>
           <button
             disabled
             aria-disabled="true"
-            title="Upload is not wired: this demo has no file storage behind it"
+            title={t('Upload is not wired: this demo has no file storage behind it')}
             className="cursor-not-allowed rounded-full border border-line bg-surface-2 px-3 py-1.5 text-[12px] font-semibold text-muted"
-          >
-            Upload
-          </button>
+          >{t('Upload')}</button>
         </div>
       </div>
 
-      <p className="mb-3 text-[11.5px] text-muted">
-        Upload is not wired. Everything here lives in this browser, so a file would have nowhere to go until the demo is given real storage.
-      </p>
+      <p className="mb-3 text-[11.5px] text-muted">{t('Upload is not wired. Everything here lives in this browser, so a file would have nowhere to go until the demo is given real storage.')}</p>
 
       {creating && (
         <div className="mb-3 flex flex-wrap items-center gap-2 rounded-[14px] border border-line bg-surface p-2">
@@ -138,23 +133,17 @@ export default function Files() {
             onKeyDown={(e) => {
               if (e.key === 'Enter') submitFolder();
             }}
-            placeholder="Folder name"
-            aria-label="Folder name"
+            placeholder={t('Folder name')}
+            aria-label={t('Folder name')}
             className="min-w-0 flex-1 rounded-full border border-line bg-surface-2 px-3 py-1.5 text-[12.5px] text-ink outline-none focus:border-accent"
           />
-          <button onClick={submitFolder} className="btn-ink rounded-full px-3 py-1.5 text-[12px] font-semibold">
-            Create
-          </button>
-          <button onClick={() => setCreating(false)} className="rounded-full border-0 bg-surface-2 px-3 py-1.5 text-[12px] font-semibold text-ink">
-            Cancel
-          </button>
+          <button onClick={submitFolder} className="btn-ink rounded-full px-3 py-1.5 text-[12px] font-semibold">{t('Create')}</button>
+          <button onClick={() => setCreating(false)} className="rounded-full border-0 bg-surface-2 px-3 py-1.5 text-[12px] font-semibold text-ink">{t('Cancel')}</button>
         </div>
       )}
 
       <div className="mb-3 flex flex-wrap items-center gap-1 text-[12.5px] text-muted">
-        <button onClick={() => { setFolder(null); setOpenId(null); }} className="border-0 bg-transparent p-0 font-semibold text-ink">
-          Home
-        </button>
+        <button onClick={() => { setFolder(null); setOpenId(null); }} className="border-0 bg-transparent p-0 font-semibold text-ink">{t('Home')}</button>
         {trail.map((t) => (
           <span key={t.id} className="flex items-center gap-1">
             <span aria-hidden="true">/</span>
@@ -184,7 +173,10 @@ export default function Files() {
                 </span>
                 <span className="w-full truncate text-[12.5px] font-semibold text-ink">{f.name}</span>
                 <span className="text-[11px] text-muted">
-                  {f.kind === 'folder' ? `${files.filter((x) => x.parent === f.id).length} items` : size(f.size)} · {f.modified}
+                  {f.kind === 'folder'
+                    ? tp('{n} items', { n: num(files.filter((x) => x.parent === f.id).length) })
+                    : size(f.size)}{' '}
+                  · {f.modified}
                 </span>
               </button>
             ))}
@@ -228,29 +220,25 @@ export default function Files() {
               </div>
               <dl className="m-0 grid gap-1.5 text-[12px]">
                 <div className="flex justify-between gap-2">
-                  <dt className="text-muted">Size</dt>
+                  <dt className="text-muted">{t('Size')}</dt>
                   <dd className="m-0 font-semibold text-ink">{size(open.size)}</dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-muted">Modified</dt>
+                  <dt className="text-muted">{t('Modified')}</dt>
                   <dd className="m-0 font-semibold text-ink">{open.modified}</dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-muted">Folder</dt>
+                  <dt className="text-muted">{t('Folder')}</dt>
                   <dd className="m-0 font-semibold text-ink">{files.find((f) => f.id === open.parent)?.name ?? 'Home'}</dd>
                 </div>
               </dl>
               <button
                 onClick={() => { deleteFile(open.id); setOpenId(null); }}
                 className="mt-3 w-full rounded-full border-0 bg-surface-2 px-3 py-1.5 text-[12px] font-semibold text-ink"
-              >
-                Delete file
-              </button>
+              >{t('Delete file')}</button>
             </>
           ) : (
-            <p className="m-0 text-[12px] text-muted">
-              Select a file to see its size, when it changed and where it lives. Folders open when you click them.
-            </p>
+            <p className="m-0 text-[12px] text-muted">{t('Select a file to see its size, when it changed and where it lives. Folders open when you click them.')}</p>
           )}
         </div>
       </div>

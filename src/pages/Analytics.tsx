@@ -5,12 +5,12 @@ import { BarsCard, GaugeCard, HeroIcons, SegmentedCard, SparkCard } from '../com
 import { Card, Segmented, useToast } from '../components/ui';
 import { Bars, LineChart } from '../components/charts';
 import { cohorts, customers, daily, funnel, traffic } from '../data/mock';
-import { money } from '../lib/money';
+import { fmtDayMonth, fmtWeekdayShort, money, num, t, tp } from '../i18n';
 
 const RANGES = [
-  { value: '7', label: 'Last 7 days' },
-  { value: '30', label: 'Last 30 days' },
-  { value: '90', label: 'Last 90 days' },
+  { value: '7', label: t('Last 7 days') },
+  { value: '30', label: t('Last 30 days') },
+  { value: '90', label: t('Last 90 days') },
 ] as const;
 
 export default function Analytics() {
@@ -24,7 +24,7 @@ export default function Analytics() {
     () =>
       window.map((d, i) =>
         i % Math.max(1, Math.floor(window.length / 6)) === 0
-          ? new Date(d.date).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })
+          ? fmtDayMonth(new Date(d.date))
           : '',
       ),
     [window],
@@ -39,7 +39,7 @@ export default function Analytics() {
       const start = slice[0]?.date;
       return {
         label: start
-          ? new Date(start).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })
+          ? fmtDayMonth(new Date(start))
           : `W${b + 1}`,
         value: total,
         color: b % 2 === 0 ? 'var(--accent)' : 'var(--chart-1)',
@@ -56,15 +56,15 @@ export default function Analytics() {
     <div className="page">
       <div className="page-head">
         <div>
-          <h1 className="page-title">Analytics</h1>
-          <p className="page-sub">Traffic, conversion and retention for the selected range</p>
+          <h1 className="page-title">{t('Analytics')}</h1>
+          <p className="page-sub">{t('Traffic, conversion and retention for the selected range')}</p>
         </div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <Segmented options={RANGES.map((r) => ({ value: r.value, label: r.label }))} value={range} onChange={setRange} />
           <Segmented
             options={[
-              { value: 'revenue', label: 'Revenue' },
-              { value: 'sessions', label: 'Sessions' },
+              { value: 'revenue', label: t('Revenue') },
+              { value: 'sessions', label: t('Sessions') },
             ]}
             value={metric}
             onChange={setMetric}
@@ -74,55 +74,58 @@ export default function Analytics() {
 
       <div className="hero-grid">
         <GaugeCard
-          title="Conversion goal"
-          info="Sessions that ended in a paid order, against the 5% goal for the range."
+          title={t('Conversion goal')}
+          info={t('Sessions that ended in a paid order, against the 5% goal for the range.')}
           sub={
             metric === 'revenue'
-              ? `$${Math.round(total / 1000).toFixed(1)}k revenue in the last ${range} days`
-              : `${Math.round(total).toLocaleString('en-US')} sessions in the last ${range} days`
+              ? tp('{n}k revenue in the last {range} days', {
+                  n: num(Math.round(total / 1000), { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+                  range: num(Number(range)),
+                })
+              : tp('{n} sessions in the last {range} days', { n: num(Math.round(total)), range: num(Number(range)) })
           }
           percent={(4.6 / 5) * 100}
-          caption="4.6% of 5.0%"
-          pace={{ text: '0.4 points behind goal', good: false }}
-          footer="Two more checkouts a day closes the gap."
+          caption={t('4.6% of 5.0%')}
+          pace={{ text: t('0.4 points behind goal'), good: false }}
+          footer={t('Two more checkouts a day closes the gap.')}
           tone="tone-butter"
         />
         <SparkCard
-          title={metric === 'revenue' ? 'Revenue today' : 'Sessions today'}
-          info="The latest day in the selected range, compared with the day before."
+          title={metric === 'revenue' ? t('Revenue today') : t('Sessions today')}
+          info={t('The latest day in the selected range, compared with the day before.')}
           icon={HeroIcons.bolt}
-          value={metric === 'revenue' ? money(lastDay.revenue) : lastDay.sessions.toLocaleString('en-US')}
+          value={metric === 'revenue' ? money(lastDay.revenue) : num(lastDay.sessions)}
           delta={{
             value: `${(((metric === 'revenue' ? lastDay.revenue : lastDay.sessions) / (metric === 'revenue' ? prevDay.revenue : prevDay.sessions) - 1) * 100).toFixed(1)}%`,
             up: (metric === 'revenue' ? lastDay.revenue : lastDay.sessions) >= (metric === 'revenue' ? prevDay.revenue : prevDay.sessions),
-            note: 'on the day before',
+            note: t('on the day before'),
           }}
           values={window.map((d) => (metric === 'revenue' ? d.revenue : d.sessions))}
           tone="tone-sage"
         />
         <BarsCard
-          title="Best day"
-          info="The strongest day in the range, with the week around it."
+          title={t('Best day')}
+          info={t('The strongest day in the range, with the week around it.')}
           icon={HeroIcons.chart}
-          value={new Date(best.date).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })}
+          value={fmtDayMonth(new Date(best.date))}
           delta={{
             value: `${Math.round(((metric === 'revenue' ? best.revenue : best.sessions) / (total / window.length) - 1) * 100)}%`,
             up: true,
-            note: 'above the daily average',
+            note: t('above the daily average'),
           }}
           bars={window.slice(-7).map((d) => ({
-            label: new Date(d.date).toLocaleDateString('en-US', { weekday: 'short' }),
+            label: fmtWeekdayShort(new Date(d.date)),
             value: metric === 'revenue' ? d.revenue : d.sessions,
-            display: metric === 'revenue' ? money(d.revenue) : d.sessions.toLocaleString('en-US'),
+            display: metric === 'revenue' ? money(d.revenue) : num(d.sessions),
           }))}
           tone="tone-peach"
         />
         <SegmentedCard
-          title="Retention"
-          info="Listeners who came back this month, split by how recently they joined."
+          title={t('Retention')}
+          info={t('Listeners who came back this month, split by how recently they joined.')}
           icon={HeroIcons.users}
           value="820"
-          qualifier="returning customers · 68% of the base"
+          qualifier={t('returning customers · 68% of the base')}
           segments={[5, 3, 2]}
           people={customers.slice(0, 5).map((c) => ({ label: c.name, image: c.image }))}
           link="See the cohorts"
@@ -133,9 +136,9 @@ export default function Analytics() {
 
       <div className="grid-2">
         <Card
-          title={metric === 'revenue' ? 'Revenue over time' : 'Sessions over time'}
-          subtitle={`${metric === 'revenue' ? money(total) : total.toLocaleString('en-US')} total · best day ${
-            new Date(best.date).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })
+          title={metric === 'revenue' ? t('Revenue over time') : t('Sessions over time')}
+          subtitle={`${metric === 'revenue' ? money(total) : num(total)} total · best day ${
+            fmtDayMonth(new Date(best.date))
           }`}
         >
           <div style={{ height: 250 }} key={`${range}-${metric}`}>
@@ -153,22 +156,20 @@ export default function Analytics() {
           </div>
         </Card>
 
-        <Card title="By period" subtitle={`${metric} per quarter of the range`}>
+        <Card title={t('By period')} subtitle={tp('{n} per quarter of the range', { n: metric === 'revenue' ? t('Revenue') : t('Sessions') })}>
           <Bars key={`${range}-${metric}`} data={bars} height={250} />
         </Card>
       </div>
 
       <div className="grid-2">
         <Card
-          title="Funnel"
-          subtitle={`${range}-day window · pricing page to paid`}
+          title={t('Funnel')}
+          subtitle={tp('{range}-day window · pricing page to paid', { range: num(Number(range)) })}
           action={
             <button
               className="btn"
               onClick={() => toast('Funnel exported as CSV.')}
-            >
-              Export CSV
-            </button>
+            >{t('Export CSV')}</button>
           }
         >
           <div className="funnel">
@@ -178,7 +179,7 @@ export default function Analytics() {
                 <div className="funnel-row" key={f.label}>
                   <div className="funnel-label">
                     <span>{f.label}</span>
-                    <strong>{f.value.toLocaleString('en-US')}</strong>
+                    <strong>{num(f.value)}</strong>
                   </div>
                   <div className="funnel-track">
                     <motion.div
@@ -196,7 +197,7 @@ export default function Analytics() {
           </div>
         </Card>
 
-        <Card title="Channel mix" subtitle="Share of sessions in range">
+        <Card title={t('Channel mix')} subtitle={t('Share of sessions in range')}>
           <div className="legend" style={{ marginTop: 0, flexDirection: 'column', gap: 14 }}>
             {traffic.map((t, i) => (
               <div key={t.label} style={{ width: '100%' }}>
@@ -220,13 +221,13 @@ export default function Analytics() {
       </div>
 
       <div id="cohorts" />
-      <Card title="Retention cohorts" subtitle="Percent of each cohort still active, by month since signup">
+      <Card title={t('Retention cohorts')} subtitle={t('Percent of each cohort still active, by month since signup')}>
         <div className="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Cohort</th>
-                <th>Size</th>
+                <th>{t('Cohort')}</th>
+                <th>{t('Size')}</th>
                 {['M0', 'M1', 'M2', 'M3', 'M4', 'M5'].map((m) => (
                   <th key={m}>{m}</th>
                 ))}
@@ -244,7 +245,7 @@ export default function Analytics() {
                   <td>
                     <strong>{c.cohort}</strong>
                   </td>
-                  <td className="muted">{c.size.toLocaleString('en-US')}</td>
+                  <td className="muted">{num(c.size)}</td>
                   {c.retention.map((v, i) => (
                     <td key={i}>
                       {v ? (

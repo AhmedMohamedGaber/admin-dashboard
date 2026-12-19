@@ -1,5 +1,6 @@
 import { Card, Chip } from '../components/ui';
 import { activity } from '../data/mock';
+import { t } from '../i18n';
 
 const KIND_TONE: Record<string, string> = {
   upgrade: 'active',
@@ -14,13 +15,13 @@ export default function Activity() {
     <div className="page">
       <div className="page-head">
         <div>
-          <h1 className="page-title">Activity</h1>
-          <p className="page-sub">Everything that moved across the workspace</p>
+          <h1 className="page-title">{t('Activity')}</h1>
+          <p className="page-sub">{t('Everything that moved across the workspace')}</p>
         </div>
       </div>
 
       <div className="grid-2">
-        <Card title="Timeline" subtitle="Today">
+        <Card title={t('Timeline')} subtitle={t('Today')}>
           <ol className="timeline">
             {activity.map((a) => (
               <li key={a.id}>
@@ -28,9 +29,9 @@ export default function Activity() {
                 <div className="timeline-body">
                   <div className="timeline-top">
                     <strong>{a.who}</strong>
-                    <Chip tone={KIND_TONE[a.kind] ?? 'churned'}>{a.kind}</Chip>
+                    <Chip tone={KIND_TONE[a.kind] ?? 'churned'}>{t(a.kind)}</Chip>
                   </div>
-                  <p>{a.what}</p>
+                  <p>{t(a.what)}</p>
                   <span className="timeline-when">{a.when}</span>
                 </div>
               </li>
@@ -38,7 +39,7 @@ export default function Activity() {
           </ol>
         </Card>
 
-        <Card title="By type" subtitle="Last 24 hours">
+        <Card title={t('By type')} subtitle={t('Last 24 hours')}>
           <div className="kv-list">
             {['signup', 'upgrade', 'segment', 'refund', 'payout'].map((kind) => (
               <div className="kv" key={kind}>
