@@ -166,7 +166,7 @@ export default function Reports() {
           <div className="text-[13px] font-semibold text-ink">{t('Orders in range')}</div>
           <div className="text-[11.5px] text-muted">{t('newest first')}</div>
         </div>
-        <div className="max-h-[280px] overflow-y-auto">
+        <div className="table-wrap max-h-[280px] overflow-y-auto">
           <table className="w-full border-collapse text-[12.5px]">
             <thead>
               <tr className="text-left text-[11px] uppercase tracking-wide text-muted">
