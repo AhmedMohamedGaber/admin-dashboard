@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useStore, type Notif, type NotifKind, type NotifPrefs } from '../store';
-import { t } from '../i18n';
+import { num, t, tp } from '../i18n';
 
-const TABS = ['All', t('Unread'), t('Read')] as const;
+const TABS = ['All', 'Unread', 'Read'] as const;
 
 const KIND_STYLE: Record<NotifKind, { label: string; bg: string }> = {
   payment: { label: 'Payment', bg: 'var(--accent-soft)' },
@@ -29,16 +29,16 @@ const when = (iso: string) => {
   const diff = Date.now() - new Date(iso).getTime();
   const mins = Math.round(diff / 60000);
   if (mins < 1) return t('just now');
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 60) return tp('{n}m ago', { n: num(mins) });
   const hours = Math.round(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return tp('{n}h ago', { n: num(hours) });
   const days = Math.round(hours / 24);
-  return `${days}d ago`;
+  return tp('{n}d ago', { n: num(days) });
 };
 
 const bucket = (iso: string) => {
   const age = Date.now() - new Date(iso).getTime();
-  if (age < 86_400_000) return 'Today';
+  if (age < 86_400_000) return t('Today');
   if (age < 172_800_000) return t('Yesterday');
   return t('Earlier');
 };
@@ -148,14 +148,14 @@ export default function Notifications() {
                         <button
                           onClick={() => (n.read ? markUnread(n.id) : markRead(n.id))}
                           className="rounded-full border border-line bg-surface px-2 py-1 text-[11px] font-semibold text-ink"
-                          aria-label={n.read ? `Mark ${n.title} unread` : `Mark ${n.title} read`}
+                          aria-label={n.read ? tp('Mark {title} unread', { title: n.title }) : tp('Mark {title} read', { title: n.title })}
                         >
                           {n.read ? t('Unread') : t('Read')}
                         </button>
                         <button
                           onClick={() => dismissNotif(n.id)}
                           className="rounded-full border border-line bg-surface px-2 py-1 text-[11px] font-semibold text-muted"
-                          aria-label={`Dismiss ${n.title}`}
+                          aria-label={tp('Dismiss {title}', { title: n.title })}
                         >{t('Dismiss')}</button>
                       </div>
                     </div>
@@ -180,7 +180,7 @@ export default function Notifications() {
               <button
                 onClick={() => setNotifPref(p.key)}
                 aria-pressed={notifPrefs[p.key]}
-                aria-label={`${p.label} notifications`}
+                aria-label={tp('{label} notifications', { label: t(p.label) })}
                 className="relative h-6 w-11 shrink-0 rounded-full border-0"
                 style={{ background: notifPrefs[p.key] ? 'var(--accent)' : 'var(--surface-2)' }}
               >

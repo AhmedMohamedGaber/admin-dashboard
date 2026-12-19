@@ -93,7 +93,9 @@ export function money(value: number): string {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value);
-  return current === 'ar' ? `${figure} $` : `$${figure}`;
+  /* A non-breaking space keeps the currency mark on the same line as the figure in
+   * Arabic, where the sign follows the number. */
+  return current === 'ar' ? `${figure}\u00A0$` : `$${figure}`;
 }
 
 /** The same amount where space is tight: $1.2k / ١٫٢ ألف */

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
+import { useI18n } from '../../i18n';
 import { motion } from 'framer-motion';
 import { useStore, DEMO_PASSWORD, hashPassword } from '../../store';
 import { EASE } from '../../components/motion';
 import mark from '../../assets/gaberx-mark.svg';
-import { t } from '../../i18n';
+import { t, getLang } from '../../i18n';
 export type AuthMode = 'signin' | 'signup' | 'forgot' | 'reset' | 'verify';
 
 const COPY: Record<AuthMode, { title: string; sub: string; cta: string }> = {
@@ -22,6 +23,7 @@ function modeFromHash(): AuthMode {
 }
 
 export default function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
+  const { setLang } = useI18n();
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const { signIn, signUp, completeSignUp, settings, saveSettings } = useStore();
 
@@ -67,7 +69,7 @@ export default function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
     const emailOk = /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email.trim());
 
     if (mode === 'signin') {
-      if (!emailOk) return setError('Enter a valid email address.');
+      if (!emailOk) return setError(t('Enter a valid email address.'));
       if (password.length < 4) return setError(t('Password needs at least 4 characters.'));
       setBusy(true);
       setTimeout(() => {
@@ -106,7 +108,7 @@ export default function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
       return;
     }
 
-    if (code.replace(/\D/g, '').length !== 6) return setError('Enter the six-digit code.');
+    if (code.replace(/\D/g, '').length !== 6) return setError(t('Enter the six-digit code.'));
     const who = pendingName || settings.name || email.split('@')[0] || 'Noor Haddad';
     completeSignUp(who, email || settings.email);
     return;
@@ -125,6 +127,15 @@ export default function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
             </div>
           </div>
         </div>
+
+        <button
+          type="button"
+          className="signin-lang"
+          onClick={() => setLang(getLang() === 'ar' ? 'en' : 'ar')}
+          aria-label={t('Switch language')}
+        >
+          {getLang() === 'ar' ? 'EN' : 'ع'}
+        </button>
 
         <h1 className="signin-title">{copy.title}</h1>
         <p className="signin-sub">{copy.sub}</p>
@@ -146,7 +157,7 @@ export default function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
 
           {(mode === 'signin' || mode === 'signup' || mode === 'reset') && (
             <label className="field">
-              <span>{mode === 'reset' ? t('New password') : 'Password'}</span>
+              <span>{mode === 'reset' ? t('New password') : t('Password')}</span>
               <span style={{ position: 'relative', display: 'block', width: '100%' }}>
                 <input
                   type={showPw ? 'text' : 'password'}

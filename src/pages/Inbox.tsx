@@ -1,7 +1,7 @@
 import { deniedReason } from '../lib/access';
 import { useMemo, useState } from 'react';
 import { useStore, type Mail } from '../store';
-import { t, tp } from '../i18n';
+import { num, t, tp } from '../i18n';
 
 const FOLDERS = [
   { id: 'inbox', label: t('Inbox') },
@@ -75,7 +75,11 @@ export default function Inbox() {
       <div className="page-head">
         <div>
           <h1 className="page-title">{t('Inbox')}</h1>
-          <p className="page-sub">{unreadInbox} unread in the inbox · seeded mail plus what you send, all saved in this browser</p>
+          <p className="page-sub">
+            {tp('{n} unread in the inbox · seeded mail plus what you send, all saved in this browser', {
+              n: num(unreadInbox),
+            })}
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button

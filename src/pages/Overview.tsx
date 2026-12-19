@@ -6,7 +6,7 @@ import { Donut, LineChart } from '../components/charts';
 import { activity, customers, daily, orders, plansBreakdown, traffic } from '../data/mock';
 import type { Route } from '../App';
 import { useStore } from '../store';
-import { fmtDayMonth, fmtTime12, fmtWeekdayDayMonth, fmtWeekdayLong, fmtWeekdayShort, money, moneyCompact, num, t, tp } from '../i18n';
+import { fmtDayMonth, fmtTime12, fmtWeekdayDayMonth, fmtWeekdayLong, fmtWeekdayShort, getLang, money, moneyCompact, num, t, tp } from '../i18n';
 
 const RANGES = [
   { value: '7', label: t('7d') },
@@ -73,7 +73,7 @@ export default function Overview({ onNavigate }: { onNavigate: (r: Route) => voi
     eyebrow: tp('{day} · last {range} days', { day: dayLabel, range: num(Number(range)) }),
     caption: tp('Revenue net of refunds, day by day, for the last {range} days.', { range: num(Number(range)) }),
     figure: revenue,
-    deltaValue: `${deltaPct >= 0 ? '+' : '−'}${num(Math.abs(deltaPct), { maximumFractionDigits: 1 })}%`,
+    deltaValue: `${deltaPct >= 0 ? (getLang() === 'ar' ? '' : '+') : '−'}${num(Math.abs(deltaPct), { maximumFractionDigits: 1 })}%`,
     deltaUp: deltaPct >= 0,
     deltaNote: tp('on the previous {range} days', { range: num(Number(range)) }),
     points: window.map((d) => ({ date: d.date, value: d.revenue })),

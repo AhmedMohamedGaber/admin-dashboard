@@ -5,7 +5,7 @@ import { useStore } from '../store';
 import type { Route } from '../App';
 import { canOpen } from '../lib/access';
 import { DUR, EASE } from './motion';
-import { t } from '../i18n';
+import { money, t } from '../i18n';
 
 type Item = { id: string; label: string; hint?: string; group: string; cap?: string; run: () => void };
 
@@ -50,7 +50,7 @@ export default function CommandPalette({
     const people: Item[] = customers.map((c) => ({
       id: c.id,
       label: c.name,
-      hint: `${c.email} · ${c.plan}`,
+      hint: `${c.email} · ${t(c.plan)}`,
       group: 'Customers',
       cap: 'customers',
       run: () => onNavigate('customers'),
@@ -58,7 +58,7 @@ export default function CommandPalette({
     const orderItems: Item[] = orders.map((o) => ({
       id: o.id,
       label: `${o.id} · ${o.customer}`,
-      hint: `${o.plan} · $${o.amount} · ${o.status}`,
+      hint: `${t(o.plan)} · ${money(o.amount)} · ${t(o.status)}`,
       group: 'Orders',
       cap: 'orders',
       run: () => onNavigate('orders'),

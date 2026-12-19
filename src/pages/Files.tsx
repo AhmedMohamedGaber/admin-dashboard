@@ -85,7 +85,11 @@ export default function Files() {
         <div>
           <h1 className="page-title">{t('File manager')}</h1>
           <p className="page-sub">
-            {files.filter((f) => f.kind !== 'folder').length} files in {files.filter((f) => f.kind === 'folder').length} folders · {size(totalSize)} used · what you add is saved in this browser
+            {tp('{f} files in {d} folders · {size} used · what you add is saved in this browser', {
+              f: num(files.filter((f) => f.kind !== 'folder').length),
+              d: num(files.filter((f) => f.kind === 'folder').length),
+              size: size(totalSize),
+            })}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -152,7 +156,7 @@ export default function Files() {
             </button>
           </span>
         ))}
-        <span className="ml-2 text-[11.5px]">{visible.length} in this folder</span>
+        <span className="ml-2 text-[11.5px]">{tp('{n} in this folder', { n: num(visible.length) })}</span>
       </div>
 
       <div className="grid gap-3 lg:grid-cols-[1fr_280px]">

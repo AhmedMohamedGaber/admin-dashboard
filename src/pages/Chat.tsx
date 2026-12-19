@@ -1,7 +1,7 @@
 import { deniedReason } from '../lib/access';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore, type ChatThread } from '../store';
-import { t, tp } from '../i18n';
+import { num, t, tp } from '../i18n';
 
 const initials = (name: string) =>
   name
@@ -51,7 +51,10 @@ export default function Chat() {
         <div>
           <h1 className="page-title">{t('Chat')}</h1>
           <p className="page-sub">
-            {threads.length} conversations · {unread} unread · messages you send are saved in this browser
+            {tp('{n} conversations · {u} unread · messages you send are saved in this browser', {
+              n: num(threads.length),
+              u: num(unread),
+            })}
           </p>
         </div>
       </div>
