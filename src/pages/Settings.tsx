@@ -59,7 +59,7 @@ export default function Settings({ section }: { section: string }) {
       <div className="page-head">
         <div>
           <h1 className="page-title">{t('Settings')}</h1>
-          <p className="page-sub">{meta.note} · everything on these pages is saved in this browser</p>
+          <p className="page-sub">{meta.note} · {t('everything on these pages is saved in this browser')}</p>
         </div>
       </div>
 
@@ -175,7 +175,7 @@ function AccountSection() {
             aria-describedby="role-note"
           >
             {roleChoices.map((r) => (
-              <option key={r} value={r}>{r}</option>
+              <option key={r} value={r}>{t(r)}</option>
             ))}
           </select>
         </label>

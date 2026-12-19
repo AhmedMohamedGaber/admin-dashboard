@@ -71,20 +71,23 @@ export default function Notifications() {
         <div>
           <h1 className="page-title">{t('Notifications')}</h1>
           <p className="page-sub">
-            {unread} unread of {notifs.length} · read state and channel choices are saved in this browser
+            {tp('{n} unread of {total} · read state and channel choices are saved in this browser', {
+              n: num(unread),
+              total: num(notifs.length),
+            })}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1 rounded-full bg-surface-2 p-1" role="tablist">
-            {TABS.map((t) => (
+            {TABS.map((key) => (
               <button
-                key={t}
+                key={key}
                 role="tab"
-                aria-selected={tab === t}
-                onClick={() => setTab(t)}
-                className={`border-0 rounded-full px-3 py-1 text-[12px] font-semibold ${tab === t ? 'bg-surface text-ink shadow-soft' : 'bg-transparent text-muted'}`}
+                aria-selected={tab === key}
+                onClick={() => setTab(key)}
+                className={`border-0 rounded-full px-3 py-1 text-[12px] font-semibold ${tab === key ? 'bg-surface text-ink shadow-soft' : 'bg-transparent text-muted'}`}
               >
-                {t}
+                {t(key)}
               </button>
             ))}
           </div>
@@ -109,7 +112,7 @@ export default function Notifications() {
                 }`}
                 style={kind === k.id ? { background: 'var(--ink)', color: 'var(--surface)' } : undefined}
               >
-                {k.label}
+                {t(k.label)}
               </button>
             ))}
           </div>
@@ -174,7 +177,7 @@ export default function Notifications() {
           {PREFS.map((p) => (
             <div key={p.key} className="flex items-center justify-between gap-2 border-t border-line pt-2">
               <div className="min-w-0">
-                <div className="text-[12.5px] font-semibold text-ink">{p.label}</div>
+                <div className="text-[12.5px] font-semibold text-ink">{t(p.label)}</div>
                 <div className="text-[11px] text-muted">{p.note}</div>
               </div>
               <button

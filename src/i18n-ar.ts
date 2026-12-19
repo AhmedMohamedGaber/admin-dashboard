@@ -943,4 +943,7 @@ export const AR: Record<string, string> = {
   'When I export the customer table the CSV is missing the plan and country columns, even though both are visible on screen.': 'عندما أصدّر جدول العملاء ينقص ملف CSV عمودا الخطة والدولة، مع أنهما ظاهران على الشاشة.',
   'Hi team,': 'مرحباً بالفريق،',
   'Hello,': 'مرحباً،',
+  '{note} · everything on these pages is saved in this browser': '{note} · كل شيء في هذه الصفحات محفوظ في هذا المتصفح',
+  'everything on these pages is saved in this browser': 'كل شيء في هذه الصفحات محفوظ في هذا المتصفح',
+  '{n} unread of {total} · read state and channel choices are saved in this browser': '{n} غير مقروء من {total} · حالة القراءة واختيارات القنوات محفوظة في هذا المتصفح',
 };
