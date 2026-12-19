@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import Thumb from '../components/Thumb';
 import BestSellers from '../components/BestSellers';
 import { Card, Chip, EmptyState, ErrorState, Modal, Skeleton, useToast } from '../components/ui';
-import { CountUp, EASE, FadeUp } from '../components/motion';
+import { EASE, FadeUp } from '../components/motion';
 import { useStore, type Order, type OrderStatus } from '../store';
 import { money, num, t, tp } from '../i18n';
 
