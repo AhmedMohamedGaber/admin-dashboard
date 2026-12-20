@@ -931,7 +931,7 @@ export const AR: Record<string, string> = {
   'Time': 'الوقت',
   'To, for example sam@acme.com': 'إلى، مثلاً sam@acme.com',
   'Try again': 'أعد المحاولة',
-  'Upload is not wired. Everything here lives in this browser, so a file would have nowhere to go until the demo is given real storage.': 'الرفع غير موصول. كل شيء هنا يعيش في هذا المتصفح، فالملف لن يجد مكاناً قبل أن يُمنح العرض تخزيناً حقيقياً.',
+  'Upload is not wired. Everything here lives in this browser, so a file would have nowhere to go until the demo is given real storage.': 'الرفع غير موصول. كل ما هنا محفوظ في هذا المتصفح، ولا مكان تُحفظ فيه الملفات حتى تحصل هذه النسخة التجريبية على تخزين حقيقي.',
   'Use the demo password again': 'استخدم كلمة مرور العرض مرة أخرى',
   'Used for reports, invoices and every date in the app': 'تُستخدم في التقارير والفواتير وكل تاريخ في التطبيق',
   'Workspace name': 'اسم مساحة العمل',

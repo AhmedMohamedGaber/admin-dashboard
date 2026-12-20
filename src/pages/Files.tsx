@@ -117,18 +117,20 @@ export default function Files() {
             aria-label={t('Search files')}
             className="w-[150px] rounded-full border border-line bg-surface px-3 py-1.5 text-[12.5px] text-ink outline-none focus:border-accent"
           />
-          <button
-            onClick={() => setCreating((c) => !c)}
-            disabled={!canWrite}
-            title={canWrite ? undefined : deniedReason(role, 'workspace.write', 'add folders or delete files')}
-            className="btn-ink rounded-full px-3 py-1.5 text-[12px] font-semibold disabled:cursor-not-allowed disabled:opacity-50"
-          >{t('New folder')}</button>
-          <button
-            disabled
-            aria-disabled="true"
-            title={t('Upload is not wired: this demo has no file storage behind it')}
-            className="cursor-not-allowed rounded-full border border-line bg-surface-2 px-3 py-1.5 text-[12px] font-semibold text-muted"
-          >{t('Upload')}</button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setCreating((c) => !c)}
+              disabled={!canWrite}
+              title={canWrite ? undefined : deniedReason(role, 'workspace.write', 'add folders or delete files')}
+              className="btn-ink rounded-full px-3 py-1.5 text-[12px] font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+            >{t('New folder')}</button>
+            <button
+              disabled
+              aria-disabled="true"
+              title={t('Upload is not wired: this demo has no file storage behind it')}
+              className="cursor-not-allowed rounded-full border border-line bg-surface-2 px-3 py-1.5 text-[12px] font-semibold text-muted"
+            >{t('Upload')}</button>
+          </div>
         </div>
       </div>
 
