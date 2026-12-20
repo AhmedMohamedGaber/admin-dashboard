@@ -191,6 +191,10 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem('gaberx-mail-v1');
       localStorage.removeItem('gaberx-chat-v1');
       localStorage.removeItem('gaberx-notifs-v1');
+      /* The board and the calendar also seed their titles as words, so they are dropped
+       * for the same reason: a stored Arabic column title must not survive into English. */
+      localStorage.removeItem('gaberx-board-v1');
+      localStorage.removeItem('gaberx-events-v1');
       localStorage.setItem(KEY, l);
     } catch {
       /* private mode: the reload still reads the default */

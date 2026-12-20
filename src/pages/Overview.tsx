@@ -196,7 +196,7 @@ export default function Overview({ onNavigate }: { onNavigate: (r: Route) => voi
             <Donut
               slices={traffic}
               centerValue="41%"
-              centerLabel="organic"
+              centerLabel={t('organic')}
               size={190}
               thickness={24}
             />

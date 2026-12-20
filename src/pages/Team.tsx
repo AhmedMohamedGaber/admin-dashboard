@@ -5,7 +5,9 @@ import DataTable, { type Column } from '../components/DataTable';
 import Thumb from '../components/Thumb';
 import { type Role as TeamRole, type TeamUser } from '../data/mock';
 import { useStore } from '../store';
-import { fmtDay, num, t, tp } from '../i18n';
+import { count, fmtDay, num, t, tp } from '../i18n';
+
+const PEOPLE = { en: ['person', 'people'], ar: ['شخص', 'شخصين', 'أشخاص', 'شخصاً'] } as const;
 
 const ROLES = ['all', 'Owner', 'Admin', 'Editor', 'Viewer'] as const;
 type RoleFilter = (typeof ROLES)[number];
@@ -119,7 +121,7 @@ export default function Team() {
       )}
 
       <div className="stat-grid three">
-        <div className="stat tone-sage"><Stat label={t('Seats used')} value={`${team.length} of 20`} /></div>
+        <div className="stat tone-sage"><Stat label={t('Seats used')} value={tp('{n} of {max}', { n: num(team.length), max: num(20) })} /></div>
         <div className="stat tone-peach"><Stat label={t('Admins and owners')} value={team.filter((u) => u.role === 'Admin' || u.role === 'Owner').length} /></div>
         <div className="stat tone-butter"><Stat label={t('Invites pending')} value={team.filter((u) => u.status === 'invited').length} /></div>
       </div>
@@ -149,11 +151,10 @@ export default function Team() {
 
       <div className="role-grid">
         {ROLE_NOTES.map((r) => (
-          <Card key={r.role} title={r.role}>
+          <Card key={r.role} title={t(r.role)}>
             <p className="muted-note">{r.can}</p>
             <p className="role-count">
-              {team.filter((u) => u.role === r.role).length}{' '}
-              {team.filter((u) => u.role === r.role).length === 1 ? 'person' : 'people'}
+              {count(team.filter((u) => u.role === r.role).length, PEOPLE)}
             </p>
           </Card>
         ))}

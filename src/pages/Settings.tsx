@@ -44,7 +44,14 @@ const APPS = [
   },
 ];
 
-const TIMEZONES = ['Asia/Riyadh', 'Africa/Cairo', 'Europe/Berlin', 'Europe/Lisbon', 'America/New_York', 'Asia/Tokyo'];
+const TIMEZONES: { id: string; label: string }[] = [
+  { id: 'Asia/Riyadh', label: 'Riyadh' },
+  { id: 'Africa/Cairo', label: 'Cairo' },
+  { id: 'Europe/Berlin', label: 'Berlin' },
+  { id: 'Europe/Lisbon', label: 'Lisbon' },
+  { id: 'America/New_York', label: 'New York' },
+  { id: 'Asia/Tokyo', label: 'Tokyo' },
+];
 const CURRENCIES = ['USD', 'EUR', 'SAR', 'EGP', 'GBP'];
 
 const field =
@@ -184,8 +191,8 @@ function AccountSection() {
 
       <Card title={t('Regional')} subtitle={t('Used for reports, invoices and every date in the app')}>
         <label className="grid gap-1 text-[12px] font-semibold text-ink">{t('Timezone')}<select className={field} value={draft.timezone} onChange={(e) => set('timezone', e.target.value)}>
-            {TIMEZONES.map((t) => (
-              <option key={t}>{t}</option>
+            {TIMEZONES.map((z) => (
+              <option key={z.id} value={z.id}>{`${t(z.label)} · ${z.id}`}</option>
             ))}
           </select>
         </label>
@@ -196,7 +203,7 @@ function AccountSection() {
           </select>
         </label>
         <p className="m-0 text-[11.5px] text-muted">
-          Saved with the rest of the store under <code>{t('gaberx-settings-v1')}</code>, so a reload keeps them.
+          {tp('Saved with the rest of the store under {key}, so a reload keeps them.', { key: 'gaberx-settings-v1' })}
         </p>
       </Card>
 

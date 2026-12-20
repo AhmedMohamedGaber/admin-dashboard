@@ -5,7 +5,7 @@ import { num, t, timeAgo, tp } from '../i18n';
 const TABS = ['All', 'Unread', 'Read'] as const;
 
 const KIND_STYLE: Record<NotifKind, { label: string; bg: string }> = {
-  payment: { label: 'Payment', bg: 'var(--accent-soft)' },
+  payment: { label: t('Payment'), bg: 'var(--accent-soft)' },
   account: { label: t('Account'), bg: 'var(--surface-2)' },
   report: { label: t('Report'), bg: 'var(--surface-2)' },
   alert: { label: t('Alert'), bg: 'var(--accent-soft)' },
@@ -13,7 +13,7 @@ const KIND_STYLE: Record<NotifKind, { label: string; bg: string }> = {
 
 const KINDS: { id: NotifKind | 'all'; label: string }[] = [
   { id: 'all', label: t('Every kind') },
-  { id: 'payment', label: 'Payments' },
+  { id: 'payment', label: t('Payments') },
   { id: 'account', label: t('Account') },
   { id: 'report', label: t('Reports') },
   { id: 'alert', label: t('Alerts') },

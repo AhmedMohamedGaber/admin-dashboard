@@ -1,7 +1,7 @@
 /** Hand-rolled SVG charts. No chart library, no images. */
 
 import { useState } from 'react';
-import { isRTL, num } from '../i18n';
+import { isRTL, num, tp } from '../i18n';
 
 type Pt = { x: number; y: number };
 
@@ -113,7 +113,7 @@ export function LineChart({
 
   return (
     <div className="lc-wrap" style={{ height }} onMouseMove={track} onMouseLeave={() => setHover(null)}>
-      <svg viewBox={`0 0 ${W} ${H}`} className="line-chart chart-svg" preserveAspectRatio="none" role="img" aria-label={`${series.map((s) => s.name).join(', ')} over time`}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="line-chart chart-svg" preserveAspectRatio="none" role="img" aria-label={tp('{series} over time', { series: series.map((s) => s.name).join(', ') })}>
         <defs>
           {series.map((s, i) => (
             <linearGradient key={s.name} id={`lc${i}`} x1="0" y1="0" x2="0" y2="1">

@@ -43,7 +43,7 @@ export default function Activity() {
           <div className="kv-list">
             {['signup', 'upgrade', 'segment', 'refund', 'payout'].map((kind) => (
               <div className="kv" key={kind}>
-                <span style={{ textTransform: 'capitalize' }}>{kind}</span>
+                <span style={{ textTransform: 'capitalize' }}>{t(kind)}</span>
                 <strong>{activity.filter((a) => a.kind === kind).length}</strong>
               </div>
             ))}

@@ -102,7 +102,7 @@ export default function Kanban() {
                   className={`cursor-grab rounded-tile border border-line bg-surface p-2.5 shadow-soft transition active:cursor-grabbing ${dragging === card.id ? 'opacity-40' : 'hover:-translate-y-0.5 hover:shadow-card'}`}
                 >
                   <div className="mb-1.5 flex items-center justify-between gap-2">
-                    <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${TAG[card.tag]}`}>{card.tag}</span>
+                    <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${TAG[card.tag]}`}>{t(card.tag)}</span>
                     <span className="text-[10.5px] font-semibold text-muted">{card.id}</span>
                   </div>
                   <p className="text-[12.5px] font-medium leading-snug text-ink">{card.title}</p>
@@ -142,7 +142,7 @@ export default function Kanban() {
                 title={canWrite ? undefined : deniedReason(role, 'workspace.write', 'add or move cards')}
                 className="mt-2 w-full border-0 bg-transparent rounded-tile px-2 py-1.5 text-left text-[11.5px] font-semibold text-muted hover:bg-surface hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
               >
-                + Add card
+                + {t('Add card')}
               </button>
             )}
           </section>

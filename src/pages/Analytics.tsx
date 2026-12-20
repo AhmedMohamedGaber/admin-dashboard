@@ -146,7 +146,7 @@ export default function Analytics() {
             <LineChart
               series={[
                 {
-                  name: metric,
+                  name: t(metric),
                   color: metric === 'revenue' ? 'var(--chart-2)' : 'var(--chart-1)',
                   values: window.map((d) => (metric === 'revenue' ? d.revenue : d.sessions)),
                 },

@@ -64,6 +64,6 @@ export function routeLabel(route: string): string {
 export function deniedReason(role: string, cap: string, action: string): string {
   return tp(
     'Signed in as {role}, which cannot {action}. That needs the {cap} permission, and a role that has it can grant it on the Permissions page.',
-    { role, action: t(action), cap },
+    { role: t(role), action: t(action), cap: `\u2066${cap}\u2069` },
   );
 }

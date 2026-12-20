@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { CountUp } from './motion';
-import { fmtDayMonth, isRTL, money, t } from '../i18n';
+import { fmtDayMonth, isRTL, money, t, tp } from '../i18n';
 
 type Pt = { x: number; y: number };
 
@@ -123,7 +123,7 @@ export default function StoryHero({
         onMouseMove={track}
         onMouseLeave={() => setHover(null)}
         role="img"
-        aria-label={`${caption} The series runs from ${shortDate(points[0].date)} to ${shortDate(points[points.length - 1].date)}.`}
+        aria-label={tp('{caption} The series runs from {from} to {to}.', { caption, from: shortDate(points[0].date), to: shortDate(points[points.length - 1].date) })}
       >
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
           <defs>

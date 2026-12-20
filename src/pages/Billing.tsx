@@ -1,7 +1,9 @@
 import { useMemo } from 'react';
 import { useStore } from '../store';
 import { PLANS } from '../data/plans';
-import { money, num, t, tp } from '../i18n';
+import { count, fmtDay, money, num, t, tp } from '../i18n';
+
+const INVOICE = { en: ['invoice', 'invoices'], ar: ['فاتورة', 'فاتورتين', 'فواتير', 'فاتورة'] } as const;
 
 const INVOICES = [
   { id: 'INV-2041', day: '2026-12-01', amount: 432, status: 'paid' },
@@ -50,7 +52,11 @@ export default function Billing() {
         <div>
           <h1 className="page-title">{t('Billing')}</h1>
           <p className="page-sub">
-            {plan.name} plan · {billing.seats} seats · {billing.cycle === 'annual' ? t('billed yearly') : t('billed monthly')} · changes are saved in this browser
+            {tp('{plan} plan · {seats} seats · {cycle} · changes are saved in this browser', {
+              plan: t(plan.name),
+              seats: num(billing.seats),
+              cycle: billing.cycle === 'annual' ? t('billed yearly') : t('billed monthly'),
+            })}
           </p>
         </div>
         <div className="flex items-center gap-1 rounded-full bg-surface-2 p-1">
@@ -61,7 +67,7 @@ export default function Billing() {
               aria-pressed={billing.cycle === c}
               className={`border-0 rounded-full px-3 py-1 text-[12px] font-semibold ${billing.cycle === c ? 'bg-surface text-ink shadow-soft' : 'bg-transparent text-muted'}`}
             >
-              {c === 'monthly' ? 'Monthly' : t('Annual −20%')}
+              {c === 'monthly' ? t('Monthly') : t('Annual −20%')}
             </button>
           ))}
         </div>
@@ -73,13 +79,13 @@ export default function Billing() {
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
               <div>
                 <div className="text-[12px] font-semibold uppercase tracking-wide text-muted">{t('Current plan')}</div>
-                <div className="text-[17px] font-bold text-ink">{plan.name}</div>
-                <div className="text-[12px] text-muted">{plan.blurb}</div>
+                <div className="text-[17px] font-bold text-ink">{t(plan.name)}</div>
+                <div className="text-[12px] text-muted">{t(plan.blurb)}</div>
               </div>
               <div className="text-right">
                 <div className="text-[22px] font-bold text-ink">{money(charged)}</div>
-                <div className="text-[11.5px] text-muted">{billing.cycle === 'annual' ? 'per year' : 'per month'}</div>
-                {saved > 0 && <div className="text-[11.5px] font-semibold text-[#3f9d6b]">saves {money(saved)} a year</div>}
+                <div className="text-[11.5px] text-muted">{billing.cycle === 'annual' ? t('per year') : t('per month')}</div>
+                {saved > 0 && <div className="text-[11.5px] font-semibold text-[#3f9d6b]">{tp('saves {amount} a year', { amount: money(saved) })}</div>}
               </div>
             </div>
             <div className="grid gap-2 sm:grid-cols-3">
@@ -93,13 +99,13 @@ export default function Billing() {
                   }`}
                 >
                   <div className="flex items-baseline justify-between gap-1">
-                    <span className="text-[13px] font-semibold text-ink">{p.name}</span>
-                    <span className="text-[12px] text-muted">${p.seat}/seat</span>
+                    <span className="text-[13px] font-semibold text-ink">{t(p.name)}</span>
+                    <span className="text-[12px] text-muted">{tp('{price} / seat', { price: money(p.seat) })}</span>
                   </div>
                   <ul className="mt-1.5 m-0 grid gap-0.5 p-0 text-[11.5px] text-muted">
                     {p.perks.map((perk) => (
                       <li key={perk} className="list-none">
-                        {perk}
+                        {t(perk)}
                       </li>
                     ))}
                   </ul>
@@ -112,7 +118,7 @@ export default function Billing() {
             <div className="mb-2 flex items-baseline justify-between gap-2">
               <div className="text-[13px] font-semibold text-ink">{t('Seats')}</div>
               <div className="text-[12px] text-muted">
-                {billing.seats} of 25 · {money(monthly)} a month
+                {tp('{seats} of {max} seats · {amount} a month', { seats: num(billing.seats), max: num(25), amount: money(monthly) })}
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -139,7 +145,7 @@ export default function Billing() {
           <div className="overflow-hidden rounded-[18px] border border-line bg-surface">
             <div className="flex items-center justify-between px-3 py-2">
               <div className="text-[13px] font-semibold text-ink">{t('Invoices')}</div>
-              <div className="text-[11.5px] text-muted">{INVOICES.length} on file</div>
+              <div className="text-[11.5px] text-muted">{count(INVOICES.length, INVOICE)} {t('on file')}</div>
             </div>
             <table className="w-full border-collapse text-[12.5px]">
               <thead>
@@ -155,7 +161,7 @@ export default function Billing() {
                 {INVOICES.map((inv) => (
                   <tr key={inv.id} className="border-t border-line">
                     <td className="px-3 py-1.5 font-semibold text-ink">{inv.id}</td>
-                    <td className="px-3 py-1.5 text-muted">{inv.day}</td>
+                    <td className="px-3 py-1.5 text-muted">{fmtDay(inv.day)}</td>
                     <td className="px-3 py-1.5 text-ink">{money(inv.amount)}</td>
                     <td className="px-3 py-1.5">
                       <span
@@ -163,7 +169,7 @@ export default function Billing() {
                           inv.status === 'paid' ? 'bg-[#e4f1e8] text-[#2f7a53]' : 'bg-surface-2 text-muted'
                         }`}
                       >
-                        {inv.status}
+                        {t(inv.status)}
                       </span>
                     </td>
                     <td className="px-3 py-1.5 text-right">

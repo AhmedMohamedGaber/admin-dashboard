@@ -174,10 +174,10 @@ export const daily: DayPoint[] = Array.from({ length: 120 }, (_, i) => {
 });
 
 export const traffic: { label: string; value: number; color: string }[] = [
-  { label: 'Organic', value: 41, color: 'var(--chart-1)' },
-  { label: 'Referral', value: 23, color: 'var(--chart-2)' },
-  { label: 'Social', value: 18, color: 'var(--chart-3)' },
-  { label: 'Email', value: 12, color: 'var(--chart-4)' },
+  { label: t('Organic'), value: 41, color: 'var(--chart-1)' },
+  { label: t('Referral'), value: 23, color: 'var(--chart-2)' },
+  { label: t('Social'), value: 18, color: 'var(--chart-3)' },
+  { label: t('Email'), value: 12, color: 'var(--chart-4)' },
   { label: 'Paid', value: 6, color: 'var(--chart-5)' },
 ];
 
@@ -190,12 +190,12 @@ export const funnel = [
 ];
 
 export const activity: ActivityItem[] = [
-  { id: 'a1', who: 'Noor Haddad', what: 'upgraded to Pro', when: '2m ago', kind: 'upgrade' },
-  { id: 'a2', who: 'Kofi Mensah', what: 'created the segment "Late Shift"', when: '18m ago', kind: 'segment' },
-  { id: 'a3', who: 'Lena Bauer', what: 'started a Plus trial', when: '41m ago', kind: 'signup' },
-  { id: 'a4', who: 'Milo Rossi', what: 'requested a refund on ORD-7355', when: '1h ago', kind: 'refund' },
-  { id: 'a5', who: 'Yara Ali', what: 'signed up from a referral', when: '2h ago', kind: 'signup' },
-  { id: 'a6', who: 'Payout', what: 'November payout settled — $18,402', when: '5h ago', kind: 'payout' },
+  { id: 'a1', who: 'Noor Haddad', what: t('upgraded to Pro'), when: t('2m ago'), kind: 'upgrade' },
+  { id: 'a2', who: 'Kofi Mensah', what: t('created the segment "Late Shift"'), when: t('18m ago'), kind: 'segment' },
+  { id: 'a3', who: 'Lena Bauer', what: t('started a Plus trial'), when: t('41m ago'), kind: 'signup' },
+  { id: 'a4', who: 'Milo Rossi', what: t('requested a refund on ORD-7355'), when: t('1h ago'), kind: 'refund' },
+  { id: 'a5', who: 'Yara Ali', what: t('signed up from a referral'), when: t('2h ago'), kind: 'signup' },
+  { id: 'a6', who: 'Payout', what: t('November payout settled — $18,402'), when: t('5h ago'), kind: 'payout' },
 ];
 
 /** Cohort retention, percent still active by month since signup. */
@@ -209,9 +209,9 @@ export const cohorts = [
 ];
 
 export const plansBreakdown = [
-  { label: 'Plus', value: 612, color: 'var(--chart-1)' },
-  { label: 'Pro', value: 248, color: 'var(--chart-2)' },
-  { label: 'Free', value: 1380, color: 'var(--chart-6)' },
+  { label: t('Plus'), value: 612, color: 'var(--chart-1)' },
+  { label: t('Pro'), value: 248, color: 'var(--chart-2)' },
+  { label: t('Free'), value: 1380, color: 'var(--chart-6)' },
 ];
 
 /* ---------- team ---------- */
@@ -261,17 +261,17 @@ export type CalendarSeedEvent = {
 
 const CALENDAR_TITLES: { label: string; kind: CalendarSeedEvent['kind']; time: string }[] = [
   { label: t('Weekly standup'), kind: 'team', time: '09:30' },
-  { label: 'Growth review', kind: 'review', time: '10:00' },
-  { label: 'Design critique', kind: 'review', time: '11:30' },
-  { label: 'Support handover', kind: 'call', time: '13:00' },
-  { label: 'Pricing experiment kickoff', kind: 'launch', time: '14:30' },
-  { label: 'Customer call · Northwind', kind: 'call', time: '15:00' },
-  { label: 'Invoice run', kind: 'review', time: '16:00' },
-  { label: 'Retention deep dive', kind: 'review', time: '16:30' },
+  { label: t('Growth review'), kind: 'review', time: '10:00' },
+  { label: t('Design critique'), kind: 'review', time: '11:30' },
+  { label: t('Support handover'), kind: 'call', time: '13:00' },
+  { label: t('Pricing experiment kickoff'), kind: 'launch', time: '14:30' },
+  { label: t('Customer call · Northwind'), kind: 'call', time: '15:00' },
+  { label: t('Invoice run'), kind: 'review', time: '16:00' },
+  { label: t('Retention deep dive'), kind: 'review', time: '16:30' },
   { label: t('Product sync'), kind: 'team', time: '09:00' },
   { label: t('Onboarding session'), kind: 'call', time: '11:00' },
-  { label: 'Release 2.4', kind: 'launch', time: '12:00' },
-  { label: 'Board prep', kind: 'review', time: '17:00' },
+  { label: t('Release 2.4'), kind: 'launch', time: '12:00' },
+  { label: t('Board prep'), kind: 'review', time: '17:00' },
 ];
 
 export const calendarSeed: CalendarSeedEvent[] = (() => {

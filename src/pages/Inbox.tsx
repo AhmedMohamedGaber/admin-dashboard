@@ -149,7 +149,7 @@ export default function Inbox() {
       <div className="grid gap-3 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
         <div className={`overflow-hidden rounded-card border border-line bg-surface shadow-card ${openId ? 'hidden lg:block' : ''}`}>
           <div className="max-h-[620px] overflow-y-auto">
-            {list.length === 0 && <p className="px-4 py-6 text-[12.5px] text-muted">Nothing in {folder} matches that search.</p>}
+            {list.length === 0 && <p className="px-4 py-6 text-[12.5px] text-muted">{tp('Nothing in {folder} matches that search.', { folder: t(folder) })}</p>}
             {list.map((m) => {
               const active = open?.id === m.id;
               return (

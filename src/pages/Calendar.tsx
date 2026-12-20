@@ -27,7 +27,7 @@ const startOfWeek = (d: Date) => {
 };
 
 const KIND: Record<Kind, { label: string; dot: string; chip: string }> = {
-  payment: { label: 'Payment', dot: 'bg-accent', chip: 'bg-accent-soft/60 text-ink' },
+  payment: { label: t('Payment'), dot: 'bg-accent', chip: 'bg-accent-soft/60 text-ink' },
   delivery: { label: t('Delivery'), dot: 'bg-mint', chip: 'bg-mint/70 text-ink' },
   refund: { label: t('Refund'), dot: 'bg-sky', chip: 'bg-sky/70 text-ink' },
   team: { label: t('Team'), dot: 'bg-butter', chip: 'bg-butter/70 text-ink' },
@@ -58,7 +58,7 @@ export default function Calendar({ onNavigate }: { onNavigate?: (r: Route) => vo
         id: `${o.id}-pay`,
         day: iso(paid),
         time: `${String(8 + (i % 10)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`,
-        label: `${kind === 'refund' ? 'Refund' : 'Payment'} · ${o.customer}`,
+        label: tp('{kind} · {customer}', { kind: t(kind === 'refund' ? 'Refund' : 'Payment'), customer: o.customer }),
         kind,
         amount: o.amount,
       });
@@ -163,14 +163,14 @@ export default function Calendar({ onNavigate }: { onNavigate?: (r: Route) => vo
             {creating ? t('Close') : t('New event')}
           </button>
           <div className="flex items-center gap-1 rounded-full bg-surface-2 p-1">
-            {(['month', 'week'] as const).map((v) => (
+            {([['month', 'Month'], ['week', 'Week']] as const).map(([v, label]) => (
               <button
                 key={v}
                 onClick={() => setView(v)}
                 className={`border-0 rounded-full px-3 py-1 text-[12px] font-semibold capitalize ${view === v ? 'bg-surface text-ink shadow-soft' : 'text-muted'}`}
                 aria-pressed={view === v}
               >
-                {v}
+                {t(label)}
               </button>
             ))}
           </div>
@@ -225,7 +225,7 @@ export default function Calendar({ onNavigate }: { onNavigate?: (r: Route) => vo
         </div>
         <div className="rounded-card border border-line bg-surface p-4 shadow-soft">
           <div className="text-[11px] font-semibold uppercase tracking-wide text-muted">{t('Next up')}</div>
-          <div className="mt-1 truncate text-[15px] font-semibold text-ink">{upcoming[0]?.label ?? 'Nothing scheduled'}</div>
+          <div className="mt-1 truncate text-[15px] font-semibold text-ink">{upcoming[0]?.label ?? t('Nothing scheduled')}</div>
           <div className="mt-1 text-[12px] text-muted">{upcoming[0] ? `${upcoming[0].day} · ${upcoming[0].time}` : '—'}</div>
         </div>
       </div>
@@ -276,7 +276,7 @@ export default function Calendar({ onNavigate }: { onNavigate?: (r: Route) => vo
                         {e.time} {e.label}
                       </button>
                     ))}
-                    {list.length > 2 && <span className="px-1 text-[10px] font-semibold text-muted">+{list.length - 2} more</span>}
+                    {list.length > 2 && <span className="px-1 text-[10px] font-semibold text-muted">+{list.length - 2} {t('more')}</span>}
                   </div>
                 </div>
               );

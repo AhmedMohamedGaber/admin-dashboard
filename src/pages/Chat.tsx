@@ -117,7 +117,7 @@ export default function Chat() {
               <div className="min-w-0">
                 <div className="truncate text-[13px] font-semibold text-ink">{active.name}</div>
                 <div className="truncate text-[11.5px] text-muted">
-                  {active.role} · {active.online ? 'online' : t('last seen today')}
+                  {active.role} · {active.online ? t('online') : t('last seen today')}
                 </div>
               </div>
             </div>
