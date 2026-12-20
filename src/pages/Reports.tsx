@@ -193,7 +193,7 @@ export default function Reports() {
                   <tr key={o.id} className="border-t border-line">
                     <td className="px-3 py-1.5 font-semibold text-ink">{o.id}</td>
                     <td className="px-3 py-1.5 text-muted">{o.customer}</td>
-                    <td className="px-3 py-1.5 text-ink">{o.plan}</td>
+                    <td className="px-3 py-1.5 text-ink">{t(o.plan)}</td>
                     <td className="px-3 py-1.5 text-ink">{money(o.amount)}</td>
                     <td className="px-3 py-1.5">
                       <span className={`chip chip-${o.status} rounded-full px-2 py-0.5 text-[11px] font-semibold`}>

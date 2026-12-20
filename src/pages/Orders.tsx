@@ -304,7 +304,7 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
                         </div>
                       </div>
                     </td>
-                    <td className="hide-sm">{o.plan}</td>
+                    <td className="hide-sm">{t(o.plan)}</td>
                     <td className="num">{money(o.amount)}</td>
                     <td>
                       <Chip tone={o.status}>{t(o.status)}</Chip>
