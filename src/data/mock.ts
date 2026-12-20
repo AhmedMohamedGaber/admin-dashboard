@@ -260,18 +260,18 @@ export type CalendarSeedEvent = {
 };
 
 const CALENDAR_TITLES: { label: string; kind: CalendarSeedEvent['kind']; time: string }[] = [
-  { label: t('Weekly standup'), kind: 'team', time: '09:30' },
-  { label: t('Growth review'), kind: 'review', time: '10:00' },
-  { label: t('Design critique'), kind: 'review', time: '11:30' },
-  { label: t('Support handover'), kind: 'call', time: '13:00' },
-  { label: t('Pricing experiment kickoff'), kind: 'launch', time: '14:30' },
-  { label: t('Customer call · Northwind'), kind: 'call', time: '15:00' },
-  { label: t('Invoice run'), kind: 'review', time: '16:00' },
-  { label: t('Retention deep dive'), kind: 'review', time: '16:30' },
-  { label: t('Product sync'), kind: 'team', time: '09:00' },
-  { label: t('Onboarding session'), kind: 'call', time: '11:00' },
-  { label: t('Release 2.4'), kind: 'launch', time: '12:00' },
-  { label: t('Board prep'), kind: 'review', time: '17:00' },
+  { label: 'Weekly standup', kind: 'team', time: '09:30' },
+  { label: 'Growth review', kind: 'review', time: '10:00' },
+  { label: 'Design critique', kind: 'review', time: '11:30' },
+  { label: 'Support handover', kind: 'call', time: '13:00' },
+  { label: 'Pricing experiment kickoff', kind: 'launch', time: '14:30' },
+  { label: 'Customer call · Northwind', kind: 'call', time: '15:00' },
+  { label: 'Invoice run', kind: 'review', time: '16:00' },
+  { label: 'Retention deep dive', kind: 'review', time: '16:30' },
+  { label: 'Product sync', kind: 'team', time: '09:00' },
+  { label: 'Onboarding session', kind: 'call', time: '11:00' },
+  { label: 'Release 2.4', kind: 'launch', time: '12:00' },
+  { label: 'Board prep', kind: 'review', time: '17:00' },
 ];
 
 export const calendarSeed: CalendarSeedEvent[] = (() => {

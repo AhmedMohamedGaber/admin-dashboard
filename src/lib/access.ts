@@ -7,6 +7,7 @@
 
 import type { Role } from '../store';
 import { t, tp } from '../i18n';
+import { AR } from '../i18n-ar';
 
 export const ROUTE_CAP: Record<string, string> = {
   orders: 'orders.view',
@@ -58,6 +59,12 @@ export function routeLabel(route: string): string {
   };
   return t(labels[route] ?? route);
 }
+
+/** A stored role name may be an English key or an Arabic name written by an older seed.
+ *  This maps either back to the key, so the seed can hold keys and every render can
+ *  translate, while a value already stored in the browser still lands on the same role. */
+const ROLE_REVERSE = new Map(Object.entries(AR).map(([en, ar]) => [ar, en]));
+export const roleKey = (name: string): string => ROLE_REVERSE.get(name) ?? name;
 
 /** One sentence a page can show when a role cannot use an action, so a disabled
  *  control always says why instead of doing nothing. */

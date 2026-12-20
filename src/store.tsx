@@ -60,44 +60,44 @@ export type BoardColumn = { id: string; title: string; cards: BoardCard[] };
 const seedBoard: BoardColumn[] = [
   {
     id: 'backlog',
-    title: t('Backlog'),
+    title: 'Backlog',
     cards: [
-      { id: 'K-101', title: t('Split settings into four sub-pages'), tag: 'build', assignee: 'Noor Haddad', due: '2026-12-22' },
-      { id: 'K-102', title: t('Draft the billing empty state'), tag: 'copy', assignee: 'Lena Bauer' },
-      { id: 'K-103', title: t('Interview five churned accounts'), tag: 'research', assignee: 'Milo Rossi', due: '2026-12-28' },
+      { id: 'K-101', title: 'Split settings into four sub-pages', tag: 'build', assignee: 'Noor Haddad', due: '2026-12-22' },
+      { id: 'K-102', title: 'Draft the billing empty state', tag: 'copy', assignee: 'Lena Bauer' },
+      { id: 'K-103', title: 'Interview five churned accounts', tag: 'research', assignee: 'Milo Rossi', due: '2026-12-28' },
     ],
   },
   {
     id: 'design',
-    title: t('Design'),
+    title: 'Design',
     cards: [
-      { id: 'K-201', title: t('Calendar week view, compact density'), tag: 'design', assignee: 'Yara Ali' },
-      { id: 'K-202', title: t('Kanban card anatomy'), tag: 'design', assignee: 'Yara Ali', due: '2026-12-19' },
+      { id: 'K-201', title: 'Calendar week view, compact density', tag: 'design', assignee: 'Yara Ali' },
+      { id: 'K-202', title: 'Kanban card anatomy', tag: 'design', assignee: 'Yara Ali', due: '2026-12-19' },
     ],
   },
   {
     id: 'build',
-    title: t('In build'),
+    title: 'In build',
     cards: [
-      { id: 'K-301', title: t('Drag and drop persistence'), tag: 'build', assignee: 'Noor Haddad', due: '2026-12-18' },
-      { id: 'K-302', title: t('Invoice print layout'), tag: 'build', assignee: 'Owen Blake' },
-      { id: 'K-303', title: t('Fix avatar stack overflow'), tag: 'bug', assignee: 'Marta Silva' },
+      { id: 'K-301', title: 'Drag and drop persistence', tag: 'build', assignee: 'Noor Haddad', due: '2026-12-18' },
+      { id: 'K-302', title: 'Invoice print layout', tag: 'build', assignee: 'Owen Blake' },
+      { id: 'K-303', title: 'Fix avatar stack overflow', tag: 'bug', assignee: 'Marta Silva' },
     ],
   },
   {
     id: 'review',
-    title: t('In review'),
+    title: 'In review',
     cards: [
-      { id: 'K-401', title: t('Tailwind token mapping'), tag: 'build', assignee: 'Deniz Aydin', due: '2026-12-17' },
-      { id: 'K-402', title: t('README routes table'), tag: 'copy', assignee: 'Clara Moreau' },
+      { id: 'K-401', title: 'Tailwind token mapping', tag: 'build', assignee: 'Deniz Aydin', due: '2026-12-17' },
+      { id: 'K-402', title: 'README routes table', tag: 'copy', assignee: 'Clara Moreau' },
     ],
   },
   {
     id: 'shipped',
-    title: t('Shipped'),
+    title: 'Shipped',
     cards: [
-      { id: 'K-501', title: t('Inbox tray for notifications'), tag: 'design', assignee: 'Yara Ali' },
-      { id: 'K-502', title: t('Sign-in mark and favicon'), tag: 'design', assignee: 'Noor Haddad' },
+      { id: 'K-501', title: 'Inbox tray for notifications', tag: 'design', assignee: 'Yara Ali' },
+      { id: 'K-502', title: 'Sign-in mark and favicon', tag: 'design', assignee: 'Noor Haddad' },
     ],
   },
 ];
@@ -482,23 +482,23 @@ export type Role = {
 
 const seedRoles: Role[] = [
   {
-    id: 'R-01', name: t('Owner'), description: t('The account holder, every permission, cannot be edited'), members: 1, locked: true,
+    id: 'R-01', name: 'Owner', description: 'The account holder, every permission, cannot be edited', members: 1, locked: true,
     perms: ['orders.view', 'orders.edit', 'orders.delete', 'customers.view', 'customers.edit', 'products.view', 'products.edit', 'invoices.view', 'invoices.refund', 'team.view', 'team.edit', 'settings.view', 'settings.edit', 'workspace.write'],
   },
   {
-    id: 'R-02', name: t('Admin'), description: t('Runs the store day to day, everything except billing and roles'), members: 2, locked: false,
+    id: 'R-02', name: 'Admin', description: 'Runs the store day to day, everything except billing and roles', members: 2, locked: false,
     perms: ['orders.view', 'orders.edit', 'orders.delete', 'customers.view', 'customers.edit', 'products.view', 'products.edit', 'invoices.view', 'invoices.refund', 'team.view', 'workspace.write'],
   },
   {
-    id: 'R-03', name: t('Editor'), description: t('Catalogue and content, no money and no people'), members: 4, locked: false,
+    id: 'R-03', name: 'Editor', description: 'Catalogue and content, no money and no people', members: 4, locked: false,
     perms: ['products.view', 'products.edit', 'orders.view', 'workspace.write'],
   },
   {
-    id: 'R-04', name: t('Support'), description: t('Answers customers, reads orders, never deletes'), members: 3, locked: false,
+    id: 'R-04', name: 'Support', description: 'Answers customers, reads orders, never deletes', members: 3, locked: false,
     perms: ['orders.view', 'customers.view', 'customers.edit', 'invoices.view'],
   },
   {
-    id: 'R-05', name: t('Viewer'), description: t('Read only, for finance and auditors'), members: 2, locked: false,
+    id: 'R-05', name: 'Viewer', description: 'Read only, for finance and auditors', members: 2, locked: false,
     perms: ['orders.view', 'customers.view', 'products.view', 'invoices.view'],
   },
 ];

@@ -1,4 +1,4 @@
-import { deniedReason } from '../lib/access';
+import { deniedReason, roleKey } from '../lib/access';
 import { useMemo, useState } from 'react';
 import { useStore } from '../store';
 import { count, num, t, tp } from '../i18n';
@@ -127,14 +127,14 @@ export default function Roles() {
             >
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-[13px] font-semibold text-ink">
-                  {r.name}
+                  {t(roleKey(r.name))}
                   {r.locked && <span className="ml-1.5 text-[10.5px] font-semibold uppercase tracking-wide text-muted">{t('locked')}</span>}
                 </span>
                 <span className="shrink-0 text-[11.5px] text-muted">
                   {count(r.members, PERSON_NOUN)}
                 </span>
               </div>
-              <div className="mt-0.5 text-[11.5px] text-muted">{r.description}</div>
+              <div className="mt-0.5 text-[11.5px] text-muted">{t(r.description)}</div>
               <div className="mt-1 text-[11px] font-semibold text-accent">
                 {tp('{n} of {total} permissions', { n: num(r.perms.length), total: num(ALL_PERMS.length) })}
               </div>
@@ -146,8 +146,8 @@ export default function Roles() {
           <div className="min-w-0 rounded-[18px] border border-line bg-surface p-3">
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
               <div>
-                <div className="text-[15px] font-bold text-ink">{active.name}</div>
-                <div className="text-[11.5px] text-muted">{active.description}</div>
+                <div className="text-[15px] font-bold text-ink">{t(roleKey(active.name))}</div>
+                <div className="text-[11.5px] text-muted">{t(active.description)}</div>
               </div>
               <div className="text-[11.5px] text-muted">
                 {active.locked ? t('Locked: the owner always holds every permission') : t('Click a permission to grant or remove it')}

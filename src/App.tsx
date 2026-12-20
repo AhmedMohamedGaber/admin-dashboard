@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useState } from 'react';
 import { AppProvider, useStore } from './store';
+import { roleKey } from './lib/access';
 import { PageSkeleton, ToastHost } from './components/ui';
 import CommandPalette from './components/CommandPalette';
 import Breadcrumbs from './components/Breadcrumbs';
@@ -537,7 +538,7 @@ function Shell() {
                 <select value={role} onChange={(e) => setRole(e.target.value)} aria-label={t('Signed in as')}>
                   {roles.map((r) => (
                     <option key={r.id} value={r.name}>
-                      {t(r.name)}
+                      {t(roleKey(r.name))}
                     </option>
                   ))}
                 </select>

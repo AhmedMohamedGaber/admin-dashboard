@@ -79,7 +79,7 @@ export default function Kanban() {
             }}
           >
             <header className="mb-2 flex items-center justify-between px-1">
-              <h2 className="text-[12.5px] font-semibold uppercase tracking-wide text-ink-soft">{col.title}</h2>
+              <h2 className="text-[12.5px] font-semibold uppercase tracking-wide text-ink-soft">{t(col.title)}</h2>
               <span className="rounded-full bg-surface px-2 py-0.5 text-[11px] font-semibold text-muted">{col.cards.length}</span>
             </header>
 
@@ -105,7 +105,7 @@ export default function Kanban() {
                     <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${TAG[card.tag]}`}>{t(card.tag)}</span>
                     <span className="text-[10.5px] font-semibold text-muted">{card.id}</span>
                   </div>
-                  <p className="text-[12.5px] font-medium leading-snug text-ink">{card.title}</p>
+                  <p className="text-[12.5px] font-medium leading-snug text-ink">{t(card.title)}</p>
                   <div className="mt-2 flex items-center justify-between">
                     <span className="flex items-center gap-1.5 text-[11px] text-muted">
                       <span className="grid h-5 w-5 place-items-center rounded-full bg-sidebar/70 text-[9px] font-bold text-ink">{initials(card.assignee)}</span>

@@ -135,15 +135,17 @@ export function money(value: number): string {
     maximumFractionDigits: 2,
   }).format(value);
   /* A non-breaking space keeps the currency mark on the same line as the figure in
-   * Arabic, where the sign follows the number. */
-  return current === 'ar' ? `${figure}\u00A0$` : `$${figure}`;
+   * Arabic, where the sign follows the number. The whole amount is wrapped in an
+   * isolate: without it the neutral "$" jumps to the other side of the number
+   * depending on the words around it, and the same page shows two money shapes. */
+  return current === 'ar' ? `\u2066${figure}\u00A0$\u2069` : `$${figure}`;
 }
 
 /** The same amount where space is tight: $1.2k / ١٫٢ ألف */
 export function moneyCompact(value: number): string {
   if (current === 'ar') {
-    if (Math.abs(value) >= 1000) return `${num(value / 1000, { maximumFractionDigits: 1 })} ألف $`;
-    return `${num(Math.round(value))} $`;
+    if (Math.abs(value) >= 1000) return `\u2066${num(value / 1000, { maximumFractionDigits: 1 })} ألف $\u2069`;
+    return `\u2066${num(Math.round(value))} $\u2069`;
   }
   return value >= 1000 ? `$${(value / 1000).toFixed(1)}k` : `$${Math.round(value)}`;
 }
@@ -191,10 +193,6 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem('gaberx-mail-v1');
       localStorage.removeItem('gaberx-chat-v1');
       localStorage.removeItem('gaberx-notifs-v1');
-      /* The board and the calendar also seed their titles as words, so they are dropped
-       * for the same reason: a stored Arabic column title must not survive into English. */
-      localStorage.removeItem('gaberx-board-v1');
-      localStorage.removeItem('gaberx-events-v1');
       localStorage.setItem(KEY, l);
     } catch {
       /* private mode: the reload still reads the default */

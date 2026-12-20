@@ -211,7 +211,7 @@ export default function Inbox() {
                 ))}
               </div>
               <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3">
-                <span className="rounded-full bg-surface-2 px-2.5 py-1 text-[11px] font-semibold text-muted">{open.folder}</span>
+                <span className="rounded-full bg-surface-2 px-2.5 py-1 text-[11px] font-semibold text-muted">{t(open.folder)}</span>
                 {open.unread ? (
                   <span className="rounded-full bg-accent-soft/60 px-2.5 py-1 text-[11px] font-semibold text-ink">{t('unread')}</span>
                 ) : (
