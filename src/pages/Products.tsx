@@ -5,7 +5,9 @@ import DataTable, { type Column } from '../components/DataTable';
 import Thumb from '../components/Thumb';
 import BestSellers from '../components/BestSellers';
 import { useStore, type Product, type ProductStatus } from '../store';
-import { money } from '../lib/money';
+import { count, money, num, t, tp, type CountForms } from '../i18n';
+
+const PRODUCT_NOUN: CountForms = { en: ['product', 'products'], ar: ['منتج', 'منتجان', 'منتجات', 'منتجاً'] };
 
 const STATUSES = ['all', 'active', 'draft', 'archived'] as const;
 type StatusFilter = (typeof STATUSES)[number];
@@ -48,7 +50,7 @@ export default function Products() {
     return [...map.entries()]
       .map(([id, value]) => {
         const p = products.find((x) => x.id === id);
-        return { id, name: p?.name ?? 'Removed product', image: p?.image, value: Math.round(value * 100) / 100 };
+        return { id, name: p?.name ?? t('Removed product'), image: p?.image, value: Math.round(value * 100) / 100 };
       })
       .sort((a, b) => b.value - a.value)
       .slice(0, 5);
@@ -69,16 +71,16 @@ export default function Products() {
 
   const save = (e: React.FormEvent) => {
     e.preventDefault();
-    if (draft.name.trim().length < 2) return setError('A product needs a name.');
-    if (!(draft.price >= 0)) return setError('Price cannot be negative.');
-    const payload = { ...draft, name: draft.name.trim(), category: draft.category.trim() || 'Uncategorised' };
+    if (draft.name.trim().length < 2) return setError(t('A product needs a name.'));
+    if (!(draft.price >= 0)) return setError(t('Price cannot be negative.'));
+    const payload = { ...draft, name: draft.name.trim(), category: draft.category.trim() || t('Uncategorised') };
     if (editing) {
       updateProduct(editing.id, payload);
-      toast(`${payload.name} updated. Orders and invoices that sell it now read the new details.`);
+      toast(tp('{name} updated. Orders and invoices that sell it now read the new details.', { name: payload.name }));
       setEditing(null);
     } else {
       addProduct(payload);
-      toast(`${payload.name} added to the catalogue.`);
+      toast(tp('{name} added to the catalogue.', { name: payload.name }));
       setCreating(false);
     }
   };
@@ -86,7 +88,7 @@ export default function Products() {
   const columns: Column<Product>[] = [
     {
       key: 'name',
-      header: 'Product',
+      header: t('Product'),
       value: (p) => p.name,
       render: (p) => (
         <span className="cell-with-thumb">
@@ -98,16 +100,16 @@ export default function Products() {
         </span>
       ),
     },
-    { key: 'category', header: 'Category', value: (p) => p.category },
-    { key: 'price', header: 'Price', value: (p) => p.price, align: 'end', render: (p) => money(p.price) },
+    { key: 'category', header: t('Category'), value: (p) => p.category },
+    { key: 'price', header: t('Price'), value: (p) => p.price, align: 'end', render: (p) => money(p.price) },
     {
       key: 'stock',
-      header: 'Stock',
+      header: t('Stock'),
       value: (p) => p.stock,
       align: 'end',
-      render: (p) => (p.stock === 0 ? <span className="stock-out">Out of stock</span> : p.stock.toLocaleString('en-US')),
+      render: (p) => (p.stock === 0 ? <span className="stock-out">{t('Out of stock')}</span> : num(p.stock)),
     },
-    { key: 'status', header: 'Status', value: (p) => p.status, render: (p) => <Chip tone={p.status}>{p.status}</Chip> },
+    { key: 'status', header: t('Status'), value: (p) => p.status, render: (p) => <Chip tone={p.status}>{t(p.status)}</Chip> },
     {
       key: 'actions',
       header: '',
@@ -117,21 +119,17 @@ export default function Products() {
           <button
             className="link-btn"
             onClick={() => openEdit(p)}
-            aria-label={`Edit ${p.name}`}
+            aria-label={tp('Edit {name}', { name: p.name })}
             disabled={!canEdit}
             title={canEdit ? undefined : deniedReason(role, 'products.edit', 'edit products')}
-          >
-            Edit
-          </button>
+          >{t('Edit')}</button>
           <button
             className="link-btn"
             onClick={() => setPendingDelete(p)}
-            aria-label={`Delete ${p.name}`}
+            aria-label={tp('Delete {name}', { name: p.name })}
             disabled={!canEdit}
             title={canEdit ? undefined : deniedReason(role, 'products.edit', 'delete products')}
-          >
-            Delete
-          </button>
+          >{t('Delete')}</button>
         </span>
       ),
     },
@@ -140,16 +138,16 @@ export default function Products() {
   const form = (
     <form onSubmit={save} noValidate className="order-form">
       <label className="field">
-        <span>Name</span>
-        <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="Aurora Headphones" />
+        <span>{t('Name')}</span>
+        <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder={t('Aurora Headphones')} />
       </label>
       <div className="field-row">
         <label className="field">
-          <span>Category</span>
-          <input value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })} placeholder="Audio" />
+          <span>{t('Category')}</span>
+          <input value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })} placeholder={t('Audio')} />
         </label>
         <label className="field">
-          <span>Price (USD)</span>
+          <span>{t('Price (USD)')}</span>
           <input
             type="number"
             min={0}
@@ -161,7 +159,7 @@ export default function Products() {
       </div>
       <div className="field-row">
         <label className="field">
-          <span>Stock</span>
+          <span>{t('Stock')}</span>
           <input
             type="number"
             min={0}
@@ -170,7 +168,7 @@ export default function Products() {
           />
         </label>
         <label className="field">
-          <span>Status</span>
+          <span>{t('Status')}</span>
           <select value={draft.status} onChange={(e) => setDraft({ ...draft, status: e.target.value as ProductStatus })}>
             {(['active', 'draft', 'archived'] as const).map((s) => (
               <option key={s} value={s}>
@@ -189,11 +187,9 @@ export default function Products() {
             setCreating(false);
             setEditing(null);
           }}
-        >
-          Cancel
-        </button>
+        >{t('Cancel')}</button>
         <button type="submit" className="btn primary">
-          {editing ? 'Save product' : 'Add product'}
+          {editing ? t('Save product') : t('Add product')}
         </button>
       </div>
     </form>
@@ -203,9 +199,9 @@ export default function Products() {
     <div className="page">
       <div className="page-head">
         <div>
-          <h1 className="page-title">Products</h1>
+          <h1 className="page-title">{t('Products')}</h1>
           <p className="page-sub">
-            {rows.length} of {products.length} items in the catalogue
+            {tp('{shown} of {total} items in the catalogue', { shown: num(rows.length), total: num(products.length) })}
           </p>
         </div>
         <button
@@ -213,22 +209,20 @@ export default function Products() {
           onClick={openCreate}
           disabled={!canEdit}
           title={canEdit ? undefined : deniedReason(role, 'products.edit', 'create or edit products')}
-        >
-          New product
-        </button>
+        >{t('New product')}</button>
       </div>
 
       <div className="stat-grid three">
-        <div className="stat tone-sage"><Stat label="In stock" value={inStock} /></div>
-        <div className="stat tone-butter"><Stat label="Low stock" value={lowStock} /></div>
-        <div className="stat tone-peach"><Stat label="Out of stock" value={outOfStock} /></div>
+        <div className="stat tone-sage"><Stat label={t('In stock')} value={inStock} /></div>
+        <div className="stat tone-butter"><Stat label={t('Low stock')} value={lowStock} /></div>
+        <div className="stat tone-peach"><Stat label={t('Out of stock')} value={outOfStock} /></div>
       </div>
 
       <BestSellers
-        title="Best sellers"
-        finding="Ranked by what the orders in this browser actually sold."
+        title={t('Best sellers')}
+        finding={t('Ranked by what the orders in this browser actually sold.')}
         total={topTotal}
-        totalLabel="from five products"
+        totalLabel={t('from five products')}
         items={topSellers}
         tone="tone-peach"
       />
@@ -239,16 +233,16 @@ export default function Products() {
           columns={columns}
           rowId={(p) => p.id}
           searchFields={(p) => `${p.name} ${p.id} ${p.category} ${p.status}`}
-          searchPlaceholder="Search product, ID or category"
+          searchPlaceholder={t('Search product, ID or category')}
           pageSize={10}
           csvName="gaberx-products.csv"
-          emptyTitle="No products match that filter"
-          emptyBody="Switch the status filter back to All, or clear the search."
+          emptyTitle={t('No products match that filter')}
+          emptyBody={t('Switch the status filter back to All, or clear the search.')}
           toolbar={
             <div className="segmented">
               {STATUSES.map((s) => (
                 <button key={s} className={status === s ? 'on' : ''} onClick={() => setStatus(s)}>
-                  {s === 'all' ? 'All' : s}
+                  {s === 'all' ? t('All') : t(s)}
                 </button>
               ))}
             </div>
@@ -259,13 +253,11 @@ export default function Products() {
                 className="btn small"
                 onClick={() => {
                   ids.forEach((id) => updateProduct(id, { status: 'draft' }));
-                  toast(`${ids.length} products set to draft.`);
+                  toast(tp('{n} products set to draft.', { n: count(ids.length, PRODUCT_NOUN) }));
                   clear();
                 }}
-              >
-                Move to draft
-              </button>
-              <button className="btn small" onClick={clear}>Clear</button>
+              >{t('Move to draft')}</button>
+              <button className="btn small" onClick={clear}>{t('Clear')}</button>
             </>
           )}
         />
@@ -273,7 +265,7 @@ export default function Products() {
 
       <Modal
         open={creating || !!editing}
-        title={editing ? `Edit ${editing.name}` : 'New product'}
+        title={editing ? tp('Edit {name}', { name: editing.name }) : t('New product')}
         onClose={() => {
           setCreating(false);
           setEditing(null);
@@ -284,30 +276,25 @@ export default function Products() {
 
       <Modal
         open={!!pendingDelete}
-        title="Delete this product?"
+        title={t('Delete this product?')}
         onClose={() => setPendingDelete(null)}
         footer={
           <div className="confirm-actions">
-            <button className="btn" onClick={() => setPendingDelete(null)}>
-              Keep it
-            </button>
+            <button className="btn" onClick={() => setPendingDelete(null)}>{t('Keep it')}</button>
             <button
               className="btn primary"
               onClick={() => {
                 if (!pendingDelete) return;
                 deleteProduct(pendingDelete.id);
-                toast(`${pendingDelete.name} removed from the catalogue. Orders that sold it keep their total.`);
+                toast(tp('{name} removed from the catalogue. Orders that sold it keep their total.', { name: pendingDelete.name }));
                 setPendingDelete(null);
               }}
-            >
-              Delete product
-            </button>
+            >{t('Delete product')}</button>
           </div>
         }
       >
         <p>
-          {pendingDelete?.name} leaves the catalogue. Orders and invoices that already sold it stay, and the invoice line
-          reads “Removed product” from then on.
+          {tp('{name} leaves the catalogue. Orders and invoices that already sold it stay, and the invoice line reads “Removed product” from then on.', { name: pendingDelete?.name ?? '' })}
         </p>
       </Modal>
     </div>

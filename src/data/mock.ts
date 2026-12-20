@@ -2,6 +2,7 @@
 
 import { productPhotos } from '../assets/productPhotos';
 import { portraitList } from '../assets/portraits';
+import { t } from '../i18n';
 
 export type Plan = 'Free' | 'Plus' | 'Pro';
 export type Status = 'active' | 'trialing' | 'past_due' | 'churned';
@@ -173,44 +174,44 @@ export const daily: DayPoint[] = Array.from({ length: 120 }, (_, i) => {
 });
 
 export const traffic: { label: string; value: number; color: string }[] = [
-  { label: 'Organic', value: 41, color: 'var(--chart-1)' },
-  { label: 'Referral', value: 23, color: 'var(--chart-2)' },
-  { label: 'Social', value: 18, color: 'var(--chart-3)' },
-  { label: 'Email', value: 12, color: 'var(--chart-4)' },
+  { label: t('Organic'), value: 41, color: 'var(--chart-1)' },
+  { label: t('Referral'), value: 23, color: 'var(--chart-2)' },
+  { label: t('Social'), value: 18, color: 'var(--chart-3)' },
+  { label: t('Email'), value: 12, color: 'var(--chart-4)' },
   { label: 'Paid', value: 6, color: 'var(--chart-5)' },
 ];
 
 export const funnel = [
-  { label: 'Visited pricing', value: 18420 },
-  { label: 'Started trial', value: 6120 },
-  { label: 'Added a payment method', value: 2840 },
-  { label: 'Converted to Plus', value: 1490 },
-  { label: 'Upgraded to Pro', value: 412 },
+  { label: t('Visited pricing'), value: 18420 },
+  { label: t('Started trial'), value: 6120 },
+  { label: t('Added a payment method'), value: 2840 },
+  { label: t('Converted to Plus'), value: 1490 },
+  { label: t('Upgraded to Pro'), value: 412 },
 ];
 
 export const activity: ActivityItem[] = [
-  { id: 'a1', who: 'Noor Haddad', what: 'upgraded to Pro', when: '2m ago', kind: 'upgrade' },
-  { id: 'a2', who: 'Kofi Mensah', what: 'created the segment "Late Shift"', when: '18m ago', kind: 'segment' },
-  { id: 'a3', who: 'Lena Bauer', what: 'started a Plus trial', when: '41m ago', kind: 'signup' },
-  { id: 'a4', who: 'Milo Rossi', what: 'requested a refund on ORD-7355', when: '1h ago', kind: 'refund' },
-  { id: 'a5', who: 'Yara Ali', what: 'signed up from a referral', when: '2h ago', kind: 'signup' },
-  { id: 'a6', who: 'Payout', what: 'November payout settled — $18,402', when: '5h ago', kind: 'payout' },
+  { id: 'a1', who: 'Noor Haddad', what: t('upgraded to Pro'), when: t('2m ago'), kind: 'upgrade' },
+  { id: 'a2', who: 'Kofi Mensah', what: t('created the segment "Late Shift"'), when: t('18m ago'), kind: 'segment' },
+  { id: 'a3', who: 'Lena Bauer', what: t('started a Plus trial'), when: t('41m ago'), kind: 'signup' },
+  { id: 'a4', who: 'Milo Rossi', what: t('requested a refund on ORD-7355'), when: t('1h ago'), kind: 'refund' },
+  { id: 'a5', who: 'Yara Ali', what: t('signed up from a referral'), when: t('2h ago'), kind: 'signup' },
+  { id: 'a6', who: 'Payout', what: t('November payout settled — $18,402'), when: t('5h ago'), kind: 'payout' },
 ];
 
 /** Cohort retention, percent still active by month since signup. */
 export const cohorts = [
-  { cohort: 'Jun 2026', size: 1240, retention: [100, 72, 61, 55, 51, 48] },
-  { cohort: 'Jul 2026', size: 1580, retention: [100, 75, 64, 58, 53, 0] },
-  { cohort: 'Aug 2026', size: 1710, retention: [100, 78, 67, 60, 0, 0] },
-  { cohort: 'Sep 2026', size: 1930, retention: [100, 74, 63, 0, 0, 0] },
-  { cohort: 'Oct 2026', size: 2110, retention: [100, 80, 0, 0, 0, 0] },
-  { cohort: 'Nov 2026', size: 2240, retention: [100, 0, 0, 0, 0, 0] },
+  { cohort: t('Jun 2026'), size: 1240, retention: [100, 72, 61, 55, 51, 48] },
+  { cohort: t('Jul 2026'), size: 1580, retention: [100, 75, 64, 58, 53, 0] },
+  { cohort: t('Aug 2026'), size: 1710, retention: [100, 78, 67, 60, 0, 0] },
+  { cohort: t('Sep 2026'), size: 1930, retention: [100, 74, 63, 0, 0, 0] },
+  { cohort: t('Oct 2026'), size: 2110, retention: [100, 80, 0, 0, 0, 0] },
+  { cohort: t('Nov 2026'), size: 2240, retention: [100, 0, 0, 0, 0, 0] },
 ];
 
 export const plansBreakdown = [
-  { label: 'Plus', value: 612, color: 'var(--chart-1)' },
-  { label: 'Pro', value: 248, color: 'var(--chart-2)' },
-  { label: 'Free', value: 1380, color: 'var(--chart-6)' },
+  { label: t('Plus'), value: 612, color: 'var(--chart-1)' },
+  { label: t('Pro'), value: 248, color: 'var(--chart-2)' },
+  { label: t('Free'), value: 1380, color: 'var(--chart-6)' },
 ];
 
 /* ---------- team ---------- */

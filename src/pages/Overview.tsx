@@ -6,12 +6,12 @@ import { Donut, LineChart } from '../components/charts';
 import { activity, customers, daily, orders, plansBreakdown, traffic } from '../data/mock';
 import type { Route } from '../App';
 import { useStore } from '../store';
-import { money, moneyCompact } from '../lib/money';
+import { fmtDayMonth, fmtTime12, fmtWeekdayDayMonth, fmtWeekdayLong, fmtWeekdayShort, getLang, money, moneyCompact, num, t, tp } from '../i18n';
 
 const RANGES = [
-  { value: '7', label: '7d' },
-  { value: '30', label: '30d' },
-  { value: '90', label: '90d' },
+  { value: '7', label: t('7d') },
+  { value: '30', label: t('30d') },
+  { value: '90', label: t('90d') },
 ] as const;
 
 
@@ -26,7 +26,7 @@ export default function Overview({ onNavigate }: { onNavigate: (r: Route) => voi
     () =>
       window.map((d, i) =>
         i % Math.max(1, Math.floor(window.length / 6)) === 0
-          ? new Date(d.date).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })
+          ? fmtDayMonth(new Date(d.date))
           : '',
       ),
     [window],
@@ -51,40 +51,46 @@ export default function Overview({ onNavigate }: { onNavigate: (r: Route) => voi
     return Math.max(a, days);
   }, 0);
   const bars = last7.map((d) => ({
-    label: new Date(d.date).toLocaleDateString('en-US', { weekday: 'short' }),
+    label: fmtWeekdayShort(new Date(d.date)),
     value: d.revenue,
     display: moneyCompact(d.revenue),
   }));
-  const pct = (a: number, b: number) => `${(b === 0 ? 0 : ((a - b) / b) * 100).toFixed(1)}%`;
+  const pct = (a: number, b: number) =>
+    `${num(b === 0 ? 0 : ((a - b) / b) * 100, { maximumFractionDigits: 1 })}%`;
 
   const prevWindow = daily.slice(-2 * Number(range), -Number(range));
   const prevRevenue = prevWindow.reduce((a, d) => a + d.revenue, 0);
   const deltaPct = prevRevenue ? ((revenue - prevRevenue) / prevRevenue) * 100 : 0;
   const avgDay = revenue / window.length;
   const bestDay = window.reduce((a, d) => (d.revenue > a.revenue ? d : a), window[0]);
-  const bestLabel = new Date(bestDay.date).toLocaleDateString('en-US', { weekday: 'long' });
+  const bestLabel = fmtWeekdayLong(new Date(bestDay.date));
   const paidOrders = orders.filter((o) => o.status === 'paid');
   const avgOrder = paidOrders.length
     ? paidOrders.reduce((a, o) => a + o.amount, 0) / paidOrders.length
     : 0;
-  const dayLabel = new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' });
+  const dayLabel = fmtWeekdayDayMonth(new Date());
   const story = {
-    eyebrow: `${dayLabel} · last ${range} days`,
-    caption: `Revenue net of refunds, day by day, for the last ${range} days.`,
+    eyebrow: tp('{day} · last {range} days', { day: dayLabel, range: num(Number(range)) }),
+    caption: tp('Revenue net of refunds, day by day, for the last {range} days.', { range: num(Number(range)) }),
     figure: revenue,
-    deltaValue: `${deltaPct >= 0 ? '+' : ''}${deltaPct.toFixed(1)}%`,
+    deltaValue: `${deltaPct >= 0 ? (getLang() === 'ar' ? '' : '+') : '−'}${num(Math.abs(deltaPct), { maximumFractionDigits: 1 })}%`,
     deltaUp: deltaPct >= 0,
-    deltaNote: `on the previous ${range} days`,
+    deltaNote: tp('on the previous {range} days', { range: num(Number(range)) }),
     points: window.map((d) => ({ date: d.date, value: d.revenue })),
     facts: [
-      { label: 'Paid orders', value: Math.round(revenue / (avgOrder || 1)).toLocaleString('en-US') },
-      { label: 'Average order', value: money(avgOrder) },
-      { label: 'Best day', value: `${bestLabel} · ${money(bestDay.revenue)}` },
-      { label: 'Against target', value: `${Math.round((revenue / target) * 100)}%` },
+      { label: t('Paid orders'), value: num(Math.round(revenue / (avgOrder || 1))) },
+      { label: t('Average order'), value: money(avgOrder) },
+      { label: t('Best day'), value: `${bestLabel} · ${money(bestDay.revenue)}` },
+      { label: t('Against target'), value: `${num(Math.round((revenue / target) * 100))}%` },
     ],
-    sentence: `Sales averaged ${money(avgDay)} a day and closed ${Math.abs(deltaPct).toFixed(1)}% ${
-      deltaPct >= 0 ? 'ahead of' : 'behind'
-    } the previous ${range} days; ${bestLabel} did the most at ${money(bestDay.revenue)}.`,
+    sentence: tp('Sales averaged {avg} a day and closed {pct}% {dir} the previous {range} days; {day} did the most at {best}.', {
+      avg: money(avgDay),
+      pct: num(Math.abs(deltaPct), { maximumFractionDigits: 1 }),
+      dir: deltaPct >= 0 ? t('ahead of') : t('behind'),
+      range: num(Number(range)),
+      day: bestLabel,
+      best: money(bestDay.revenue),
+    }),
   };
 
 
@@ -93,9 +99,9 @@ export default function Overview({ onNavigate }: { onNavigate: (r: Route) => voi
     <div className="page">
       <div className="page-head">
         <div>
-          <h1 className="page-title">Overview</h1>
+          <h1 className="page-title">{t('Overview')}</h1>
           <p className="page-sub">
-            Updated {new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })} · the range picker on the right drives every card below
+            {tp('Updated {time} · the range picker on the right drives every card below', { time: fmtTime12(new Date()) })}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
@@ -103,11 +109,9 @@ export default function Overview({ onNavigate }: { onNavigate: (r: Route) => voi
           <button
             className="btn primary"
             onClick={() => {
-              toast('Report queued — you will get it by email in a minute.');
+              toast(t('Report queued — you will get it by email in a minute.'));
             }}
-          >
-            Export report
-          </button>
+          >{t('Export report')}</button>
         </div>
       </div>
 
@@ -115,51 +119,56 @@ export default function Overview({ onNavigate }: { onNavigate: (r: Route) => voi
 
       <div className="hero-grid">
         <GaugeCard
-          title="Revenue target"
-          info={`Target is set at 118% of the last ${range} days, so the arc shows how close the period is to it.`}
-          sub={`${money(target)} to collect by the end of the period`}
+          title={t('Revenue target')}
+          info={tp('Target is set at 118% of the last {range} days, so the arc shows how close the period is to it.', {
+            range: num(Number(range)),
+          })}
+          sub={tp('{amount} to collect by the end of the period', { amount: money(target) })}
           percent={(revenue / target) * 100}
-          caption={`${money(revenue)} of ${money(target)}`}
+          caption={tp('{a} of {b}', { a: money(revenue), b: money(target) })}
           pace={{
-            text: `${money(Math.abs(revenue - pace))} ${revenue >= pace ? 'ahead of' : 'behind'} pace`,
+            text: tp('{amount} {dir} pace', {
+              amount: money(Math.abs(revenue - pace)),
+              dir: revenue >= pace ? t('ahead of') : t('behind'),
+            }),
             good: revenue >= pace,
           }}
-          footer={`Needs ${money(perDay)} a day for the last ${daysLeft} days.`}
+          footer={tp('Needs {amount} a day for the last {days} days.', { amount: money(perDay), days: num(daysLeft) })}
           tone="tone-peach"
         />
 
         <SparkCard
-          title="Today so far"
-          info="Revenue booked since midnight, compared with the same point yesterday."
+          title={t('Today so far')}
+          info={t('Revenue booked since midnight, compared with the same point yesterday.')}
           icon={HeroIcons.bolt}
           value={money(today)}
-          delta={{ value: `${pct(today, yesterday)}`, up: today >= yesterday, note: 'on yesterday' }}
+          delta={{ value: `${pct(today, yesterday)}`, up: today >= yesterday, note: t('on yesterday') }}
           values={window.map((d) => d.revenue)}
           tone="tone-sage"
         />
 
         <BarsCard
-          title="This week"
-          info="Revenue per day for the last seven days. The tallest day is highlighted."
+          title={t('This week')}
+          info={t('Revenue per day for the last seven days. The tallest day is highlighted.')}
           icon={HeroIcons.calendar}
           value={money(week)}
-          delta={{ value: `${pct(week, weekPrev)}`, up: week >= weekPrev, note: 'on last week' }}
+          delta={{ value: `${pct(week, weekPrev)}`, up: week >= weekPrev, note: t('on last week') }}
           bars={bars}
           tone="tone-butter"
         />
 
         <SegmentedCard
-          title="Awaiting payment"
-          info="Orders that are pending. The bar splits them by age, the initials are the customers involved."
+          title={t('Awaiting payment')}
+          info={t('Orders that are pending. The bar splits them by age, the initials are the customers involved.')}
           icon={HeroIcons.invoice}
           value={money(pendingTotal)}
-          qualifier={`${pending.length} orders · oldest ${oldest} days late`}
+          qualifier={tp('{count} orders · oldest {days} days late', { count: num(pending.length), days: num(oldest) })}
           segments={[3, 2, 1]}
           people={pending.slice(0, 5).map((o) => {
             const c = customers.find((x) => x.id === o.customerId);
             return { label: c?.name ?? o.customer, image: c?.image };
           })}
-          link={can('invoices.view') ? 'Open invoices' : undefined}
+          link={can('invoices.view') ? t('Open invoices') : undefined}
           onOpen={can('invoices.view') ? () => onNavigate('invoices') : undefined}
           tone="tone-sky"
         />
@@ -167,38 +176,36 @@ export default function Overview({ onNavigate }: { onNavigate: (r: Route) => voi
 
       <div className="grid-2">
         <Card
-          title="Revenue"
-          subtitle={`Last ${range} days · net of refunds`}
+          title={t('Revenue')}
+          subtitle={tp('Last {range} days · net of refunds', { range: num(Number(range)) })}
           action={
-            <button className="btn" onClick={() => onNavigate('analytics')}>
-              Details
-            </button>
+            <button className="btn" onClick={() => onNavigate('analytics')}>{t('Details')}</button>
           }
         >
           <div className="h-60" key={range}>
             <LineChart
-              series={[{ name: 'Revenue', color: 'var(--chart-2)', values: window.map((d) => d.revenue) }]}
+              series={[{ name: t('Revenue'), color: 'var(--chart-2)', values: window.map((d) => d.revenue) }]}
               labels={labels}
               height={240}
             />
           </div>
         </Card>
 
-        <Card title="Where customers come from" subtitle="Share of sessions">
+        <Card title={t('Where customers come from')} subtitle={t('Share of sessions')}>
           <div className="grid place-items-center pt-1.5 pb-0.5">
             <Donut
               slices={traffic}
               centerValue="41%"
-              centerLabel="organic"
+              centerLabel={t('organic')}
               size={190}
               thickness={24}
             />
           </div>
           <div className="legend">
-            {traffic.map((t) => (
-              <span key={t.label}>
-                <i style={{ background: t.color }} />
-                {t.label} · {t.value}%
+            {traffic.map((slice) => (
+              <span key={slice.label}>
+                <i style={{ background: slice.color }} />
+                {t(slice.label)} · {num(slice.value)}%
               </span>
             ))}
           </div>
@@ -206,7 +213,7 @@ export default function Overview({ onNavigate }: { onNavigate: (r: Route) => voi
       </div>
 
       <div className="grid-2-even">
-        <Card title="Recent activity" subtitle="Everything that moved today">
+        <Card title={t('Recent activity')} subtitle={t('Everything that moved today')}>
           <div className="activity">
             {activity.map((a) => (
               <div className="activity-row" key={a.id}>
@@ -224,20 +231,20 @@ export default function Overview({ onNavigate }: { onNavigate: (r: Route) => voi
                   }}
                 />
                 <span>
-                  <strong>{a.who}</strong> {a.what}
+                  <strong>{a.who}</strong> {t(a.what)}
                 </span>
-                <span className="activity-when">{a.when}</span>
+                <span className="activity-when">{t(a.when)}</span>
               </div>
             ))}
           </div>
         </Card>
 
-        <Card title="Plan mix" subtitle="860 paying · 1,380 free">
+        <Card title={t('Plan mix')} subtitle={t('860 paying · 1,380 free')}>
           <div className="grid place-items-center py-1">
             <Donut
               slices={plansBreakdown}
               centerValue="2,240"
-              centerLabel="accounts"
+              centerLabel={t('accounts')}
               size={180}
               thickness={22}
             />
@@ -246,7 +253,7 @@ export default function Overview({ onNavigate }: { onNavigate: (r: Route) => voi
             {plansBreakdown.map((p) => (
               <span key={p.label}>
                 <i style={{ background: p.color }} />
-                {p.label} · {p.value}
+                {t(p.label)} · {p.value}
               </span>
             ))}
           </div>

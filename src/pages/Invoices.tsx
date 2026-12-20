@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Card, Chip, Stat } from '../components/ui';
 import DataTable, { type Column } from '../components/DataTable';
 import { useStore } from '../store';
-import { money } from '../lib/money';
+import { fmtDay, money, num, t, tp } from '../i18n';
 
 type Invoice = {
   id: string;
@@ -17,7 +17,7 @@ const STATUSES = ['all', 'paid', 'pending', 'refunded'] as const;
 type StatusFilter = (typeof STATUSES)[number];
 
 const fmtDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  fmtDay(new Date(iso));
 
 export default function Invoices({ onOpenOrder }: { onOpenOrder?: (path: string) => void } = {}) {
   const { orders } = useStore();
@@ -46,35 +46,33 @@ export default function Invoices({ onOpenOrder }: { onOpenOrder?: (path: string)
   }, [invoices]);
 
   const columns: Column<Invoice>[] = [
-    { key: 'id', header: 'Invoice', value: (i) => i.id, render: (i) => <span className="mono">{i.id}</span> },
-    { key: 'customer', header: 'Customer', value: (i) => i.customer },
-    { key: 'issued', header: 'Issued', value: (i) => i.issued, mobileHide: true, render: (i) => fmtDate(i.issued) },
+    { key: 'id', header: t('Invoice'), value: (i) => i.id, render: (i) => <span className="mono">{i.id}</span> },
+    { key: 'customer', header: t('Customer'), value: (i) => i.customer },
+    { key: 'issued', header: t('Issued'), value: (i) => i.issued, mobileHide: true, render: (i) => fmtDate(i.issued) },
     {
       key: 'status',
-      header: 'Status',
+      header: t('Status'),
       value: (i) => i.status,
-      render: (i) => <Chip tone={i.status}>{i.status}</Chip>,
+      render: (i) => <Chip tone={i.status}>{t(i.status)}</Chip>,
     },
-    { key: 'order', header: 'Order', value: (i) => i.orderId, mobileHide: true, render: (i) => <span className="mono">{i.orderId}</span> },
-    { key: 'amount', header: 'Amount', value: (i) => i.amount, align: 'end', render: (i) => money(i.amount) },
+    { key: 'order', header: t('Order'), value: (i) => i.orderId, mobileHide: true, render: (i) => <span className="mono">{i.orderId}</span> },
+    { key: 'amount', header: t('Amount'), value: (i) => i.amount, align: 'end', render: (i) => money(i.amount) },
   ];
 
   return (
     <div className="page">
       <div className="page-head">
         <div>
-          <h1 className="page-title">Invoices</h1>
-          <p className="page-sub">{rows.length} of {invoices.length} invoices</p>
+          <h1 className="page-title">{t('Invoices')}</h1>
+          <p className="page-sub">{tp('{shown} of {total} invoices', { shown: num(rows.length), total: num(invoices.length) })}</p>
         </div>
-        <button className="btn primary" onClick={() => onOpenOrder?.(`order/${rows[0]?.orderId ?? invoices[0]?.orderId ?? 'ORD-2041'}`)}>
-          Open latest order
-        </button>
+        <button className="btn primary" onClick={() => onOpenOrder?.(`order/${rows[0]?.orderId ?? invoices[0]?.orderId ?? 'ORD-2041'}`)}>{t('Open latest order')}</button>
       </div>
 
       <div className="stat-grid three">
-        <div className="stat tone-sage"><Stat label="Collected" value={money(totals.paid)} /></div>
-        <div className="stat tone-butter"><Stat label="Awaiting payment" value={money(totals.open)} /></div>
-        <div className="stat tone-sky"><Stat label="Refunded" value={money(totals.refunded)} /></div>
+        <div className="stat tone-sage"><Stat label={t('Collected')} value={money(totals.paid)} /></div>
+        <div className="stat tone-butter"><Stat label={t('Awaiting payment')} value={money(totals.open)} /></div>
+        <div className="stat tone-sky"><Stat label={t('Refunded')} value={money(totals.refunded)} /></div>
       </div>
 
       <Card>
@@ -83,17 +81,17 @@ export default function Invoices({ onOpenOrder }: { onOpenOrder?: (path: string)
           columns={columns}
           rowId={(i) => i.id}
           searchFields={(i) => `${i.id} ${i.orderId} ${i.customer} ${i.status}`}
-          searchPlaceholder="Search invoice, order or customer"
+          searchPlaceholder={t('Search invoice, order or customer')}
           pageSize={10}
           csvName="gaberx-invoices.csv"
           onRowClick={(i) => onOpenOrder?.(`order/${i.orderId}`)}
-          emptyTitle="No invoices match that filter"
-          emptyBody="Switch the status filter back to All, or clear the search."
+          emptyTitle={t('No invoices match that filter')}
+          emptyBody={t('Switch the status filter back to All, or clear the search.')}
           toolbar={
             <div className="segmented">
               {STATUSES.map((s) => (
                 <button key={s} className={status === s ? 'on' : ''} onClick={() => setStatus(s)}>
-                  {s === 'all' ? 'All' : s}
+                  {s === 'all' ? t('All') : t(s)}
                 </button>
               ))}
             </div>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { CountUp } from './motion';
-import { money } from '../lib/money';
+import { fmtDayMonth, isRTL, money, t, tp } from '../i18n';
 
 type Pt = { x: number; y: number };
 
@@ -22,7 +22,7 @@ function smooth(points: Pt[]): string {
   return d;
 }
 
-const shortDate = (iso: string) => new Date(iso).toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
+const shortDate = (iso: string) => fmtDayMonth(new Date(iso));
 
 export type StoryFact = { label: string; value: string };
 
@@ -64,7 +64,12 @@ export default function StoryHero({
   const max = Math.max(...values);
   const min = Math.min(...values);
   const span = max - min || 1;
-  const x = (i: number) => pad.l + (i / Math.max(1, values.length - 1)) * (W - pad.l - pad.r);
+  /* In Arabic the series runs right to left, so the newest point sits at the left edge.
+   * The plot and the labels share this one function, so they can never disagree. */
+  const x = (i: number) =>
+    isRTL()
+      ? W - pad.r - (i / Math.max(1, values.length - 1)) * (W - pad.l - pad.r)
+      : pad.l + (i / Math.max(1, values.length - 1)) * (W - pad.l - pad.r);
   const y = (v: number) => pad.t + (1 - (v - min) / span) * (H - pad.t - pad.b);
   const pts = values.map((v, i) => ({ x: x(i), y: y(v) }));
   const line = smooth(pts);
@@ -77,13 +82,14 @@ export default function StoryHero({
 
   const track = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const ratio = (e.clientX - rect.left) / rect.width;
+    const raw = (e.clientX - rect.left) / rect.width;
+    const ratio = isRTL() ? 1 - raw : raw;
     const i = Math.round(((ratio * W - pad.l) / (W - pad.l - pad.r)) * (values.length - 1));
     setHover(Math.min(values.length - 1, Math.max(0, i)));
   };
 
   return (
-    <section className="story-card" aria-label="The day at a glance">
+    <section className="story-card" aria-label={t('The day at a glance')}>
       <header className="story-head">
         <p className="story-eyebrow">{eyebrow}</p>
         <p className="story-caption">{caption}</p>
@@ -117,7 +123,7 @@ export default function StoryHero({
         onMouseMove={track}
         onMouseLeave={() => setHover(null)}
         role="img"
-        aria-label={`${caption} The series runs from ${shortDate(points[0].date)} to ${shortDate(points[points.length - 1].date)}.`}
+        aria-label={tp('{caption} The series runs from {from} to {to}.', { caption, from: shortDate(points[0].date), to: shortDate(points[points.length - 1].date) })}
       >
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
           <defs>
@@ -164,9 +170,7 @@ export default function StoryHero({
             <div className="lc-tip story-tip" style={{ left: pct(pts[hover].x) }}>
               <span className="lc-tip-date">{shortDate(points[hover].date)}</span>
               <span className="lc-tip-row">
-                <i style={{ background: 'var(--accent)' }} />
-                Revenue
-                <strong>{formatValue(values[hover])}</strong>
+                <i style={{ background: 'var(--accent)' }} />{t('Revenue')}<strong>{formatValue(values[hover])}</strong>
               </span>
             </div>
           </>

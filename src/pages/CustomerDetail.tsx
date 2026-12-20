@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Card, Chip, Stat, useToast } from '../components/ui';
 import { customers, orders } from '../data/mock';
-import { money } from '../lib/money';
+import { fmtDay, money, num, t, tp } from '../i18n';
 
-const TABS = ['Overview', 'Orders', 'Billing', 'Notes'] as const;
+const TABS = ['Overview', 'Orders', 'Billing', t('Notes')] as const;
 type Tab = (typeof TABS)[number];
 
 const fmtDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  fmtDay(new Date(iso));
 
 export default function CustomerDetail({ id, onOpenOrder }: { id: string; onOpenOrder: (id: string) => void }) {
   const customer = customers.find((c) => c.id === id);
@@ -31,10 +31,10 @@ export default function CustomerDetail({ id, onOpenOrder }: { id: string; onOpen
       <div className="page">
         <div className="page-head">
           <div>
-            <h1 className="page-title">Customer not found</h1>
+            <h1 className="page-title">{t('Customer not found')}</h1>
             <p className="page-sub">No account matches {id}.</p>
           </div>
-          <a className="btn" href="#/customers">Back to customers</a>
+          <a className="btn" href="#/customers">{t('Back to customers')}</a>
         </div>
       </div>
     );
@@ -49,8 +49,8 @@ export default function CustomerDetail({ id, onOpenOrder }: { id: string; onOpen
   const copy = () => {
     navigator.clipboard
       ?.writeText(customer.id)
-      .then(() => toast('Customer ID copied.'))
-      .catch(() => toast('Copy did not work in this browser.'));
+      .then(() => toast(t('Customer ID copied.')))
+      .catch(() => toast(t('Copy did not work in this browser.')));
   };
 
   const saveNote = () => {
@@ -60,7 +60,7 @@ export default function CustomerDetail({ id, onOpenOrder }: { id: string; onOpen
     setNotes(next);
     localStorage.setItem(`gaberx-notes-${id}`, JSON.stringify(next));
     setDraft('');
-    toast('Note saved.');
+    toast(t('Note saved.'));
   };
 
   const removeNote = (noteId: string) => {
@@ -80,12 +80,12 @@ export default function CustomerDetail({ id, onOpenOrder }: { id: string; onOpen
         <div className="detail-id">
           <div className="detail-title-row">
             <h1 className="page-title">{customer.name}</h1>
-            <Chip tone={customer.status}>{customer.status.replace('_', ' ')}</Chip>
+            <Chip tone={customer.status}>{t(customer.status)}</Chip>
           </div>
           <p className="page-sub">
             {customer.email} · {customer.country}
           </p>
-          <button className="id-chip" onClick={copy} title="Copy customer ID">
+          <button className="id-chip" onClick={copy} title={t('Copy customer ID')}>
             {customer.id}
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
               <rect x="9" y="9" width="11" height="11" rx="2.5" />
@@ -94,20 +94,20 @@ export default function CustomerDetail({ id, onOpenOrder }: { id: string; onOpen
           </button>
         </div>
         <div className="detail-actions">
-          <a className="btn" href="#/customers">Back</a>
-          <button className="btn" onClick={() => toast(`Draft email to ${customer.email} opened.`)}>Email</button>
-          <button className="btn primary" onClick={() => toast('Plan change request sent for approval.')}>Change plan</button>
+          <a className="btn" href="#/customers">{t('Back')}</a>
+          <button className="btn" onClick={() => toast(tp('Draft email to {email} opened.', { email: customer.email }))}>{t('Email')}</button>
+          <button className="btn primary" onClick={() => toast(t('Plan change request sent for approval.'))}>{t('Change plan')}</button>
         </div>
       </div>
 
       <div className="stat-grid">
-        <div className="stat tone-sage"><Stat label="Monthly revenue" value={money(customer.mrr)} /></div>
-        <div className="stat tone-peach"><Stat label="Lifetime paid" value={money(lifetime)} /></div>
-        <div className="stat tone-butter"><Stat label="Orders" value={theirOrders.length} /></div>
-        <div className="stat tone-sky"><Stat label="Purchases" value={customer.purchases.toLocaleString()} /></div>
+        <div className="stat tone-sage"><Stat label={t('Monthly revenue')} value={money(customer.mrr)} /></div>
+        <div className="stat tone-peach"><Stat label={t('Lifetime paid')} value={money(lifetime)} /></div>
+        <div className="stat tone-butter"><Stat label={t('Orders')} value={theirOrders.length} /></div>
+        <div className="stat tone-sky"><Stat label={t('Purchases')} value={num(customer.purchases)} /></div>
       </div>
 
-      <div className="segmented tabs" role="tablist" aria-label="Customer sections">
+      <div className="segmented tabs" role="tablist" aria-label={t('Customer sections')}>
         {TABS.map((tb) => (
           <button key={tb} role="tab" aria-selected={tab === tb} className={tab === tb ? 'on' : ''} onClick={() => setTab(tb)}>
             {tb}
@@ -117,19 +117,19 @@ export default function CustomerDetail({ id, onOpenOrder }: { id: string; onOpen
 
       {tab === 'Overview' && (
         <div className="two-col">
-          <Card title="Account">
+          <Card title={t('Account')}>
             <dl className="deflist">
-              <div><dt>Plan</dt><dd>{customer.plan}</dd></div>
-              <div><dt>Status</dt><dd>{customer.status.replace('_', ' ')}</dd></div>
-              <div><dt>Country</dt><dd>{customer.country}</dd></div>
-              <div><dt>Joined</dt><dd>{fmtDate(customer.joined)}</dd></div>
-              <div><dt>Email</dt><dd>{customer.email}</dd></div>
-              <div><dt>Customer ID</dt><dd>{customer.id}</dd></div>
+              <div><dt>{t('Plan')}</dt><dd>{customer.plan}</dd></div>
+              <div><dt>{t('Status')}</dt><dd>{customer.status.replace('_', ' ')}</dd></div>
+              <div><dt>{t('Country')}</dt><dd>{customer.country}</dd></div>
+              <div><dt>{t('Joined')}</dt><dd>{fmtDate(customer.joined)}</dd></div>
+              <div><dt>{t('Email')}</dt><dd>{customer.email}</dd></div>
+              <div><dt>{t('Customer ID')}</dt><dd>{customer.id}</dd></div>
             </dl>
           </Card>
-          <Card title="Recent orders">
+          <Card title={t('Recent orders')}>
             {theirOrders.length === 0 ? (
-              <p className="muted-note">No orders yet.</p>
+              <p className="muted-note">{t('No orders yet.')}</p>
             ) : (
               <ul className="mini-list">
                 {theirOrders.slice(0, 4).map((o) => (
@@ -155,11 +155,11 @@ export default function CustomerDetail({ id, onOpenOrder }: { id: string; onOpen
             <table>
               <thead>
                 <tr>
-                  <th>Order</th>
-                  <th>Item</th>
-                  <th>Date</th>
-                  <th>Status</th>
-                  <th className="num">Amount</th>
+                  <th>{t('Order')}</th>
+                  <th>{t('Item')}</th>
+                  <th>{t('Date')}</th>
+                  <th>{t('Status')}</th>
+                  <th className="num">{t('Amount')}</th>
                   <th />
                 </tr>
               </thead>
@@ -169,10 +169,10 @@ export default function CustomerDetail({ id, onOpenOrder }: { id: string; onOpen
                     <td className="mono">{o.id}</td>
                     <td>{o.item}</td>
                     <td>{fmtDate(o.date)}</td>
-                    <td><Chip tone={o.status}>{o.status}</Chip></td>
+                    <td><Chip tone={o.status}>{t(o.status)}</Chip></td>
                     <td className="num">{money(o.amount)}</td>
                     <td className="num">
-                      <button className="btn small" onClick={() => onOpenOrder(o.id)}>View</button>
+                      <button className="btn small" onClick={() => onOpenOrder(o.id)}>{t('View')}</button>
                     </td>
                   </tr>
                 ))}
@@ -184,17 +184,17 @@ export default function CustomerDetail({ id, onOpenOrder }: { id: string; onOpen
 
       {tab === 'Billing' && (
         <div className="two-col">
-          <Card title="Current plan">
+          <Card title={t('Current plan')}>
             <dl className="deflist">
-              <div><dt>Plan</dt><dd>{customer.plan}</dd></div>
-              <div><dt>Billing</dt><dd>Monthly</dd></div>
-              <div><dt>Next charge</dt><dd>{money(customer.mrr)}</dd></div>
-              <div><dt>Payment method</dt><dd>Card ending 4242</dd></div>
+              <div><dt>{t('Plan')}</dt><dd>{customer.plan}</dd></div>
+              <div><dt>{t('Billing')}</dt><dd>{t('Monthly')}</dd></div>
+              <div><dt>{t('Next charge')}</dt><dd>{money(customer.mrr)}</dd></div>
+              <div><dt>{t('Payment method')}</dt><dd>{t('Card ending 4242')}</dd></div>
             </dl>
           </Card>
-          <Card title="Invoices">
+          <Card title={t('Invoices')}>
             {paid.length === 0 ? (
-              <p className="muted-note">No paid invoices yet.</p>
+              <p className="muted-note">{t('No paid invoices yet.')}</p>
             ) : (
               <ul className="mini-list">
                 {paid.slice(0, 5).map((o) => (
@@ -214,19 +214,19 @@ export default function CustomerDetail({ id, onOpenOrder }: { id: string; onOpen
         </div>
       )}
 
-      {tab === 'Notes' && (
-        <Card title="Internal notes">
+      {tab === t('Notes') && (
+        <Card title={t('Internal notes')}>
           <div className="note-form">
             <textarea
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder="Add a note only your team can see"
+              placeholder={t('Add a note only your team can see')}
               rows={3}
             />
-            <button className="btn primary" onClick={saveNote} disabled={!draft.trim()}>Save note</button>
+            <button className="btn primary" onClick={saveNote} disabled={!draft.trim()}>{t('Save note')}</button>
           </div>
           {notes.length === 0 ? (
-            <p className="muted-note">No notes yet.</p>
+            <p className="muted-note">{t('No notes yet.')}</p>
           ) : (
             <ul className="note-list">
               {notes.map((n) => (
@@ -234,7 +234,7 @@ export default function CustomerDetail({ id, onOpenOrder }: { id: string; onOpen
                   <p>{n.text}</p>
                   <div className="note-meta">
                     <span>{fmtDate(n.at)}</span>
-                    <button className="link-btn" onClick={() => removeNote(n.id)}>Delete</button>
+                    <button className="link-btn" onClick={() => removeNote(n.id)}>{t('Delete')}</button>
                   </div>
                 </li>
               ))}

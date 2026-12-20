@@ -1,6 +1,7 @@
 import { animate, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
+import { num } from '../i18n';
 
 export const EASE = [0.22, 0.8, 0.3, 1] as const;
 
@@ -40,7 +41,7 @@ export function FadeUp({
 /** Numbers tick from their previous value to the new one instead of snapping. */
 export function CountUp({
   value,
-  format = (n: number) => Math.round(n).toLocaleString('en-US'),
+  format = (n: number) => num(Math.round(n)),
   duration = 0.8,
   delay = 0,
 }: {

@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useState } from 'react';
 import { AppProvider, useStore } from './store';
+import { roleKey } from './lib/access';
 import { PageSkeleton, ToastHost } from './components/ui';
 import CommandPalette from './components/CommandPalette';
 import Breadcrumbs from './components/Breadcrumbs';
@@ -9,7 +10,7 @@ import Profile from './pages/Profile';
 import Notifications from './pages/Notifications';
 import Activity from './pages/Activity';
 import NotFound from './pages/NotFound';
-import { I18nProvider, useI18n } from './i18n';
+import { I18nProvider, num, tp, useI18n } from './i18n';
 import { NotificationsPanel, ProfileMenu } from './components/panels';
 import { EASE } from './components/motion';
 import Overview from './pages/Overview';
@@ -304,7 +305,7 @@ function readAuthMode(): AuthMode {
 
 function Shell() {
   const { status, session, unread, role, roles, setRole } = useStore();
-  const { t } = useI18n();
+  const { t, lang, setLang } = useI18n();
   const [{ route, param }, setLoc] = useState(parseHash);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => (localStorage.getItem('gaberx-theme') as 'light' | 'dark') ?? 'light');
   const [collapsed, setCollapsed] = useState<boolean>(() => localStorage.getItem('gaberx-sidebar') === 'collapsed');
@@ -398,16 +399,16 @@ function Shell() {
       <div className={`nav-scrim ${navOpen ? 'open' : ''}`} onClick={() => setNavOpen(false)} />
       <aside className={`sidebar ${navOpen ? 'open' : ''}`}>
         <div className="brand">
-          <img className="brand-mark brand-mark-img" src={mark} alt="GaberX" width={38} height={38} />
+          <img className="brand-mark brand-mark-img" src={mark} alt={t('GaberX')} width={38} height={38} />
           <div className="brand-text">
-            <div className="brand-name">GaberX</div>
-            <div className="brand-sub">Admin console</div>
+            <div className="brand-name">{t('GaberX')}</div>
+            <div className="brand-sub">{t('Admin console')}</div>
           </div>
           <button
             className="collapse-btn"
             onClick={() => setCollapsed((v) => !v)}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-label={collapsed ? t('Expand sidebar') : t('Collapse sidebar')}
+            title={collapsed ? t('Expand sidebar') : t('Collapse sidebar')}
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
               {collapsed ? <path d="M9 6l6 6-6 6" /> : <path d="M15 6l-6 6 6 6" />}
@@ -415,67 +416,63 @@ function Shell() {
           </button>
         </div>
 
-        <button className="sidebar-close" onClick={() => setNavOpen(false)} aria-label="Close navigation">
+        <button className="sidebar-close" onClick={() => setNavOpen(false)} aria-label={t('Close navigation')}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M18 6 6 18M6 6l12 12" />
           </svg>
         </button>
 
-        <div className="nav-label">{t('nav.workspace')}</div>
+        <div className="nav-label">{t('Workspace')}</div>
         <nav className="nav">
           {visibleNav(roles, role, NAV).map((n) => (
             <button
               key={n.id}
               className={`nav-item ${route === n.id ? 'active' : ''}`}
               onClick={() => go(n.id)}
-              title={collapsed ? n.label : undefined}
+              title={collapsed ? t(n.label) : undefined}
               aria-current={route === n.id ? 'page' : undefined}
             >
               {route === n.id && (
                 <motion.span className="nav-pill" layoutId="nav-pill" transition={{ type: 'spring', stiffness: 420, damping: 38 }} />
               )}
               <span className="nav-icon">{ICONS[n.id]}</span>
-              <span className="nav-text">{n.label}</span>
+              <span className="nav-text">{t(n.label)}</span>
               {n.id === 'customers' && <span className="nav-badge">96</span>}
             </button>
           ))}
         </nav>
 
-        <div className="nav-label">{t('nav.account')}</div>
+        <div className="nav-label">{t('Account')}</div>
         <nav className="nav">
           {SECONDARY.map((n) => (
             <button
               key={n.id}
               className={`nav-item ${route === n.id ? 'active' : ''}`}
               onClick={() => go(n.id)}
-              title={collapsed ? n.label : undefined}
+              title={collapsed ? t(n.label) : undefined}
               aria-current={route === n.id ? 'page' : undefined}
             >
               {route === n.id && (
                 <motion.span className="nav-pill" layoutId="nav-pill-2" transition={{ type: 'spring', stiffness: 420, damping: 38 }} />
               )}
               <span className="nav-icon">{ICONS[n.id]}</span>
-              <span className="nav-text">{n.label}</span>
+              <span className="nav-text">{t(n.label)}</span>
             </button>
           ))}
         </nav>
 
         <div className="sidebar-foot">
-          <h4>Support the developer</h4>
-          <p>A star helps other people find this work.</p>
-          <p className="sidebar-name">Ahmed Mohamed</p>
+          <h4>{t('Support the developer')}</h4>
+          <p>{t('A star helps other people find this work.')}</p>
+          <p className="sidebar-name">{t('Ahmed Mohamed')}</p>
           <a
             className="btn primary"
             style={{ width: '100%' }}
             href="https://github.com/AhmedMohamedGaber/admin-dashboard"
             target="_blank"
             rel="noreferrer"
-          >
-            Star the repo
-          </a>
-          <a className="sidebar-link" href="https://gaberx.netlify.app/" target="_blank" rel="noreferrer">
-            Portfolio
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          >{t('Star the repo')}</a>
+          <a className="sidebar-link" href="https://gaberx.netlify.app/" target="_blank" rel="noreferrer">{t('Portfolio')}<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M7 17 17 7M9 7h8v8" />
             </svg>
           </a>
@@ -484,13 +481,13 @@ function Shell() {
 
       <div className="main">
         <header className="topbar">
-          <button className="icon-btn menu-btn" onClick={() => setNavOpen(true)} aria-label="Open navigation">
+          <button className="icon-btn menu-btn" onClick={() => setNavOpen(true)} aria-label={t('Open navigation')}>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
               <path d="M4 7h16M4 12h16M4 17h16" />
             </svg>
           </button>
 
-          <button className="icon-btn search-toggle" onClick={() => setSearchOpen((v) => !v)} aria-label="Search">
+          <button className="icon-btn search-toggle" onClick={() => setSearchOpen((v) => !v)} aria-label={t('Search')}>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
               <circle cx="11" cy="11" r="6.5" />
               <path d="m16 16 4 4" />
@@ -505,10 +502,10 @@ function Shell() {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search customers, orders, emails…"
-              aria-label="Search customers"
+              placeholder={t('Search customers, orders, emails…')}
+              aria-label={t('Search customers')}
             />
-            <button className="search-kbd" onClick={() => setPaletteOpen(true)} aria-label="Open the command palette">
+            <button className="search-kbd" onClick={() => setPaletteOpen(true)} aria-label={t('Open the command palette')}>
               <kbd>⌘</kbd>
               <kbd>K</kbd>
             </button>
@@ -533,15 +530,15 @@ function Shell() {
           <div className="topbar-actions">
             <label
               className="role-switch"
-              title="This demo signs you in as one role at a time. Switch it to see what that role can reach."
+              title={t('This demo signs you in as one role at a time. Switch it to see what that role can reach.')}
             >
               <span className="role-switch-dot" aria-hidden="true" />
-              <span className="role-switch-label">Signed in as</span>
+              <span className="role-switch-label">{t('Signed in as')}</span>
               <span className="role-switch-field">
-                <select value={role} onChange={(e) => setRole(e.target.value)} aria-label="Signed in as">
+                <select value={role} onChange={(e) => setRole(e.target.value)} aria-label={t('Signed in as')}>
                   {roles.map((r) => (
                     <option key={r.id} value={r.name}>
-                      {r.name}
+                      {t(roleKey(r.name))}
                     </option>
                   ))}
                 </select>
@@ -551,10 +548,19 @@ function Shell() {
               </span>
             </label>
 
+            <button
+              className="icon-btn lang-switch"
+              onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}
+              aria-label={t('Switch language')}
+              title={t('Switch language')}
+            >
+              <span className="lang-switch-text">{lang === 'ar' ? 'EN' : 'ع'}</span>
+            </button>
+
             <motion.button
               className="icon-btn"
               onClick={toggleTheme}
-              aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+              aria-label={theme === 'light' ? t('Switch to dark mode') : t('Switch to light mode')}
               whileTap={{ scale: 0.9, rotate: -18 }}
               transition={{ type: 'spring', stiffness: 420, damping: 20 }}
             >
@@ -584,7 +590,7 @@ function Shell() {
             <div className="pop-anchor">
               <button
                 className="icon-btn"
-                aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}
+                aria-label={unread ? tp('Notifications, {n} unread', { n: num(unread) }) : t('Notifications')}
                 onClick={() => {
                   setNotifOpen((v) => !v);
                   setProfileOpen(false);
@@ -618,7 +624,7 @@ function Shell() {
                   setProfileOpen((v) => !v);
                   setNotifOpen(false);
                 }}
-                aria-label="Open profile menu"
+                aria-label={t('Open profile menu')}
               >
                 {initials}
               </button>
@@ -635,25 +641,25 @@ function Shell() {
             trail={
               route === 'customer'
                 ? [
-                    { label: t('breadcrumb.home'), route: 'overview' as Route },
-                    { label: 'Customers', route: 'customers' as Route },
+                    { label: t('Home'), route: 'overview' as Route },
+                    { label: t('Customers'), route: 'customers' as Route },
                     { label: param ?? '' },
                   ]
                 : route === 'order'
                   ? [
-                      { label: t('breadcrumb.home'), route: 'overview' as Route },
-                      { label: 'Orders', route: 'orders' as Route },
+                      { label: t('Home'), route: 'overview' as Route },
+                      { label: t('Orders'), route: 'orders' as Route },
                       { label: param ?? '' },
                     ]
                   : route === 'settings'
                     ? [
-                        { label: t('breadcrumb.home'), route: 'overview' as Route },
-                        { label: 'Settings', route: 'settings' as Route },
-                        { label: (param ?? 'account').replace(/^./, (c) => c.toUpperCase()) },
+                        { label: t('Home'), route: 'overview' as Route },
+                        { label: t('Settings'), route: 'settings' as Route },
+                        { label: t((param ?? 'account').replace(/^./, (c) => c.toUpperCase())) },
                       ]
                   : [
-                      { label: t('breadcrumb.home'), route: 'overview' as Route },
-                      { label: route === 'notfound' ? '404' : [...NAV, ...SECONDARY].find((n) => n.id === route)?.label ?? SYSTEM_LABELS[route] ?? route },
+                      { label: t('Home'), route: 'overview' as Route },
+                      { label: route === 'notfound' ? '404' : t([...NAV, ...SECONDARY].find((n) => n.id === route)?.label ?? SYSTEM_LABELS[route] ?? route) },
                     ]
             }
             onNavigate={go}
@@ -700,7 +706,7 @@ function Shell() {
         </main>
       </div>
 
-      <nav className={`bottom-nav ${navOpen ? 'is-open' : ''}`} aria-label="Primary">
+      <nav className={`bottom-nav ${navOpen ? 'is-open' : ''}`} aria-label={t('Primary')}>
         {PHONE_SLOTS.filter((slot) => slot.id === 'more' || canOpen(roles, role, slot.route)).map((slot) => {
           const active = slot.matches.includes(route);
           return (
@@ -710,10 +716,10 @@ function Shell() {
               onClick={() => (slot.id === 'more' ? setNavOpen(true) : go(slot.route))}
               aria-current={active ? 'page' : undefined}
               aria-expanded={slot.id === 'more' ? navOpen : undefined}
-              aria-label={slot.id === 'more' ? 'More pages' : undefined}
+              aria-label={slot.id === 'more' ? t('More pages') : undefined}
             >
               <span className="bottom-icon">{ICONS[slot.id]}</span>
-              <span className="bottom-label">{slot.label}</span>
+              <span className="bottom-label">{t(slot.label)}</span>
             </button>
           );
         })}

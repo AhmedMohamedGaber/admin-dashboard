@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/noto-sans-arabic';
 import './tailwind.css';
 import './styles.css';
 import App from './App';

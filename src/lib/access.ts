@@ -6,6 +6,8 @@
  * the pages only mirror what those two already refuse. */
 
 import type { Role } from '../store';
+import { t, tp } from '../i18n';
+import { AR } from '../i18n-ar';
 
 export const ROUTE_CAP: Record<string, string> = {
   orders: 'orders.view',
@@ -21,8 +23,12 @@ export const ROUTE_CAP: Record<string, string> = {
   pricing: 'settings.edit',
 };
 
+/* A role's name is displayed in the reader's language, and the seeded roles carry a
+ * translated name while the signed-in role is stored as its English key. Match either
+ * side, in either direction, or every permission check fails once the UI is Arabic. */
 export function permsOf(roles: Role[], roleName: string): string[] {
-  return roles.find((r) => r.name === roleName)?.perms ?? [];
+  const wanted = new Set([roleName, t(roleName)]);
+  return roles.find((r) => wanted.has(r.name) || wanted.has(t(r.name)))?.perms ?? [];
 }
 
 export function canOpen(roles: Role[], roleName: string, route: string): boolean {
@@ -51,11 +57,20 @@ export function routeLabel(route: string): string {
     billing: 'Billing',
     pricing: 'Pricing and plans',
   };
-  return labels[route] ?? route;
+  return t(labels[route] ?? route);
 }
+
+/** A stored role name may be an English key or an Arabic name written by an older seed.
+ *  This maps either back to the key, so the seed can hold keys and every render can
+ *  translate, while a value already stored in the browser still lands on the same role. */
+const ROLE_REVERSE = new Map(Object.entries(AR).map(([en, ar]) => [ar, en]));
+export const roleKey = (name: string): string => ROLE_REVERSE.get(name) ?? name;
 
 /** One sentence a page can show when a role cannot use an action, so a disabled
  *  control always says why instead of doing nothing. */
 export function deniedReason(role: string, cap: string, action: string): string {
-  return `Signed in as ${role}, which cannot ${action}. That needs the ${cap} permission, and a role that has it can grant it on the Permissions page.`;
+  return tp(
+    'Signed in as {role}, which cannot {action}. That needs the {cap} permission, and a role that has it can grant it on the Permissions page.',
+    { role: t(role), action: t(action), cap: `\u2066${cap}\u2069` },
+  );
 }

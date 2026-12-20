@@ -1,7 +1,7 @@
 import { Fragment, useState } from 'react';
 import { useStore } from '../store';
 import { PLANS, COMPARISON, type PlanId } from '../data/plans';
-import { money } from '../lib/money';
+import { money, num, t, tp } from '../i18n';
 
 
 const FAQ = [
@@ -34,9 +34,9 @@ export default function Pricing() {
     <div className="page">
       <div className="page-head">
         <div>
-          <h1 className="page-title">Pricing and plans</h1>
+          <h1 className="page-title">{t('Pricing and plans')}</h1>
           <p className="page-sub">
-            Three plans, one price list shared with Billing · {orders.length} orders on this account today
+            {tp('Three plans, one price list shared with Billing · {n} orders on this account today', { n: num(orders.length) })}
           </p>
         </div>
         <div className="flex items-center gap-1 rounded-full bg-surface-2 p-1">
@@ -47,7 +47,7 @@ export default function Pricing() {
               aria-pressed={cycle === c}
               className={`border-0 rounded-full px-3 py-1 text-[12px] font-semibold ${cycle === c ? 'bg-surface text-ink shadow-soft' : 'bg-transparent text-muted'}`}
             >
-              {c === 'monthly' ? 'Monthly' : 'Annual −20%'}
+              {c === 'monthly' ? t('Monthly') : t('Annual −20%')}
             </button>
           ))}
         </div>
@@ -63,29 +63,25 @@ export default function Pricing() {
               className={`flex flex-col rounded-[18px] border bg-surface p-3 ${recommended ? 'border-accent' : 'border-line'}`}
             >
               <div className="flex items-baseline justify-between gap-2">
-                <div className="text-[15px] font-bold text-ink">{p.name}</div>
+                <div className="text-[15px] font-bold text-ink">{t(p.name)}</div>
                 {isCurrent ? (
-                  <span className="rounded-full bg-ink px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-[var(--surface)]">
-                    Current
-                  </span>
+                  <span className="rounded-full bg-ink px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-[var(--surface)]">{t('Current')}</span>
                 ) : recommended ? (
-                  <span className="rounded-full bg-accent px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-white">
-                    Recommended
-                  </span>
+                  <span className="rounded-full bg-accent px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-white">{t('Recommended')}</span>
                 ) : null}
               </div>
-              <div className="mt-0.5 text-[11.5px] text-muted">{p.blurb}</div>
+              <div className="mt-0.5 text-[11.5px] text-muted">{t(p.blurb)}</div>
               <div className="mt-2 flex items-baseline gap-1">
                 <span className="text-[24px] font-bold text-ink">{money(price(p.seat))}</span>
-                <span className="text-[11.5px] text-muted">per seat / {cycle === 'annual' ? 'year' : 'month'}</span>
+                <span className="text-[11.5px] text-muted">{cycle === 'annual' ? t('per seat / year') : t('per seat / month')}</span>
               </div>
               {cycle === 'annual' && (
-                <div className="text-[11.5px] font-semibold text-[#3f9d6b]">saves {money(p.seat * 12 - price(p.seat))} a seat</div>
+                <div className="text-[11.5px] font-semibold text-[#3f9d6b]">{tp('saves {amount} a seat', { amount: money(p.seat * 12 - price(p.seat)) })}</div>
               )}
               <ul className="mt-2 mb-3 grid gap-1 p-0">
                 {p.perks.map((perk) => (
                   <li key={perk} className="list-none text-[12.5px] text-ink">
-                    {perk}
+                    {t(perk)}
                   </li>
                 ))}
               </ul>
@@ -96,7 +92,7 @@ export default function Pricing() {
                   isCurrent ? 'cursor-default border border-line bg-surface-2 text-muted' : 'btn-ink'
                 }`}
               >
-                {isCurrent ? 'On this plan' : `Switch to ${p.name}`}
+                {isCurrent ? t('On this plan') : tp('Switch to {plan}', { plan: t(p.name) })}
               </button>
             </div>
           );
@@ -105,16 +101,16 @@ export default function Pricing() {
 
       <div className="mt-3 overflow-hidden rounded-[18px] border border-line bg-surface">
         <div className="flex items-center justify-between px-3 py-2">
-          <div className="text-[13px] font-semibold text-ink">What each plan includes</div>
-          <div className="text-[11.5px] text-muted">{billing.seats} seats on this account</div>
+          <div className="text-[13px] font-semibold text-ink">{t('What each plan includes')}</div>
+          <div className="text-[11.5px] text-muted">{tp('{n} seats on this account', { n: num(billing.seats) })}</div>
         </div>
         <table className="w-full border-collapse text-[12.5px]">
           <thead>
             <tr className="text-left text-[11px] uppercase tracking-wide text-muted">
-              <th className="border-t border-line px-3 py-1.5 font-semibold">Feature</th>
+              <th className="border-t border-line px-3 py-1.5 font-semibold">{t('Feature')}</th>
               {PLANS.map((p) => (
                 <th key={p.id} className={`border-t border-line px-3 py-1.5 font-semibold ${billing.plan === p.id ? 'text-accent' : ''}`}>
-                  {p.name}
+                  {t(p.name)}
                 </th>
               ))}
             </tr>
@@ -124,15 +120,15 @@ export default function Pricing() {
               <Fragment key={group.group}>
                 <tr className="bg-surface-2">
                   <td colSpan={4} className="px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-muted">
-                    {group.group}
+                    {t(group.group)}
                   </td>
                 </tr>
                 {group.rows.map((row) => (
                   <tr key={row.label} className="border-t border-line">
-                    <td className="px-3 py-1.5 text-ink">{row.label}</td>
+                    <td className="px-3 py-1.5 text-ink">{t(row.label)}</td>
                     {row.values.map((v, i) => (
                       <td key={i} className={`px-3 py-1.5 ${v === '—' ? 'text-muted' : 'text-ink'}`}>
-                        {v}
+                        {t(v)}
                       </td>
                     ))}
                   </tr>
@@ -151,10 +147,10 @@ export default function Pricing() {
               aria-expanded={openFaq === i}
               className="flex w-full items-center justify-between gap-2 border-0 bg-transparent px-3 py-2 text-left"
             >
-              <span className="text-[12.5px] font-semibold text-ink">{f.q}</span>
+              <span className="text-[12.5px] font-semibold text-ink">{t(f.q)}</span>
               <span className="text-[13px] font-bold text-muted">{openFaq === i ? '−' : '+'}</span>
             </button>
-            {openFaq === i && <p className="m-0 px-3 pb-2 text-[12px] text-muted">{f.a}</p>}
+            {openFaq === i && <p className="m-0 px-3 pb-2 text-[12px] text-muted">{t(f.a)}</p>}
           </div>
         ))}
       </div>

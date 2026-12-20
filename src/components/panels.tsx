@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../store';
 import { EASE } from './motion';
+import { t, timeAgo } from '../i18n';
 
 function useNow(intervalMs: number) {
   const [now, setNow] = useState(() => Date.now());
@@ -14,17 +15,9 @@ function useNow(intervalMs: number) {
 
 /** Renders a timestamp as a relative time that stays current. */
 export function relativeTime(iso: string, now: number) {
-  const t = Date.parse(iso);
-  if (Number.isNaN(t)) return '';
-  const secs = Math.round((now - t) / 1000);
-  if (secs < 45) return 'just now';
-  const mins = Math.round(secs / 60);
-  if (mins < 60) return `${mins}m ago`;
-  const hours = Math.round(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.round(hours / 24);
-  if (days < 7) return `${days}d ago`;
-  return new Date(t).toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
+  const at = Date.parse(iso);
+  if (Number.isNaN(at)) return '';
+  return timeAgo(iso, now);
 }
 
 function useOutside(open: boolean, close: () => void) {
@@ -64,10 +57,8 @@ export function NotificationsPanel({ open, onClose }: { open: boolean; onClose: 
             transition={{ duration: 0.2, ease: EASE }}
           >
             <header className="pop-head">
-              <h3>Notifications</h3>
-              <button className="link-btn" onClick={markAllRead} disabled={unread === 0}>
-                Mark all read
-              </button>
+              <h3>{t('Notifications')}</h3>
+              <button className="link-btn" onClick={markAllRead} disabled={unread === 0}>{t('Mark all read')}</button>
             </header>
             <div className="pop-list">
               {notifs.map((n) => (
@@ -116,21 +107,19 @@ export function ProfileMenu({ open, onClose }: { open: boolean; onClose: () => v
             </div>
             <div className="profile-meta">
               <div>
-                <span>Plan</span>
-                <strong>Pro</strong>
+                <span>{t('Plan')}</span>
+                <strong>{t('Pro')}</strong>
               </div>
               <div>
-                <span>Seats</span>
-                <strong>4 of 10</strong>
+                <span>{t('Seats')}</span>
+                <strong>{t('4 of 10')}</strong>
               </div>
               <div>
-                <span>Renews</span>
-                <strong>12 Jan 2027</strong>
+                <span>{t('Renews')}</span>
+                <strong>{t('12 Jan 2027')}</strong>
               </div>
             </div>
-            <button className="btn profile-signout" onClick={signOut}>
-              Sign out
-            </button>
+            <button className="btn profile-signout" onClick={signOut}>{t('Sign out')}</button>
           </motion.div>
         )}
       </AnimatePresence>
