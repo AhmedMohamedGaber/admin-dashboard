@@ -200,18 +200,18 @@ export default function Analytics() {
 
         <Card title={t('Channel mix')} subtitle={t('Share of sessions in range')}>
           <div className="legend" style={{ marginTop: 0, flexDirection: 'column', gap: 14 }}>
-            {traffic.map((t, i) => (
-              <div key={t.label} style={{ width: '100%' }}>
+            {traffic.map((slice, i) => (
+              <div key={slice.label} style={{ width: '100%' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 6 }}>
-                  <span>{t.label}</span>
-                  <strong>{t.value}%</strong>
+                  <span>{t(slice.label)}</span>
+                  <strong>{slice.value}%</strong>
                 </div>
                 <div className="funnel-track" style={{ height: 8 }}>
                   <motion.div
                     className="funnel-bar"
-                    style={{ background: t.color }}
+                    style={{ background: slice.color }}
                     initial={{ width: 0 }}
-                    animate={{ width: `${t.value}%` }}
+                    animate={{ width: `${slice.value}%` }}
                     transition={{ duration: 0.7, delay: 0.1 + i * 0.06, ease: EASE }}
                   />
                 </div>
