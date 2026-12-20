@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Card, Chip, Stat, useToast } from '../components/ui';
 import { customers, orders } from '../data/mock';
-import { fmtDay, money, num, t } from '../i18n';
+import { fmtDay, money, num, t, tp } from '../i18n';
 
 const TABS = ['Overview', 'Orders', 'Billing', t('Notes')] as const;
 type Tab = (typeof TABS)[number];
@@ -49,8 +49,8 @@ export default function CustomerDetail({ id, onOpenOrder }: { id: string; onOpen
   const copy = () => {
     navigator.clipboard
       ?.writeText(customer.id)
-      .then(() => toast('Customer ID copied.'))
-      .catch(() => toast('Copy did not work in this browser.'));
+      .then(() => toast(t('Customer ID copied.')))
+      .catch(() => toast(t('Copy did not work in this browser.')));
   };
 
   const saveNote = () => {
@@ -60,7 +60,7 @@ export default function CustomerDetail({ id, onOpenOrder }: { id: string; onOpen
     setNotes(next);
     localStorage.setItem(`gaberx-notes-${id}`, JSON.stringify(next));
     setDraft('');
-    toast('Note saved.');
+    toast(t('Note saved.'));
   };
 
   const removeNote = (noteId: string) => {
@@ -95,8 +95,8 @@ export default function CustomerDetail({ id, onOpenOrder }: { id: string; onOpen
         </div>
         <div className="detail-actions">
           <a className="btn" href="#/customers">{t('Back')}</a>
-          <button className="btn" onClick={() => toast(`Draft email to ${customer.email} opened.`)}>{t('Email')}</button>
-          <button className="btn primary" onClick={() => toast('Plan change request sent for approval.')}>{t('Change plan')}</button>
+          <button className="btn" onClick={() => toast(tp('Draft email to {email} opened.', { email: customer.email }))}>{t('Email')}</button>
+          <button className="btn primary" onClick={() => toast(t('Plan change request sent for approval.'))}>{t('Change plan')}</button>
         </div>
       </div>
 

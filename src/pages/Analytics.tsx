@@ -169,7 +169,7 @@ export default function Analytics() {
           action={
             <button
               className="btn"
-              onClick={() => toast('Funnel exported as CSV.')}
+              onClick={() => toast(t('Funnel exported as CSV.'))}
             >{t('Export CSV')}</button>
           }
         >

@@ -109,7 +109,7 @@ export default function Overview({ onNavigate }: { onNavigate: (r: Route) => voi
           <button
             className="btn primary"
             onClick={() => {
-              toast('Report queued — you will get it by email in a minute.');
+              toast(t('Report queued — you will get it by email in a minute.'));
             }}
           >{t('Export report')}</button>
         </div>

@@ -48,7 +48,7 @@ export default function Profile() {
           <h1 className="page-title">{t('Profile')}</h1>
           <p className="page-sub">{t('Your account, teams, projects and connected apps')}</p>
         </div>
-        <button className="btn" onClick={() => copyToClipboard(profileLink, 'Profile link copied.')}>{t('Copy profile link')}</button>
+        <button className="btn" onClick={() => copyToClipboard(profileLink, t('Profile link copied.'))}>{t('Copy profile link')}</button>
       </div>
 
       <Card>

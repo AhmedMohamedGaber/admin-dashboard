@@ -3,7 +3,9 @@ import { Card, Chip, useToast } from '../components/ui';
 import DataTable, { type Column } from '../components/DataTable';
 import Thumb from '../components/Thumb';
 import { customers, type Customer } from '../data/mock';
-import { fmtDay, money, num, t, tp } from '../i18n';
+import { count, fmtDay, money, num, t, tp, type CountForms } from '../i18n';
+
+const CUSTOMER_NOUN: CountForms = { en: ['customer', 'customers'], ar: ['عميل', 'عميلان', 'عملاء', 'عميلاً'] };
 
 const STATUSES = ['all', 'active', 'trialing', 'past_due', 'churned'] as const;
 type StatusFilter = (typeof STATUSES)[number];
@@ -62,7 +64,7 @@ export default function Customers({ onOpenCustomer }: { onOpenCustomer?: (path: 
           <h1 className="page-title">{t('Customers')}</h1>
           <p className="page-sub">{tp('{shown} of {total} accounts', { shown: num(rows.length), total: num(customers.length) })}</p>
         </div>
-        <button className="btn primary" onClick={() => copyToClipboard(inviteLink, 'Invite link copied to your clipboard.')}>{t('Invite customer')}</button>
+        <button className="btn primary" onClick={() => copyToClipboard(inviteLink, t('Invite link copied to your clipboard.'))}>{t('Invite customer')}</button>
       </div>
 
       <Card>
@@ -88,7 +90,7 @@ export default function Customers({ onOpenCustomer }: { onOpenCustomer?: (path: 
           }
           bulkActions={(ids, clear) => (
             <>
-              <button className="btn small" onClick={() => { toast(`${ids.length} customers tagged for follow-up.`); clear(); }}>{t('Tag for follow-up')}</button>
+              <button className="btn small" onClick={() => { toast(tp('{n} customers tagged for follow-up.', { n: count(ids.length, CUSTOMER_NOUN) })); clear(); }}>{t('Tag for follow-up')}</button>
               <button className="btn small" onClick={clear}>{t('Clear')}</button>
             </>
           )}

@@ -69,8 +69,8 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
   const copy = (text: string, label: string) => {
     navigator.clipboard
       ?.writeText(text)
-      .then(() => toast(`${label} copied.`))
-      .catch(() => toast('Copy did not work in this browser.'));
+      .then(() => toast(tp('{label} copied.', { label })))
+      .catch(() => toast(t('Copy did not work in this browser.')));
   };
 
   const openCreate = () => {
@@ -99,11 +99,11 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
     if (err) return;
     if (editing) {
       updateOrder(editing.id, { ...draft, customer: draft.customer.trim(), email: draft.email.trim() });
-      toast(`Order ${editing.id} updated.`);
+      toast(tp('Order {id} updated.', { id: editing.id }));
       setEditing(null);
     } else {
       addOrder({ ...draft, customer: draft.customer.trim(), email: draft.email.trim() });
-      toast('Order created.');
+      toast(t('Order created.'));
       setCreating(false);
       setPage(1);
     }
@@ -112,7 +112,7 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
   const confirmDelete = () => {
     if (!pendingDelete) return;
     deleteOrder(pendingDelete.id);
-    toast(`Order ${pendingDelete.id} deleted.`);
+    toast(tp('Order {id} deleted.', { id: pendingDelete.id }));
     setPendingDelete(null);
   };
 

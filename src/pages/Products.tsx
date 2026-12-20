@@ -5,7 +5,9 @@ import DataTable, { type Column } from '../components/DataTable';
 import Thumb from '../components/Thumb';
 import BestSellers from '../components/BestSellers';
 import { useStore, type Product, type ProductStatus } from '../store';
-import { money, num, t, tp } from '../i18n';
+import { count, money, num, t, tp, type CountForms } from '../i18n';
+
+const PRODUCT_NOUN: CountForms = { en: ['product', 'products'], ar: ['منتج', 'منتجان', 'منتجات', 'منتجاً'] };
 
 const STATUSES = ['all', 'active', 'draft', 'archived'] as const;
 type StatusFilter = (typeof STATUSES)[number];
@@ -74,11 +76,11 @@ export default function Products() {
     const payload = { ...draft, name: draft.name.trim(), category: draft.category.trim() || t('Uncategorised') };
     if (editing) {
       updateProduct(editing.id, payload);
-      toast(`${payload.name} updated. Orders and invoices that sell it now read the new details.`);
+      toast(tp('{name} updated. Orders and invoices that sell it now read the new details.', { name: payload.name }));
       setEditing(null);
     } else {
       addProduct(payload);
-      toast(`${payload.name} added to the catalogue.`);
+      toast(tp('{name} added to the catalogue.', { name: payload.name }));
       setCreating(false);
     }
   };
@@ -251,7 +253,7 @@ export default function Products() {
                 className="btn small"
                 onClick={() => {
                   ids.forEach((id) => updateProduct(id, { status: 'draft' }));
-                  toast(`${ids.length} products set to draft.`);
+                  toast(tp('{n} products set to draft.', { n: count(ids.length, PRODUCT_NOUN) }));
                   clear();
                 }}
               >{t('Move to draft')}</button>
@@ -284,7 +286,7 @@ export default function Products() {
               onClick={() => {
                 if (!pendingDelete) return;
                 deleteProduct(pendingDelete.id);
-                toast(`${pendingDelete.name} removed from the catalogue. Orders that sold it keep their total.`);
+                toast(tp('{name} removed from the catalogue. Orders that sold it keep their total.', { name: pendingDelete.name }));
                 setPendingDelete(null);
               }}
             >{t('Delete product')}</button>
@@ -292,8 +294,7 @@ export default function Products() {
         }
       >
         <p>
-          {pendingDelete?.name} leaves the catalogue. Orders and invoices that already sold it stay, and the invoice line
-          reads “Removed product” from then on.
+          {tp('{name} leaves the catalogue. Orders and invoices that already sold it stay, and the invoice line reads “Removed product” from then on.', { name: pendingDelete?.name ?? '' })}
         </p>
       </Modal>
     </div>

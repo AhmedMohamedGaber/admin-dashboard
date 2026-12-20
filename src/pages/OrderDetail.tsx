@@ -1,6 +1,6 @@
 import { Card, Chip, useToast } from '../components/ui';
 import { useStore } from '../store';
-import { fmtDay, money, t } from '../i18n';
+import { fmtDay, money, t, tp } from '../i18n';
 
 /* One order book: the store. Orders and Invoices both link here with store ids. */
 type Detail = {
@@ -18,7 +18,7 @@ type Detail = {
 const fmtDate = (iso: string) =>
   fmtDay(new Date(iso));
 
-const STEPS = [t('Placed'), 'Paid', 'Delivered'] as const;
+const STEPS = ['Placed', 'Paid', 'Delivered'] as const;
 
 export default function OrderDetail({ id }: { id: string }) {
   const { orders, products } = useStore();
@@ -31,7 +31,7 @@ export default function OrderDetail({ id }: { id: string }) {
         customer: storeOrder.customer,
         email: storeOrder.email,
         plan: storeOrder.plan,
-        item: products.find((p) => p.id === storeOrder.productId)?.name ?? 'Removed product',
+        item: products.find((p) => p.id === storeOrder.productId)?.name ?? t('Removed product'),
         channel: t('Web checkout'),
         amount: storeOrder.amount,
         status: storeOrder.status,
@@ -45,7 +45,7 @@ export default function OrderDetail({ id }: { id: string }) {
         <div className="page-head">
           <div>
             <h1 className="page-title">{t('Order not found')}</h1>
-            <p className="page-sub">No order matches {id}.</p>
+            <p className="page-sub">{tp('No order matches {id}.', { id })}</p>
           </div>
           <a className="btn" href="#/orders">{t('Back to orders')}</a>
         </div>
@@ -70,7 +70,7 @@ export default function OrderDetail({ id }: { id: string }) {
       <div className="detail-head">
         <div>
           <div className="detail-title-row">
-            <h1 className="page-title">Order {order.id}</h1>
+            <h1 className="page-title">{tp('Order {id}', { id: order.id })}</h1>
             <Chip tone={order.status}>{t(order.status)}</Chip>
           </div>
           <p className="page-sub">
@@ -84,19 +84,18 @@ export default function OrderDetail({ id }: { id: string }) {
         </div>
       </div>
 
-      <Card className="print-hide" title={refunded ? 'Progress · refunded' : 'Progress'}>
+      <Card className="print-hide" title={refunded ? t('Progress · refunded') : t('Progress')}>
         <ol className="steps">
           {STEPS.map((s, i) => (
             <li key={s} className={i < reached ? 'done' : i === reached && !stalled ? 'current' : ''}>
               <span className="step-dot" aria-hidden="true">{i < reached ? '✓' : i + 1}</span>
-              <span className="step-label">{s}</span>
+              <span className="step-label">{t(s)}</span>
             </li>
           ))}
         </ol>
         {refunded && (
           <p className="m-0 mt-2 text-[11.5px] text-muted">
-            Paid on {fmtDate(order.date)} and refunded in full afterwards. The invoice keeps the payment because the
-            payment really happened.
+            {tp('Paid on {date} and refunded in full afterwards. The invoice keeps the payment because the payment really happened.', { date: fmtDate(order.date) })}
           </p>
         )}
       </Card>
@@ -125,7 +124,7 @@ export default function OrderDetail({ id }: { id: string }) {
               <div>
                 <span>{t('Payment')}</span>
                 <strong>{t('Card ending 4242')}</strong>
-                <p>Status: {refunded ? t('paid, then refunded in full') : order.status}</p>
+                <p>{t('Status')}: {refunded ? t('paid, then refunded in full') : t(order.status)}</p>
               </div>
             </div>
 
@@ -163,7 +162,7 @@ export default function OrderDetail({ id }: { id: string }) {
             <dl className="deflist">
               <div><dt>{t('Name')}</dt><dd>{order.customer}</dd></div>
               <div><dt>{t('Account')}</dt><dd>{order.email}</dd></div>
-              <div><dt>{t('Plan')}</dt><dd>{order.plan}</dd></div>
+              <div><dt>{t('Plan')}</dt><dd>{t(order.plan)}</dd></div>
             </dl>
             <a className="btn block" href="#/customers">{t('Open customers')}</a>
           </Card>

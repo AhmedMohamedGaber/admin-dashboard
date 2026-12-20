@@ -49,7 +49,7 @@ export default function Team() {
       return;
     }
     inviteMember({ email, role: inviteRole });
-    toast(`${email} is invited as ${inviteRole}. They stay pending until they accept.`);
+    toast(tp('{email} is invited as {role}. They stay pending until they accept.', { email, role: t(inviteRole) }));
     setInviteEmail('');
     setInviteError('');
     setInviting(false);
@@ -83,7 +83,7 @@ export default function Team() {
           <p className="page-sub">{tp('{shown} of {total} people in the workspace', { shown: num(rows.length), total: num(team.length) })}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button className="btn" onClick={() => copyToClipboard(inviteLink, 'Invite link copied to your clipboard.')}>{t('Copy invite link')}</button>
+          <button className="btn" onClick={() => copyToClipboard(inviteLink, t('Invite link copied to your clipboard.'))}>{t('Copy invite link')}</button>
           <button
             className="btn primary"
             onClick={() => { setInviting((v) => !v); setInviteError(''); }}
