@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Card, Chip, Stat } from '../components/ui';
 import DataTable, { type Column } from '../components/DataTable';
 import { useStore } from '../store';
-import { fmtDay, money, t } from '../i18n';
+import { fmtDay, money, num, t, tp } from '../i18n';
 
 type Invoice = {
   id: string;
@@ -64,7 +64,7 @@ export default function Invoices({ onOpenOrder }: { onOpenOrder?: (path: string)
       <div className="page-head">
         <div>
           <h1 className="page-title">{t('Invoices')}</h1>
-          <p className="page-sub">{rows.length} of {invoices.length} invoices</p>
+          <p className="page-sub">{tp('{shown} of {total} invoices', { shown: num(rows.length), total: num(invoices.length) })}</p>
         </div>
         <button className="btn primary" onClick={() => onOpenOrder?.(`order/${rows[0]?.orderId ?? invoices[0]?.orderId ?? 'ORD-2041'}`)}>{t('Open latest order')}</button>
       </div>

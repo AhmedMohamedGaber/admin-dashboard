@@ -959,4 +959,12 @@ export const AR: Record<string, string> = {
   '{n} · {u} unread · messages you send are saved in this browser': '{n} · {u} رسائل غير مقروءة · الرسائل التي ترسلها محفوظة في هذا المتصفح',
   'peak {v}': 'الذروة {v}',
   'hover a bar for its day': 'مرّر على العمود لترى يومه',
+  '{roles} · {people} · {used} of {total} permissions in use · changes are saved in this browser': '{roles} · {people} · {used} من {total} صلاحية مستخدمة · التغييرات محفوظة في هذا المتصفح',
+  '{n} of {total} permissions': '{n} من {total} صلاحية',
+  '{shown} of {total} accounts': '{shown} من {total} حساب',
+  '{shown} of {total} invoices': '{shown} من {total} فاتورة',
+  '{shown} of {total} items in the catalogue': '{shown} من {total} عنصر في الكتالوج',
+  '{shown} of {total} people in the workspace': '{shown} من {total} شخصاً في مساحة العمل',
+  '{range} of {total}': '{range} من {total}',
+  'Ranked by what the orders in this browser actually sold.': 'مرتّبة حسب ما باعته الطلبات في هذا المتصفح فعلاً.',
 };

@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { useStore } from '../store';
 import { calendarSeed } from '../data/mock';
 import type { Route } from '../App';
-import { fmtDayMonth, fmtMonthYear, fmtWeekdayShort, money, num, t, tp } from '../i18n';
+import { fmtDay, fmtDayMonth, fmtMonthYear, fmtWeekdayShort, money, num, t, tp } from '../i18n';
 
 type Kind = 'payment' | 'delivery' | 'refund' | 'team' | 'review' | 'launch' | 'call';
 
@@ -317,7 +317,7 @@ export default function Calendar({ onNavigate }: { onNavigate?: (r: Route) => vo
               <i className={`h-2 w-2 shrink-0 rounded-full ${KIND[e.kind].dot}`} />
               <div className="min-w-0">
                 <div className="truncate text-[12.5px] font-medium text-ink">{e.label}</div>
-                <div className="text-[11px] text-muted">{e.day} · {e.time}{e.amount ? ` · ${money(e.amount)}` : ''}</div>
+                <div className="text-[11px] text-muted">{fmtDay(new Date(e.day))} · {e.time}{e.amount ? ` · ${money(e.amount)}` : ''}</div>
               </div>
             </div>
           ))}

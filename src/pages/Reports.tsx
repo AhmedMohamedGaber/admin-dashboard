@@ -4,6 +4,7 @@ import { count, fmtDay, fmtDayMonth, money, moneyCompact, num, t, tp } from '../
 
 // The seeded orders cover eight days, so the ranges are built to that span:
 // a filter that cannot change the numbers is a lie on a demo page.
+const ORDER_NOUN = { en: ['order', 'orders'], ar: ['طلب', 'طلبان', 'طلبات', 'طلباً'] } as const;
 const PAID_NOUN = { en: ['paid order', 'paid orders'], ar: ['طلب مدفوع', 'طلبان مدفوعان', 'طلبات مدفوعة', 'طلباً مدفوعاً'] } as const;
 
 const RANGES = [
@@ -159,7 +160,7 @@ export default function Reports() {
                   <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-2">
                     <div className="h-full rounded-full bg-accent" style={{ width: `${share}%` }} />
                   </div>
-                  <div className="mt-0.5 text-[11px] text-muted">{v.count} orders</div>
+                  <div className="mt-0.5 text-[11px] text-muted">{count(v.count, ORDER_NOUN)}</div>
                 </div>
               );
             })}

@@ -199,7 +199,7 @@ export default function Products() {
         <div>
           <h1 className="page-title">{t('Products')}</h1>
           <p className="page-sub">
-            {rows.length} of {products.length} items in the catalogue
+            {tp('{shown} of {total} items in the catalogue', { shown: num(rows.length), total: num(products.length) })}
           </p>
         </div>
         <button
@@ -218,9 +218,9 @@ export default function Products() {
 
       <BestSellers
         title={t('Best sellers')}
-        finding="Ranked by what the orders in this browser actually sold."
+        finding={t('Ranked by what the orders in this browser actually sold.')}
         total={topTotal}
-        totalLabel="from five products"
+        totalLabel={t('from five products')}
         items={topSellers}
         tone="tone-peach"
       />

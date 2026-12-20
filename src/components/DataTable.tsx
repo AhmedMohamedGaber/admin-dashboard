@@ -221,9 +221,8 @@ export default function DataTable<T>({
         <span>
           {filtered.length === 0
             ? t('No rows')
-            : tp('{from}–{to} of {total}', {
-                from: num(start + 1),
-                to: num(Math.min(start + pageSize, filtered.length)),
+            : tp('{range} of {total}', {
+                range: `\u2066${num(start + 1)}–${num(Math.min(start + pageSize, filtered.length))}\u2069`,
                 total: num(filtered.length),
               })}
         </span>

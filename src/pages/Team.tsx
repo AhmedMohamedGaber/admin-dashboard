@@ -5,7 +5,7 @@ import DataTable, { type Column } from '../components/DataTable';
 import Thumb from '../components/Thumb';
 import { type Role as TeamRole, type TeamUser } from '../data/mock';
 import { useStore } from '../store';
-import { fmtDay, t, tp } from '../i18n';
+import { fmtDay, num, t, tp } from '../i18n';
 
 const ROLES = ['all', 'Owner', 'Admin', 'Editor', 'Viewer'] as const;
 type RoleFilter = (typeof ROLES)[number];
@@ -78,7 +78,7 @@ export default function Team() {
       <div className="page-head">
         <div>
           <h1 className="page-title">{t('Users and roles')}</h1>
-          <p className="page-sub">{rows.length} of {team.length} people in the workspace</p>
+          <p className="page-sub">{tp('{shown} of {total} people in the workspace', { shown: num(rows.length), total: num(team.length) })}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button className="btn" onClick={() => copyToClipboard(inviteLink, 'Invite link copied to your clipboard.')}>{t('Copy invite link')}</button>

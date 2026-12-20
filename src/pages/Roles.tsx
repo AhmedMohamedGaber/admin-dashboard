@@ -1,7 +1,7 @@
 import { deniedReason } from '../lib/access';
 import { useMemo, useState } from 'react';
 import { useStore } from '../store';
-import { num, t, tp } from '../i18n';
+import { count, num, t, tp } from '../i18n';
 
 const GROUPS: { area: string; perms: { key: string; label: string }[] }[] = [
   {
@@ -55,6 +55,9 @@ const GROUPS: { area: string; perms: { key: string; label: string }[] }[] = [
 
 const ALL_PERMS = GROUPS.flatMap((g) => g.perms.map((p) => p.key));
 
+const ROLE_NOUN = { en: ['role', 'roles'], ar: ['دور', 'دوران', 'أدوار', 'دوراً'] } as const;
+const PERSON_NOUN = { en: ['person', 'people'], ar: ['شخص', 'شخصان', 'أشخاص', 'شخصاً'] } as const;
+
 export default function Roles() {
   const { roles, togglePerm, addRole, can, role } = useStore();
   const canEdit = can('team.edit');
@@ -78,7 +81,12 @@ export default function Roles() {
         <div>
           <h1 className="page-title">{t('Roles and permissions')}</h1>
           <p className="page-sub">
-            {roles.length} roles · {roles.reduce((n, r) => n + r.members, 0)} people · {covered.size} of {ALL_PERMS.length} permissions in use · changes are saved in this browser
+            {tp('{roles} · {people} · {used} of {total} permissions in use · changes are saved in this browser', {
+              roles: count(roles.length, ROLE_NOUN),
+              people: count(roles.reduce((n, r) => n + r.members, 0), PERSON_NOUN),
+              used: num(covered.size),
+              total: num(ALL_PERMS.length),
+            })}
           </p>
         </div>
         <button
@@ -123,12 +131,12 @@ export default function Roles() {
                   {r.locked && <span className="ml-1.5 text-[10.5px] font-semibold uppercase tracking-wide text-muted">{t('locked')}</span>}
                 </span>
                 <span className="shrink-0 text-[11.5px] text-muted">
-                  {r.members} {r.members === 1 ? 'person' : 'people'}
+                  {count(r.members, PERSON_NOUN)}
                 </span>
               </div>
               <div className="mt-0.5 text-[11.5px] text-muted">{r.description}</div>
               <div className="mt-1 text-[11px] font-semibold text-accent">
-                {r.perms.length} of {ALL_PERMS.length} permissions
+                {tp('{n} of {total} permissions', { n: num(r.perms.length), total: num(ALL_PERMS.length) })}
               </div>
             </button>
           ))}

@@ -60,7 +60,7 @@ export default function Customers({ onOpenCustomer }: { onOpenCustomer?: (path: 
       <div className="page-head">
         <div>
           <h1 className="page-title">{t('Customers')}</h1>
-          <p className="page-sub">{rows.length} of {customers.length} accounts</p>
+          <p className="page-sub">{tp('{shown} of {total} accounts', { shown: num(rows.length), total: num(customers.length) })}</p>
         </div>
         <button className="btn primary" onClick={() => copyToClipboard(inviteLink, 'Invite link copied to your clipboard.')}>{t('Invite customer')}</button>
       </div>

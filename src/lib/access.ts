@@ -22,8 +22,12 @@ export const ROUTE_CAP: Record<string, string> = {
   pricing: 'settings.edit',
 };
 
+/* A role's name is displayed in the reader's language, and the seeded roles carry a
+ * translated name while the signed-in role is stored as its English key. Match either
+ * side, in either direction, or every permission check fails once the UI is Arabic. */
 export function permsOf(roles: Role[], roleName: string): string[] {
-  return roles.find((r) => r.name === roleName)?.perms ?? [];
+  const wanted = new Set([roleName, t(roleName)]);
+  return roles.find((r) => wanted.has(r.name) || wanted.has(t(r.name)))?.perms ?? [];
 }
 
 export function canOpen(roles: Role[], roleName: string, route: string): boolean {

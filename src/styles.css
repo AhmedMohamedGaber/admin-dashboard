@@ -693,6 +693,11 @@ tbody tr:hover {
   gap: 6px;
 }
 
+.pager button[aria-label='Previous page'],
+.pager button[aria-label='Next page'] {
+  line-height: 1;
+}
+
 .pager button {
   min-width: 34px;
   height: 34px;
@@ -2591,6 +2596,12 @@ tbody tr:focus-visible {
  * mirrored page needs almost nothing here: only what is physical by nature, a slide
  * that has to leave by the other edge, charts whose time axis runs the other way, and
  * the icons that carry a direction. */
+/* The pager chevrons are direction glyphs: in Arabic the earlier page sits on the right. */
+[dir='rtl'] .pager button[aria-label='Previous page'],
+[dir='rtl'] .pager button[aria-label='Next page'] {
+  transform: scaleX(-1);
+}
+
 [dir='rtl'] .drawer {
   transform: translateX(102%);
 }

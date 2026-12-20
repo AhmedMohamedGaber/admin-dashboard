@@ -6,7 +6,7 @@ import BestSellers from '../components/BestSellers';
 import { Card, Chip, EmptyState, ErrorState, Modal, Skeleton, useToast } from '../components/ui';
 import { EASE, FadeUp } from '../components/motion';
 import { useStore, type Order, type OrderStatus } from '../store';
-import { money, num, t, tp } from '../i18n';
+import { fmtDay, money, num, t, tp } from '../i18n';
 
 
 const PAGE_SIZE = 8;
@@ -305,11 +305,11 @@ export default function Orders({ onOpenOrder }: { onOpenOrder?: (path: string) =
                       </div>
                     </td>
                     <td className="hide-sm">{o.plan}</td>
-                    <td className="num">${o.amount}</td>
+                    <td className="num">{money(o.amount)}</td>
                     <td>
                       <Chip tone={o.status}>{t(o.status)}</Chip>
                     </td>
-                    <td className="muted hide-sm">{o.date}</td>
+                    <td className="muted hide-sm">{fmtDay(new Date(o.date))}</td>
                     <td>
                       <div className="row-actions">
                         <button className="link-btn" onClick={() => onOpenOrder?.(`order/${o.id}`)}>{t('View')}</button>
