@@ -71,11 +71,15 @@ function niceScale(min: number, max: number, count = 4) {
 }
 
 const axisLabel = (v: number) => {
+  /* Arabic reads the thousands as a word, not a Latin "k": 4k is "4 آلاف" and 3.8k
+   * is "3.8 آلاف". The numeral itself follows the locale through num(). */
+  const arabic = isRTL();
   if (Math.abs(v) >= 1000) {
     const k = v / 1000;
-    return `${Number.isInteger(k) ? k : k.toFixed(1)}k`;
+    const figure = Number.isInteger(k) ? num(k) : num(k, { maximumFractionDigits: 1 });
+    return arabic ? `${figure} آلاف` : `${figure}k`;
   }
-  return `${v}`;
+  return num(v);
 };
 
 export function LineChart({

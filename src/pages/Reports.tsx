@@ -196,15 +196,7 @@ export default function Reports() {
                     <td className="px-3 py-1.5 text-ink">{o.plan}</td>
                     <td className="px-3 py-1.5 text-ink">{money(o.amount)}</td>
                     <td className="px-3 py-1.5">
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                          o.status === 'paid'
-                            ? 'bg-[#e4f1e8] text-[#2f7a53]'
-                            : o.status === 'pending'
-                              ? 'bg-surface-2 text-ink'
-                              : 'bg-surface-2 text-muted'
-                        }`}
-                      >
+                      <span className={`chip chip-${o.status} rounded-full px-2 py-0.5 text-[11px] font-semibold`}>
                         {t(o.status)}
                       </span>
                     </td>

@@ -276,7 +276,7 @@ export default function Calendar({ onNavigate }: { onNavigate?: (r: Route) => vo
                         {e.time} {e.label}
                       </button>
                     ))}
-                    {list.length > 2 && <span className="px-1 text-[10px] font-semibold text-muted">+{list.length - 2} {t('more')}</span>}
+                    {list.length > 2 && <span className="px-1 text-[10px] font-semibold text-muted">{list.length - 2} {t('more')}</span>}
                   </div>
                 </div>
               );
