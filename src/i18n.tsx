@@ -187,12 +187,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
    * screen in between. The direction flips first so the mirror is visible immediately. */
   const setLang = useCallback((l: Lang) => {
     try {
-      /* The seeded mail, chat and notification text is stored as words, not keys, so a
-       * language switch drops those three stores and lets them reseed in the new
-       * language. Orders, products and settings are untouched. */
-      localStorage.removeItem('gaberx-mail-v1');
-      localStorage.removeItem('gaberx-chat-v1');
-      localStorage.removeItem('gaberx-notifs-v1');
+      /* Nothing is dropped here. The seeded mail, chat and notification records carry the
+       * English keys that produced them, so the store re-renders those records in the new
+       * language on load and leaves every record the user wrote untouched. */
       localStorage.setItem(KEY, l);
     } catch {
       /* private mode: the reload still reads the default */

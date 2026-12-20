@@ -64,6 +64,21 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await page.goto(`${BASE}#/orders`, { waitUntil: 'networkidle2' });
   out['1-ar-orders'] = await snap('1-ar-orders');
 
+  /* Write something of our own into the chat, so the switch can be judged on whether
+   * the user's own words survive while only the seeded copy changes language. */
+  await page.goto(`${BASE}#/chat`, { waitUntil: 'networkidle2' });
+  await sleep(700);
+  const inputs = await page.$$('input');
+  await inputs[inputs.length - 1].type('USER-TYPED-LINE');
+  await page.keyboard.press('Enter');
+  await sleep(500);
+  out['1b-ar-chat'] = await snap('1b-ar-chat');
+  out['1b-ar-chat'].hasTyped = await page.evaluate(() => document.body.innerText.includes('USER-TYPED-LINE'));
+  out['1b-ar-chat'].seededLine = await page.evaluate(() => {
+    const bubbles = Array.from(document.querySelectorAll('.msg, .bubble, [class*="bubble"]')).map((n) => n.textContent || '');
+    return bubbles[0] || '';
+  });
+
   /* click the switch and wait for the reload it performs */
   await Promise.all([
     page.waitForNavigation({ waitUntil: 'networkidle2' }).catch(() => {}),
@@ -80,6 +95,13 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await page.goto(`${BASE}#/kanban`, { waitUntil: 'networkidle2' });
   out['5-en-board'] = await snap('5-en-board');
 
+  await page.goto(`${BASE}#/chat`, { waitUntil: 'networkidle2' });
+  await sleep(600);
+  out['5b-en-chat'] = await snap('5b-en-chat');
+  out['5b-en-chat'].hasTyped = await page.evaluate(() => document.body.innerText.includes('USER-TYPED-LINE'));
+  await page.goto(`${BASE}#/notifications`, { waitUntil: 'networkidle2' });
+  out['5c-en-notifs'] = await snap('5c-en-notifs');
+
   await Promise.all([
     page.waitForNavigation({ waitUntil: 'networkidle2' }).catch(() => {}),
     page.click('.lang-switch'),
@@ -88,6 +110,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   await page.goto(`${BASE}#/orders`, { waitUntil: 'networkidle2' });
   out['7-ar-orders'] = await snap('7-ar-orders');
+
+  await page.goto(`${BASE}#/chat`, { waitUntil: 'networkidle2' });
+  out['8-ar-chat-back'] = await snap('8-ar-chat-back');
+  out['8-ar-chat-back'].hasTyped = await page.evaluate(() => document.body.innerText.includes('USER-TYPED-LINE'));
+  await page.goto(`${BASE}#/notifications`, { waitUntil: 'networkidle2' });
+  out['9-ar-notifs'] = await snap('9-ar-notifs');
 
   const brief = {};
   for (const [k, v] of Object.entries(out)) {
@@ -100,6 +128,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       arabicSample: v.arabicRuns ? v.arabicSample.slice(0, 4) : [],
       board: v.board,
       orders: v.orders,
+      hasTyped: v.hasTyped,
+      seededLine: v.seededLine,
     };
   }
   console.log(JSON.stringify(brief, null, 1));

@@ -1,3 +1,151 @@
+
+const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+
+/* Seeded copy is tagged with the English keys that produced it. A language switch then
+ * re-renders only those records, from their keys, and leaves everything the user wrote
+ * exactly as they left it. */
+type SeedCopy = { subject?: string; preview?: string; body?: string | string[]; title?: string; role?: string; messages?: string[] };
+export type Seeded<T> = T & { seed?: SeedCopy };
+
+function relabel<T extends { seed?: SeedCopy }>(rows: T[]): T[] {
+  return rows.map((row) => {
+    const s = row.seed;
+    if (!s) return row;
+    const out: Record<string, unknown> = { ...row };
+    if (s.subject !== undefined) out.subject = t(s.subject);
+    if (s.preview !== undefined) out.preview = t(s.preview);
+    if (typeof s.body === 'string') out.body = t(s.body);
+    if (Array.isArray(s.body)) out.body = s.body.map((line) => t(line));
+    if (s.title !== undefined) out.title = t(s.title);
+    if (s.role !== undefined) out.role = t(s.role);
+    if (s.messages) {
+      const list = out.messages as { text: string }[];
+      out.messages = list.map((m, i) => (s.messages && s.messages[i] !== undefined ? { ...m, text: t(s.messages[i]) } : m));
+    }
+    return out as T;
+  });
+}
+
+const seedMailRaw: Mail[] = [
+  {
+    id: 'M-01', from: 'Clara Moreau', email: 'clara.moreau@gmail.com',
+    subject: 'Invoice INV-2041 arrived', day: '2026-12-16', time: '09:12', unread: true, starred: true, folder: 'inbox',
+    preview: 'The invoice for the Growth plan landed this morning.',
+    body: [
+      'Hi team,',
+      'The invoice for December just came through and it matches the number in the dashboard to the cent. Nothing to fix on our side.',
+      'One question: can the receipt show the VAT number? Our finance team asks for it every quarter.',
+      'Clara',
+    ],
+  },
+  {
+    id: 'M-02', from: 'Yusuf Karim', email: 'yusuf.karim@outlook.com',
+    subject: 'Upgrade question before Friday', day: '2026-12-16', time: '08:40', unread: true, starred: false, folder: 'inbox',
+    preview: 'We are four seats over the Starter limit.',
+    body: [
+      'Hello,',
+      'We are four seats over the Starter limit and I would rather move now than after the renewal. What does Growth cost for eleven seats?',
+      'Yusuf',
+    ],
+  },
+  {
+    id: 'M-03', from: 'Marta Silva', email: 'marta.silva@proton.me',
+    subject: 'Refund processed, thank you', day: '2026-12-15', time: '17:22', unread: false, starred: false, folder: 'inbox',
+    preview: 'The refund showed up on our statement today.',
+    body: ['Thanks for turning that around so quickly.', 'Marta'],
+  },
+  {
+    id: 'M-04', from: 'Owen Blake', email: 'owen.blake@hey.com',
+    subject: 'Export is missing two columns', day: '2026-12-15', time: '11:05', unread: false, starred: true, folder: 'inbox',
+    preview: 'The CSV drops plan and country.',
+    body: [
+      'When I export the customer table the CSV is missing the plan and country columns, even though both are visible on screen.',
+      'Reproduce: filter to Growth, export, open in Numbers.',
+      'Owen',
+    ],
+  },
+  {
+    id: 'M-05', from: 'Amara Nwosu', email: 'amara.nwosu@gmail.com',
+    subject: 'Renewal call notes', day: '2026-12-14', time: '16:48', unread: false, starred: false, folder: 'inbox',
+    preview: 'Short version: they stay, they want SSO.',
+    body: ['They stay for another year and asked about SSO on the Business plan.', 'I said we would come back with a date.', 'Amara'],
+  },
+  {
+    id: 'M-06', from: 'Lars Berg', email: 'lars.berg@icloud.com',
+    subject: 'Delivery address change', day: '2026-12-14', time: '09:30', unread: false, starred: false, folder: 'archive',
+    preview: 'Please send the next order to the office.',
+    body: ['Please send the next one to the office address, not the old flat.', 'Lars'],
+  },
+  {
+    id: 'M-07', from: 'Hana Sato', email: 'hana.sato@outlook.jp',
+    subject: 'Thanks for the quick fix', day: '2026-12-13', time: '13:15', unread: false, starred: false, folder: 'sent',
+    preview: 'You shipped the avatar fix the same day.',
+    body: ['You shipped the avatar fix the same day we reported it. Appreciated.', 'Hana'],
+  },
+];
+const seedChatRaw: ChatThread[] = [
+  {
+    id: 'T-01', name: 'Clara Moreau', role: 'Finance, Northwind', online: true, unread: 2,
+    messages: [
+      { id: 'C-01', from: 'them', text: 'Hi team, the December invoice landed and it matches the dashboard to the cent.', time: '09:12' },
+      { id: 'C-02', from: 'me', text: 'Good to hear. Anything you need from our side?', time: '09:18' },
+      { id: 'C-03', from: 'them', text: 'One thing: can the receipt show our VAT number? Finance asks every quarter.', time: '09:19' },
+      { id: 'C-04', from: 'them', text: 'No rush, next invoice is fine.', time: '09:20' },
+    ],
+  },
+  {
+    id: 'T-02', name: 'Yusuf Karim', role: 'Starter plan', online: false, unread: 1,
+    messages: [
+      { id: 'C-11', from: 'them', text: 'We are four seats over the Starter limit. What does the upgrade cost for the year?', time: '08:40' },
+      { id: 'C-12', from: 'me', text: 'Growth is 24 a seat monthly, or 240 a seat for the year. I can send the comparison.', time: '08:47' },
+      { id: 'C-13', from: 'them', text: 'Send it over when you can.', time: '08:49' },
+    ],
+  },
+  {
+    id: 'T-03', name: 'Marta Silva', role: 'Business plan', online: true, unread: 0,
+    messages: [
+      { id: 'C-21', from: 'them', text: 'The refund showed up on our statement today, thank you.', time: '17:22' },
+      { id: 'C-22', from: 'me', text: 'Glad it cleared. I left the order open for a week in case anything else comes up.', time: '17:30' },
+    ],
+  },
+  {
+    id: 'T-04', name: 'Noor Haddad', role: 'Support lead', online: true, unread: 0,
+    messages: [
+      { id: 'C-31', from: 'me', text: 'Can you take the export ticket? It needs two more columns.', time: '11:02' },
+      { id: 'C-32', from: 'them', text: 'On it. Country and plan, then I will re-run the CSV.', time: '11:05' },
+    ],
+  },
+];
+const seedNotifsRaw: Notif[] = [
+  { id: 'n1', title: 'Payout completed', body: '$4,180 landed in the GaberX account.', at: ago(12), read: false, kind: 'payment' },
+  { id: 'n2', title: 'New Label signup', body: 'Ravi Menon upgraded to Label.', at: ago(64), read: false, kind: 'account' },
+  { id: 'n3', title: 'Card expiring', body: 'Clara Moreau’s card ends in 4 days.', at: ago(190), read: false, kind: 'alert' },
+  { id: 'n4', title: 'Cohort export ready', body: 'November retention cohort is downloadable.', at: ago(1500), read: true, kind: 'report' },
+  { id: 'n5', title: 'Two failed payments', body: 'Retry queue has 2 accounts waiting.', at: ago(2900), read: true, kind: 'alert' },
+  { id: 'n6', title: 'Weekly summary sent', body: 'Revenue up 12% against last week.', at: ago(4300), read: true, kind: 'report' },
+];
+const seedMail: Seeded<Mail>[] = seedMailRaw.map((m) => ({
+  ...m,
+  subject: t(m.subject),
+  preview: t(m.preview),
+  body: m.body.map((line) => t(line)),
+  seed: { subject: m.subject, preview: m.preview, body: m.body },
+}));
+
+const seedChat: Seeded<ChatThread>[] = seedChatRaw.map((th) => ({
+  ...th,
+  role: t(th.role),
+  messages: th.messages.map((m) => ({ ...m, text: t(m.text) })),
+  seed: { role: th.role, messages: th.messages.map((m) => m.text) },
+}));
+
+const seedNotifs: Seeded<Notif>[] = seedNotifsRaw.map((n) => ({
+  ...n,
+  title: t(n.title),
+  body: t(n.body),
+  seed: { title: n.title, body: n.body },
+}));
+
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { team as seedTeam, type Role as TeamRole, type TeamUser } from './data/mock';
 export type { TeamRole };
@@ -129,63 +277,7 @@ export type CalEvent = {
   kind: CalEventKind;
 };
 
-const seedMail: Mail[] = [
-  {
-    id: 'M-01', from: t('Clara Moreau'), email: 'clara.moreau@gmail.com',
-    subject: t('Invoice INV-2041 arrived'), day: '2026-12-16', time: '09:12', unread: true, starred: true, folder: 'inbox',
-    preview: t('The invoice for the Growth plan landed this morning.'),
-    body: [
-      t('Hi team,'),
-      t('The invoice for December just came through and it matches the number in the dashboard to the cent. Nothing to fix on our side.'),
-      t('One question: can the receipt show the VAT number? Our finance team asks for it every quarter.'),
-      'Clara',
-    ],
-  },
-  {
-    id: 'M-02', from: 'Yusuf Karim', email: 'yusuf.karim@outlook.com',
-    subject: t('Upgrade question before Friday'), day: '2026-12-16', time: '08:40', unread: true, starred: false, folder: 'inbox',
-    preview: t('We are four seats over the Starter limit.'),
-    body: [
-      t('Hello,'),
-      t('We are four seats over the Starter limit and I would rather move now than after the renewal. What does Growth cost for eleven seats?'),
-      'Yusuf',
-    ],
-  },
-  {
-    id: 'M-03', from: 'Marta Silva', email: 'marta.silva@proton.me',
-    subject: t('Refund processed, thank you'), day: '2026-12-15', time: '17:22', unread: false, starred: false, folder: 'inbox',
-    preview: t('The refund showed up on our statement today.'),
-    body: [t('Thanks for turning that around so quickly.'), 'Marta'],
-  },
-  {
-    id: 'M-04', from: 'Owen Blake', email: 'owen.blake@hey.com',
-    subject: t('Export is missing two columns'), day: '2026-12-15', time: '11:05', unread: false, starred: true, folder: 'inbox',
-    preview: t('The CSV drops plan and country.'),
-    body: [
-      t('When I export the customer table the CSV is missing the plan and country columns, even though both are visible on screen.'),
-      t('Reproduce: filter to Growth, export, open in Numbers.'),
-      'Owen',
-    ],
-  },
-  {
-    id: 'M-05', from: 'Amara Nwosu', email: 'amara.nwosu@gmail.com',
-    subject: t('Renewal call notes'), day: '2026-12-14', time: '16:48', unread: false, starred: false, folder: 'inbox',
-    preview: t('Short version: they stay, they want SSO.'),
-    body: [t('They stay for another year and asked about SSO on the Business plan.'), t('I said we would come back with a date.'), 'Amara'],
-  },
-  {
-    id: 'M-06', from: 'Lars Berg', email: 'lars.berg@icloud.com',
-    subject: t('Delivery address change'), day: '2026-12-14', time: '09:30', unread: false, starred: false, folder: 'archive',
-    preview: t('Please send the next order to the office.'),
-    body: [t('Please send the next one to the office address, not the old flat.'), 'Lars'],
-  },
-  {
-    id: 'M-07', from: 'Hana Sato', email: 'hana.sato@outlook.jp',
-    subject: t('Thanks for the quick fix'), day: '2026-12-13', time: '13:15', unread: false, starred: false, folder: 'sent',
-    preview: t('You shipped the avatar fix the same day.'),
-    body: [t('You shipped the avatar fix the same day we reported it. Appreciated.'), 'Hana'],
-  },
-];
+
 
 /** FNV-1a, 32-bit. A demo hash so this template never keeps a plain password in localStorage. */
 export const hashPassword = (input: string) => {
@@ -373,16 +465,8 @@ const seedProducts: Product[] = mockProducts.map((p) => ({
   status: p.status,
 }));
 
-const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
 
-const seedNotifs: Notif[] = [
-  { id: 'n1', title: t('Payout completed'), body: t('$4,180 landed in the GaberX account.'), at: ago(12), read: false, kind: 'payment' },
-  { id: 'n2', title: t('New Label signup'), body: t('Ravi Menon upgraded to Label.'), at: ago(64), read: false, kind: 'account' },
-  { id: 'n3', title: t('Card expiring'), body: t('Clara Moreau’s card ends in 4 days.'), at: ago(190), read: false, kind: 'alert' },
-  { id: 'n4', title: t('Cohort export ready'), body: t('November retention cohort is downloadable.'), at: ago(1500), read: true, kind: 'report' },
-  { id: 'n5', title: t('Two failed payments'), body: t('Retry queue has 2 accounts waiting.'), at: ago(2900), read: true, kind: 'alert' },
-  { id: 'n6', title: t('Weekly summary sent'), body: t('Revenue up 12% against last week.'), at: ago(4300), read: true, kind: 'report' },
-];
+
 
 export type ChatMessage = { id: string; from: 'them' | 'me'; text: string; time: string };
 
@@ -395,39 +479,7 @@ export type ChatThread = {
   messages: ChatMessage[];
 };
 
-const seedChat: ChatThread[] = [
-  {
-    id: 'T-01', name: t('Clara Moreau'), role: t('Finance, Northwind'), online: true, unread: 2,
-    messages: [
-      { id: 'C-01', from: 'them', text: t('Hi team, the December invoice landed and it matches the dashboard to the cent.'), time: '09:12' },
-      { id: 'C-02', from: 'me', text: t('Good to hear. Anything you need from our side?'), time: '09:18' },
-      { id: 'C-03', from: 'them', text: t('One thing: can the receipt show our VAT number? Finance asks every quarter.'), time: '09:19' },
-      { id: 'C-04', from: 'them', text: t('No rush, next invoice is fine.'), time: '09:20' },
-    ],
-  },
-  {
-    id: 'T-02', name: t('Yusuf Karim'), role: t('Starter plan'), online: false, unread: 1,
-    messages: [
-      { id: 'C-11', from: 'them', text: t('We are four seats over the Starter limit. What does the upgrade cost for the year?'), time: '08:40' },
-      { id: 'C-12', from: 'me', text: t('Growth is 24 a seat monthly, or 240 a seat for the year. I can send the comparison.'), time: '08:47' },
-      { id: 'C-13', from: 'them', text: t('Send it over when you can.'), time: '08:49' },
-    ],
-  },
-  {
-    id: 'T-03', name: t('Marta Silva'), role: t('Business plan'), online: true, unread: 0,
-    messages: [
-      { id: 'C-21', from: 'them', text: t('The refund showed up on our statement today, thank you.'), time: '17:22' },
-      { id: 'C-22', from: 'me', text: t('Glad it cleared. I left the order open for a week in case anything else comes up.'), time: '17:30' },
-    ],
-  },
-  {
-    id: 'T-04', name: t('Noor Haddad'), role: t('Support lead'), online: true, unread: 0,
-    messages: [
-      { id: 'C-31', from: 'me', text: t('Can you take the export ticket? It needs two more columns.'), time: '11:02' },
-      { id: 'C-32', from: 'them', text: t('On it. Country and plan, then I will re-run the CSV.'), time: '11:05' },
-    ],
-  },
-];
+
 
 export type FileKind = 'folder' | 'doc' | 'image' | 'sheet' | 'pdf' | 'zip';
 
@@ -559,8 +611,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       try {
         setOrders(read(KEY.orders, seedOrderBook));
         setBoard(read(KEY.board, seedBoard));
-        setMail(read(KEY.mail, seedMail));
-        setChat(read(KEY.chat, seedChat));
+        setMail(relabel(read(KEY.mail, seedMail)));
+        setChat(relabel(read(KEY.chat, seedChat)));
         setFiles(read(KEY.files, seedFiles));
         setBillingState(read(KEY.billing, seedBilling));
         setRoles(read(KEY.roles, seedRoles));
@@ -569,7 +621,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setProducts(read(KEY.products, seedProducts));
         setEvents(read(KEY.events, [] as CalEvent[]));
         setTeam(read(KEY.team, seedTeam));
-        setNotifs(read(KEY.notifs, seedNotifs));
+        setNotifs(relabel(read(KEY.notifs, seedNotifs)));
         const kept = localStorage.getItem(KEY.session) ?? sessionStorage.getItem(KEY.session);
         setSession(kept ? (JSON.parse(kept) as Session) : null);
         setRememberMe(localStorage.getItem(KEY.session) !== null);
