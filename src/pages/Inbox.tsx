@@ -1,7 +1,7 @@
 import { deniedReason } from '../lib/access';
 import { useMemo, useState } from 'react';
 import { useStore, type Mail } from '../store';
-import { fmtDay, fmtDayMonth, num, t, tp } from '../i18n';
+import { count, fmtDay, fmtDayMonth, t, tp, type CountForms } from '../i18n';
 
 const FOLDERS = [
   { id: 'inbox', label: t('Inbox') },
@@ -16,6 +16,8 @@ const initials = (name: string) =>
     .slice(0, 2)
     .join('')
     .toUpperCase();
+
+const MESSAGE_NOUN: CountForms = { en: ['message', 'messages'], ar: ['رسالة', 'رسالتان', 'رسائل', 'رسالة'] };
 
 export default function Inbox() {
   const { mail, markMailRead, toggleStar, sendMail, can, role } = useStore();
@@ -76,8 +78,8 @@ export default function Inbox() {
         <div>
           <h1 className="page-title">{t('Inbox')}</h1>
           <p className="page-sub">
-            {tp('{n} unread in the inbox · seeded mail plus what you send, all saved in this browser', {
-              n: num(unreadInbox),
+            {tp('{n} in the inbox · seeded mail plus what you send, all saved in this browser', {
+              n: count(unreadInbox, MESSAGE_NOUN),
             })}
           </p>
         </div>
